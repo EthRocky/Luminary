@@ -1,0 +1,909 @@
+{
+ "newFiles": [
+  {
+   "path": "shaders/luminary/luminary_core.glsl",
+   "file": "luminary_core.glsl"
+  }
+ ],
+ "hunks": [
+  {
+   "file": "shaders/lib/lighting/forwardLighting.glsl",
+   "find": [
+    "#include \"/lib/lighting/shadows.glsl\"",
+    "#endif"
+   ],
+   "replace": [
+    "#include \"/lib/lighting/shadows.glsl\"",
+    "#endif",
+    "",
+    "// Luminary lights. Never in Voxy's passes, where binding points 4 and 5 hold Voxy's own data.",
+    "#if defined LUMINARY_LIGHTS && defined VOXY_PATCH",
+    "#undef LUMINARY_LIGHTS",
+    "#endif",
+    "#ifdef LUMINARY_LIGHTS",
+    "#ifndef LUMINARY_SURFACE_SCALE",
+    "#define LUMINARY_SURFACE_SCALE 1.0",
+    "#endif",
+    "#define LUMINARY_BUFFERS",
+    "#define LUMINARY_READONLY readonly",
+    "// Distant Horizons far glass takes the ambient override only, as Photon's far glass does: no shadow,",
+    "// glass or projector maps, which its program has no texture units left for.",
+    "#ifndef LUMINARY_FAR_GLASS",
+    "#define LUMINARY_MAPS",
+    "#ifdef TAA",
+    "#define LUMINARY_FRAME frameCounter",
+    "#endif",
+    "#endif",
+    "#include \"/luminary/luminary_core.glsl\"",
+    "",
+    "// The geometry's own normal as the program has it, which GetLighting's normal argument hides",
+    "vec3 luminaryGeoNormal() { return normal; }",
+    "#endif"
+   ]
+  },
+  {
+   "file": "shaders/lib/lighting/forwardLighting.glsl",
+   "find": [
+    "                 float parallaxShadow, float emission, float subsurface, float basicSubsurface) {",
+    "    #if EMISSIVE == 0 || (!defined ADVANCED_MATERIALS && EMISSIVE == 1)"
+   ],
+   "replace": [
+    "                 float parallaxShadow, float emission, float subsurface, float basicSubsurface) {",
+    "    #ifdef LUMINARY_LIGHTS",
+    "    // Luminary lights: how thin the surface is, kept before the pack clears it with its own SSS off",
+    "    #ifdef LUMINARY_NO_THIN",
+    "    float luminaryThin = 0.0;",
+    "    #else",
+    "    float luminaryThin = clamp(max(subsurface, basicSubsurface) * 2.0, 0.0, 1.0);",
+    "    #endif",
+    "    #endif",
+    "",
+    "    #if EMISSIVE == 0 || (!defined ADVANCED_MATERIALS && EMISSIVE == 1)"
+   ]
+  },
+  {
+   "file": "shaders/lib/lighting/forwardLighting.glsl",
+   "find": [
+    "",
+    "    //albedo = vec3(0.5);"
+   ],
+   "replace": [
+    "",
+    "    #ifdef LUMINARY_LIGHTS",
+    "    vec3 luminaryAlbedo = albedo; // Luminary lights",
+    "    #endif",
+    "",
+    "    //albedo = vec3(0.5);"
+   ]
+  },
+  {
+   "file": "shaders/lib/lighting/forwardLighting.glsl",
+   "find": [
+    "    #endif",
+    "}"
+   ],
+   "replace": [
+    "    #endif",
+    "",
+    "    // Luminary lights: direct light with shadows, glass colour and the projector picture, light",
+    "    // through leaves and plants, and the ambient override",
+    "    #ifdef LUMINARY_LIGHTS",
+    "    vec3 luminaryPos = worldPos + cameraPosition;",
+    "    vec3 luminaryViewNormal = dot(normal, normal) > 0.01 ? normal : luminaryGeoNormal();",
+    "    vec3 luminaryNormal = normalize(mat3(gbufferModelViewInverse) * luminaryViewNormal + 1e-6);",
+    "    #ifdef LUMINARY_FAR_GLASS",
+    "    // Distant Horizons far glass: the ambient override in the glass's own colour, at full strength, as",
+    "    // Photon's far glass takes it. smoothLighting holds the glass's alpha here, so it isn't used. Far",
+    "    // water takes none, as in Photon.",
+    "    if (mat < 0.98 || mat > 1.02)",
+    "        albedo += luminaryAlbedo * luminary_ambient(luminaryPos, cameraPosition, luminaryNormal, luminaryNormal, 1.0);",
+    "    #else",
+    "    vec3 luminaryLight = luminary_surface(luminaryPos, cameraPosition, luminaryNormal, luminaryNormal);",
+    "    if (luminaryThin > 0.0) luminaryLight += luminary_sss(luminaryPos, cameraPosition, luminaryNormal, worldPos, luminaryThin);",
+    "    albedo += luminaryAlbedo * (luminaryLight * LUMINARY_SURFACE_SCALE",
+    "            + luminary_ambient(luminaryPos, cameraPosition, luminaryNormal, luminaryNormal, smoothLighting * smoothLighting));",
+    "    #endif",
+    "    #endif",
+    "}"
+   ]
+  },
+  {
+   "file": "shaders/program/composite.glsl",
+   "find": [
+    "#endif",
+    "",
+    "//Program//",
+    "void main() {"
+   ],
+   "replace": [
+    "#endif",
+    "",
+    "// Luminary lights in the air",
+    "#define LUMINARY_BUFFERS",
+    "#define LUMINARY_READONLY readonly",
+    "#define LUMINARY_MAPS",
+    "#define LUMINARY_VOL_SHADOWS",
+    "#include \"/luminary/luminary_core.glsl\"",
+    "",
+    "//Program//",
+    "void main() {"
+   ]
+  },
+  {
+   "file": "shaders/program/composite.glsl",
+   "find": [
+    "\tvec3 reflectionColor = pow(color.rgb, vec3(0.125)) * 0.5;",
+    "",
+    "\t#ifdef MCBL_SS",
+    "\tfloat dither = Bayer8(gl_FragCoord.xy);"
+   ],
+   "replace": [
+    "\tvec3 reflectionColor = pow(color.rgb, vec3(0.125)) * 0.5;",
+    "",
+    "\t// Luminary lights in the air: glow and beams, in linear colour before bloom and tonemapping",
+    "\t#ifdef TAA",
+    "\tfloat luminaryDither = luminary_ign(gl_FragCoord.xy, frameCounter);",
+    "\t#else",
+    "\tfloat luminaryDither = luminary_ign(gl_FragCoord.xy, 0);",
+    "\t#endif",
+    "\tif (isEyeInWater != 2) {",
+    "\t\tcolor.rgb += luminary_volume(cameraPosition, ToWorld(viewPos.xyz) + cameraPosition, cameraPosition, luminaryDither)",
+    "\t\t           * clamp(1.0 - 2.0 * darknessLightFactor, 0.0, 1.0);",
+    "\t}",
+    "",
+    "\t#ifdef MCBL_SS",
+    "\tfloat dither = Bayer8(gl_FragCoord.xy);"
+   ]
+  },
+  {
+   "file": "shaders/world-1/composite.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/dh_water.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/dh_water.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights: the ambient override on Distant Horizons far glass (see lib/lighting/forwardLighting.glsl)",
+    "#define LUMINARY_LIGHTS",
+    "#define LUMINARY_FAR_GLASS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_block.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_block.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_entities.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_entities.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_entities_glowing.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_entities_glowing.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_entities_translucent.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_entities_translucent.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_hand.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_hand.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_terrain.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_terrain.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_textured.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_textured.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    "#define LUMINARY_NO_NORMAL",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_water.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_water.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    "#define LUMINARY_NO_THIN",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/composite.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/dh_water.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/dh_water.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights: the ambient override on Distant Horizons far glass (see lib/lighting/forwardLighting.glsl)",
+    "#define LUMINARY_LIGHTS",
+    "#define LUMINARY_FAR_GLASS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_block.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_block.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_entities.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_entities.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_entities_glowing.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_entities_glowing.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_entities_translucent.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_entities_translucent.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_hand.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_hand.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_terrain.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_terrain.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_textured.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_textured.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    "#define LUMINARY_NO_NORMAL",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_water.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_water.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    "#define LUMINARY_NO_THIN",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/composite.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/dh_water.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/dh_water.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights: the ambient override on Distant Horizons far glass (see lib/lighting/forwardLighting.glsl)",
+    "#define LUMINARY_LIGHTS",
+    "#define LUMINARY_FAR_GLASS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_block.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_block.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_entities.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_entities.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_entities_glowing.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_entities_glowing.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_entities_translucent.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_entities_translucent.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_hand.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_hand.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_terrain.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_terrain.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_textured.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_textured.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    "#define LUMINARY_NO_NORMAL",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_water.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_water.fsh",
+   "find": [
+    "#define FSH",
+    ""
+   ],
+   "replace": [
+    "#define FSH",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    "#define LUMINARY_NO_THIN",
+    ""
+   ]
+  }
+ ]
+}

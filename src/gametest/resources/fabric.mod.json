@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "luminary_gametest",
+	"version": "1.0.0",
+	"name": "Luminary game tests",
+	"description": "Luminary's game tests. Dev runs only, never in a release jar.",
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"net.luminary.gametest.LuminaryGameTests"
+		]
+	},
+	"depends": {
+		"luminary": "*",
+		"fabric-gametest-api-v1": "*"
+	}
+}

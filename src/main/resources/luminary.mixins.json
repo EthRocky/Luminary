@@ -1,0 +1,25 @@
+{
+	"required": true,
+	"package": "net.luminary.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"CommandSourceStackAccessor"
+	],
+	"client": [
+		"WorldRendererSsboMixin",
+		"WorldRendererSsboLateMixin",
+		"DebugGizmosMixin",
+		"AlwaysOnTopDepthMixin",
+		"GameRendererFovAccessor",
+		"RenderTypeStateAccessor",
+		"CompositeStateTextureAccessor",
+		"TextureShardInvoker",
+		"KeyboardHandlerMixin",
+		"KeyboardHandlerEscapeMixin",
+		"LensFlareMixin",
+		"ClientLevelBlockChangeMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

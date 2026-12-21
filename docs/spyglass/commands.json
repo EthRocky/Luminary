@@ -1,0 +1,4581 @@
+{
+  "type": "root",
+  "children": {
+    "luminary": {
+      "type": "literal",
+      "children": {
+        "light": {
+          "type": "literal",
+          "children": {
+            "list": {
+              "type": "literal",
+              "children": {
+                "here": {
+                  "type": "literal",
+                  "executable": true
+                },
+                "in": {
+                  "type": "literal",
+                  "children": {
+                    "dimension": {
+                      "type": "argument",
+                      "parser": "minecraft:dimension",
+                      "executable": true
+                    }
+                  }
+                },
+                "tag": {
+                  "type": "literal",
+                  "children": {
+                    "key": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "value": {
+                          "type": "argument",
+                          "parser": "brigadier:string",
+                          "properties": {
+                            "type": "greedy"
+                          },
+                          "executable": true
+                        }
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              },
+              "executable": true
+            },
+            "create": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              },
+              "executable": true
+            },
+            "delete": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "remove": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "restore": {
+              "type": "literal",
+              "children": {
+                "light": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "rename": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "newName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setcolor": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "color": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "greedy"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setkelvin": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "kelvin": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 1000,
+                        "max": 12000
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setbrightness": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setradius": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 256.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setglasstint": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.01,
+                        "max": 3.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setsurfacemul": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 10.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setfogmul": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 10.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setbrightrgb": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "r": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 10.0
+                      },
+                      "children": {
+                        "g": {
+                          "type": "argument",
+                          "parser": "brigadier:float",
+                          "properties": {
+                            "min": 0.0,
+                            "max": 10.0
+                          },
+                          "children": {
+                            "b": {
+                              "type": "argument",
+                              "parser": "brigadier:float",
+                              "properties": {
+                                "min": 0.0,
+                                "max": 10.0
+                              },
+                              "executable": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "setflare": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:bool",
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setflarescale": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.1,
+                        "max": 64.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setflarelength": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.1,
+                        "max": 64.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setflarewidth": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.1,
+                        "max": 64.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setflarerays": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 0,
+                        "max": 128
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setdust": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:bool",
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setdustdensity": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.1,
+                        "max": 64.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setdustsize": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.25,
+                        "max": 16.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setsss": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:bool",
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setsssamount": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 64.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setabsolutemul": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 1.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setposition": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "here": {
+                      "type": "literal",
+                      "executable": true
+                    },
+                    "x": {
+                      "type": "argument",
+                      "parser": "brigadier:double",
+                      "children": {
+                        "y": {
+                          "type": "argument",
+                          "parser": "brigadier:double",
+                          "children": {
+                            "z": {
+                              "type": "argument",
+                              "parser": "brigadier:double",
+                              "executable": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "setdimension": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "dimension": {
+                      "type": "argument",
+                      "parser": "minecraft:dimension",
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setpersistent": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:bool",
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setblockshadows": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:bool",
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setshadowmode": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "mode": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "word"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setgroup": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "group": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "cleargroup": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "fadein": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "ticks": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 1
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "fadeout": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "ticks": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 1
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "fadeto": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "targetBrightness": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "children": {
+                        "ticks": {
+                          "type": "argument",
+                          "parser": "brigadier:integer",
+                          "properties": {
+                            "min": 1
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "fadeorigin": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "x": {
+                      "type": "argument",
+                      "parser": "brigadier:double",
+                      "children": {
+                        "y": {
+                          "type": "argument",
+                          "parser": "brigadier:double",
+                          "children": {
+                            "z": {
+                              "type": "argument",
+                              "parser": "brigadier:double",
+                              "children": {
+                                "ticks": {
+                                  "type": "argument",
+                                  "parser": "brigadier:integer",
+                                  "properties": {
+                                    "min": 1
+                                  },
+                                  "executable": true
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "flicker": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "amplitude": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 2.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "pulse": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "amplitude": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 2.0
+                      },
+                      "children": {
+                        "periodTicks": {
+                          "type": "argument",
+                          "parser": "brigadier:integer",
+                          "properties": {
+                            "min": 1
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "animstop": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "setwaveform": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "waveform": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "word"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setphase": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 1.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setease": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "ease": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "word"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "settype": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "type": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "word"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setdirection": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "x": {
+                      "type": "argument",
+                      "parser": "brigadier:double",
+                      "children": {
+                        "y": {
+                          "type": "argument",
+                          "parser": "brigadier:double",
+                          "children": {
+                            "z": {
+                              "type": "argument",
+                              "parser": "brigadier:double",
+                              "executable": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "setaim": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "yaw": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": -180.0,
+                        "max": 180.0
+                      },
+                      "children": {
+                        "pitch": {
+                          "type": "argument",
+                          "parser": "brigadier:float",
+                          "properties": {
+                            "min": -90.0,
+                            "max": 90.0
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "setangle": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "degrees": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 1.0,
+                        "max": 179.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setinnerangle": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "degrees": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 179.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "sethardness": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 1.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setfalloffexp": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.1,
+                        "max": 10.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setfalloffmethod": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "method": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "word"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setspread": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 32.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "resetfalloff": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "setsize": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "width": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 256.0
+                      },
+                      "children": {
+                        "height": {
+                          "type": "argument",
+                          "parser": "brigadier:float",
+                          "properties": {
+                            "min": 0.0,
+                            "max": 256.0
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "setroll": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "degrees": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": -180.0,
+                        "max": 180.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setcamerarelative": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:bool",
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setshadowblockrange": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 64.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setgobo": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "pattern": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "greedy"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "trackentity": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "entity": {
+                      "type": "argument",
+                      "parser": "minecraft:entity",
+                      "properties": {
+                        "amount": "single",
+                        "type": "entities"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "trackstop": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "attach": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "entity": {
+                      "type": "argument",
+                      "parser": "minecraft:entity",
+                      "properties": {
+                        "amount": "single",
+                        "type": "entities"
+                      },
+                      "children": {
+                        "ox": {
+                          "type": "argument",
+                          "parser": "brigadier:float",
+                          "children": {
+                            "oy": {
+                              "type": "argument",
+                              "parser": "brigadier:float",
+                              "children": {
+                                "oz": {
+                                  "type": "argument",
+                                  "parser": "brigadier:float",
+                                  "executable": true
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "attachoffset": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "ox": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "children": {
+                        "oy": {
+                          "type": "argument",
+                          "parser": "brigadier:float",
+                          "children": {
+                            "oz": {
+                              "type": "argument",
+                              "parser": "brigadier:float",
+                              "children": {
+                                "local": {
+                                  "type": "literal",
+                                  "executable": true
+                                },
+                                "world": {
+                                  "type": "literal",
+                                  "executable": true
+                                }
+                              },
+                              "executable": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "attachmode": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "mode": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "word"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "attachangles": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "yawOff": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": -180.0,
+                        "max": 180.0
+                      },
+                      "children": {
+                        "pitchOff": {
+                          "type": "argument",
+                          "parser": "brigadier:float",
+                          "properties": {
+                            "min": -90.0,
+                            "max": 90.0
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "detach": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "copy": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "copyprops": {
+              "type": "literal",
+              "children": {
+                "source": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "target": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "info": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "all": {
+                      "type": "literal",
+                      "executable": true
+                    }
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "link": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "target": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "unlink": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "syncpartner": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "tp": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "targets": {
+                      "type": "argument",
+                      "parser": "minecraft:entity",
+                      "properties": {
+                        "amount": "multiple",
+                        "type": "entities"
+                      },
+                      "executable": true
+                    }
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "lock": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "unlock": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "setnotes": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "text": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "greedy"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "clearnotes": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "addnote": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "text": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "greedy"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "settag": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "key": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "value": {
+                          "type": "argument",
+                          "parser": "brigadier:string",
+                          "properties": {
+                            "type": "greedy"
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "cleartag": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "key": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "solo": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              },
+              "executable": true
+            },
+            "unsolo": {
+              "type": "literal",
+              "executable": true
+            },
+            "animate": {
+              "type": "literal",
+              "children": {
+                "position": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "x": {
+                          "type": "argument",
+                          "parser": "brigadier:double",
+                          "children": {
+                            "y": {
+                              "type": "argument",
+                              "parser": "brigadier:double",
+                              "children": {
+                                "z": {
+                                  "type": "argument",
+                                  "parser": "brigadier:double",
+                                  "children": {
+                                    "ticks": {
+                                      "type": "argument",
+                                      "parser": "brigadier:integer",
+                                      "properties": {
+                                        "min": 1
+                                      },
+                                      "children": {
+                                        "ease": {
+                                          "type": "argument",
+                                          "parser": "brigadier:string",
+                                          "properties": {
+                                            "type": "word"
+                                          },
+                                          "executable": true
+                                        }
+                                      },
+                                      "executable": true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "direction": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "dx": {
+                          "type": "argument",
+                          "parser": "brigadier:double",
+                          "properties": {
+                            "min": -1.0,
+                            "max": 1.0
+                          },
+                          "children": {
+                            "dy": {
+                              "type": "argument",
+                              "parser": "brigadier:double",
+                              "properties": {
+                                "min": -1.0,
+                                "max": 1.0
+                              },
+                              "children": {
+                                "dz": {
+                                  "type": "argument",
+                                  "parser": "brigadier:double",
+                                  "properties": {
+                                    "min": -1.0,
+                                    "max": 1.0
+                                  },
+                                  "children": {
+                                    "ticks": {
+                                      "type": "argument",
+                                      "parser": "brigadier:integer",
+                                      "properties": {
+                                        "min": 1
+                                      },
+                                      "children": {
+                                        "ease": {
+                                          "type": "argument",
+                                          "parser": "brigadier:string",
+                                          "properties": {
+                                            "type": "word"
+                                          },
+                                          "executable": true
+                                        }
+                                      },
+                                      "executable": true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "cone": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "degrees": {
+                          "type": "argument",
+                          "parser": "brigadier:float",
+                          "properties": {
+                            "min": 1.0,
+                            "max": 179.0
+                          },
+                          "children": {
+                            "ticks": {
+                              "type": "argument",
+                              "parser": "brigadier:integer",
+                              "properties": {
+                                "min": 1
+                              },
+                              "executable": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "brightness": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "target": {
+                          "type": "argument",
+                          "parser": "brigadier:float",
+                          "children": {
+                            "ticks": {
+                              "type": "argument",
+                              "parser": "brigadier:integer",
+                              "properties": {
+                                "min": 1
+                              },
+                              "children": {
+                                "ease": {
+                                  "type": "argument",
+                                  "parser": "brigadier:string",
+                                  "properties": {
+                                    "type": "word"
+                                  },
+                                  "executable": true
+                                }
+                              },
+                              "executable": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "animation": {
+              "type": "literal",
+              "children": {
+                "play": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "stop": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "timeline": {
+              "type": "literal",
+              "children": {
+                "list": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "clear": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "loop": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "value": {
+                          "type": "argument",
+                          "parser": "brigadier:bool",
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "length": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "ticks": {
+                          "type": "argument",
+                          "parser": "brigadier:integer",
+                          "properties": {
+                            "min": 0,
+                            "max": 12000
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "preset": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "preset": {
+                          "type": "argument",
+                          "parser": "brigadier:string",
+                          "properties": {
+                            "type": "word"
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "addkey": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "tick": {
+                          "type": "argument",
+                          "parser": "brigadier:integer",
+                          "properties": {
+                            "min": 0,
+                            "max": 12000
+                          },
+                          "children": {
+                            "brightness": {
+                              "type": "argument",
+                              "parser": "brigadier:float",
+                              "children": {
+                                "color": {
+                                  "type": "argument",
+                                  "parser": "brigadier:string",
+                                  "properties": {
+                                    "type": "greedy"
+                                  },
+                                  "executable": true
+                                }
+                              },
+                              "executable": true
+                            }
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "removekey": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "tick": {
+                          "type": "argument",
+                          "parser": "brigadier:integer",
+                          "properties": {
+                            "min": 0,
+                            "max": 12000
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "setkey": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "tick": {
+                          "type": "argument",
+                          "parser": "brigadier:integer",
+                          "properties": {
+                            "min": 0,
+                            "max": 12000
+                          },
+                          "children": {
+                            "tick": {
+                              "type": "literal",
+                              "children": {
+                                "newTick": {
+                                  "type": "argument",
+                                  "parser": "brigadier:integer",
+                                  "properties": {
+                                    "min": 0,
+                                    "max": 12000
+                                  },
+                                  "executable": true
+                                }
+                              }
+                            },
+                            "brightness": {
+                              "type": "literal",
+                              "children": {
+                                "value": {
+                                  "type": "argument",
+                                  "parser": "brigadier:float",
+                                  "executable": true
+                                }
+                              }
+                            },
+                            "color": {
+                              "type": "literal",
+                              "children": {
+                                "color": {
+                                  "type": "argument",
+                                  "parser": "brigadier:string",
+                                  "properties": {
+                                    "type": "greedy"
+                                  },
+                                  "executable": true
+                                }
+                              }
+                            },
+                            "ease": {
+                              "type": "literal",
+                              "children": {
+                                "ease": {
+                                  "type": "argument",
+                                  "parser": "brigadier:string",
+                                  "properties": {
+                                    "type": "word"
+                                  },
+                                  "executable": true
+                                }
+                              }
+                            },
+                            "position": {
+                              "type": "literal",
+                              "children": {
+                                "fromlight": {
+                                  "type": "literal",
+                                  "executable": true
+                                },
+                                "clear": {
+                                  "type": "literal",
+                                  "executable": true
+                                },
+                                "x": {
+                                  "type": "argument",
+                                  "parser": "brigadier:double",
+                                  "children": {
+                                    "y": {
+                                      "type": "argument",
+                                      "parser": "brigadier:double",
+                                      "children": {
+                                        "z": {
+                                          "type": "argument",
+                                          "parser": "brigadier:double",
+                                          "executable": true
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "direction": {
+                              "type": "literal",
+                              "children": {
+                                "fromlight": {
+                                  "type": "literal",
+                                  "executable": true
+                                },
+                                "clear": {
+                                  "type": "literal",
+                                  "executable": true
+                                },
+                                "x": {
+                                  "type": "argument",
+                                  "parser": "brigadier:double",
+                                  "children": {
+                                    "y": {
+                                      "type": "argument",
+                                      "parser": "brigadier:double",
+                                      "children": {
+                                        "z": {
+                                          "type": "argument",
+                                          "parser": "brigadier:double",
+                                          "executable": true
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "export": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "filename": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "word"
+                      },
+                      "executable": true
+                    }
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "importlight": {
+              "type": "literal",
+              "children": {
+                "filename": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "word"
+                  },
+                  "executable": true
+                }
+              }
+            }
+          }
+        },
+        "scene": {
+          "type": "literal",
+          "children": {
+            "create": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "delete": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "restore": {
+              "type": "literal",
+              "children": {
+                "scene": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "rename": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "newName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "info": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "capture": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "light": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "activate": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "ticks": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 0
+                      },
+                      "executable": true
+                    }
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "deactivate": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "ticks": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 0
+                      },
+                      "executable": true
+                    }
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "list": {
+              "type": "literal",
+              "executable": true
+            },
+            "setfade": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "ticks": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "addlight": {
+              "type": "literal",
+              "children": {
+                "scene": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "light": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "removelight": {
+              "type": "literal",
+              "children": {
+                "scene": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "light": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "fadein": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "ticks": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 1
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "fadeout": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "ticks": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 1
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "flicker": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "amplitude": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 1.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "pulse": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "amplitude": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 1.0
+                      },
+                      "children": {
+                        "periodTicks": {
+                          "type": "argument",
+                          "parser": "brigadier:integer",
+                          "properties": {
+                            "min": 1
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "animstop": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "settime": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "ticks": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 0,
+                        "max": 23999
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "cleartime": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "export": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "filename": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "word"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "import": {
+              "type": "literal",
+              "children": {
+                "filename": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "word"
+                  },
+                  "children": {
+                    "asName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "copy": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "newName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "crossfade": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "ticks": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 1
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "blend": {
+              "type": "literal",
+              "children": {
+                "clear": {
+                  "type": "literal",
+                  "executable": true
+                },
+                "sceneA": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "weightA": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 1.0
+                      },
+                      "children": {
+                        "sceneB": {
+                          "type": "argument",
+                          "parser": "brigadier:string",
+                          "properties": {
+                            "type": "phrase"
+                          },
+                          "children": {
+                            "weightB": {
+                              "type": "argument",
+                              "parser": "brigadier:float",
+                              "properties": {
+                                "min": 0.0,
+                                "max": 1.0
+                              },
+                              "executable": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "executable": true
+            },
+            "sequence": {
+              "type": "literal",
+              "children": {
+                "add": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "remove": {
+                  "type": "literal",
+                  "children": {
+                    "name": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "next": {
+                  "type": "literal",
+                  "executable": true
+                },
+                "prev": {
+                  "type": "literal",
+                  "executable": true
+                },
+                "list": {
+                  "type": "literal",
+                  "executable": true
+                },
+                "clear": {
+                  "type": "literal",
+                  "executable": true
+                }
+              }
+            }
+          }
+        },
+        "group": {
+          "type": "literal",
+          "children": {
+            "toggle": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "setbrightness": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setcolor": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "color": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "greedy"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setkelvin": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "kelvin": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 1000,
+                        "max": 12000
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "list": {
+              "type": "literal",
+              "executable": true
+            },
+            "info": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "on": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "off": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "delete": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "fadein": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "ticks": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 1
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "fadeout": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "ticks": {
+                      "type": "argument",
+                      "parser": "brigadier:integer",
+                      "properties": {
+                        "min": 1
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "flicker": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "amplitude": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 1.0
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "pulse": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "amplitude": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 1.0
+                      },
+                      "children": {
+                        "periodTicks": {
+                          "type": "argument",
+                          "parser": "brigadier:integer",
+                          "properties": {
+                            "min": 1
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "animstop": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "rename": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "newName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "settint": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "color": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "greedy"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "cleartint": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "setparent": {
+              "type": "literal",
+              "children": {
+                "child": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "parent": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "unparent": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "exclusive": {
+              "type": "literal",
+              "children": {
+                "create": {
+                  "type": "literal",
+                  "children": {
+                    "setName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "delete": {
+                  "type": "literal",
+                  "children": {
+                    "setName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "add": {
+                  "type": "literal",
+                  "children": {
+                    "setName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "groupName": {
+                          "type": "argument",
+                          "parser": "brigadier:string",
+                          "properties": {
+                            "type": "phrase"
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "remove": {
+                  "type": "literal",
+                  "children": {
+                    "setName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "groupName": {
+                          "type": "argument",
+                          "parser": "brigadier:string",
+                          "properties": {
+                            "type": "phrase"
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "list": {
+                  "type": "literal",
+                  "executable": true
+                }
+              }
+            }
+          }
+        },
+        "palette": {
+          "type": "literal",
+          "children": {
+            "create": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "delete": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "addcolor": {
+              "type": "literal",
+              "children": {
+                "palette": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "entryName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "color": {
+                          "type": "argument",
+                          "parser": "brigadier:string",
+                          "properties": {
+                            "type": "greedy"
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "removecolor": {
+              "type": "literal",
+              "children": {
+                "palette": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "entryName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "setcolor": {
+              "type": "literal",
+              "children": {
+                "palette": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "entryName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "color": {
+                          "type": "argument",
+                          "parser": "brigadier:string",
+                          "properties": {
+                            "type": "greedy"
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "rename": {
+              "type": "literal",
+              "children": {
+                "palette": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "newName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "list": {
+              "type": "literal",
+              "executable": true
+            },
+            "apply": {
+              "type": "literal",
+              "children": {
+                "palette": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "entryName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "children": {
+                        "light": {
+                          "type": "argument",
+                          "parser": "brigadier:string",
+                          "properties": {
+                            "type": "phrase"
+                          },
+                          "executable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "projector": {
+          "type": "literal",
+          "children": {
+            "create": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              },
+              "executable": true
+            },
+            "list": {
+              "type": "literal",
+              "executable": true
+            },
+            "edit": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "gobo": {
+                      "type": "literal",
+                      "children": {
+                        "pattern": {
+                          "type": "argument",
+                          "parser": "brigadier:string",
+                          "properties": {
+                            "type": "greedy"
+                          },
+                          "executable": true
+                        }
+                      }
+                    },
+                    "aim": {
+                      "type": "literal",
+                      "children": {
+                        "target": {
+                          "type": "argument",
+                          "parser": "minecraft:vec3",
+                          "executable": true
+                        }
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "remove": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "removegobo": {
+              "type": "literal",
+              "children": {
+                "name": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "greedy"
+                  },
+                  "executable": true
+                }
+              }
+            }
+          }
+        },
+        "pp": {
+          "type": "literal",
+          "children": {
+            "list": {
+              "type": "literal",
+              "executable": true
+            },
+            "@s": {
+              "type": "literal",
+              "children": {
+                "set": {
+                  "type": "literal",
+                  "children": {
+                    "exposure": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": -10.0,
+                        "max": 10.0
+                      },
+                      "children": {
+                        "saturation": {
+                          "type": "argument",
+                          "parser": "brigadier:float",
+                          "properties": {
+                            "min": 0.0,
+                            "max": 10.0
+                          },
+                          "children": {
+                            "contrast": {
+                              "type": "argument",
+                              "parser": "brigadier:float",
+                              "properties": {
+                                "min": 0.0,
+                                "max": 10.0
+                              },
+                              "children": {
+                                "bloom": {
+                                  "type": "argument",
+                                  "parser": "brigadier:float",
+                                  "properties": {
+                                    "min": 0.0,
+                                    "max": 10.0
+                                  },
+                                  "executable": true
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "exposure": {
+                  "type": "literal",
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": -10.0,
+                        "max": 10.0
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "saturation": {
+                  "type": "literal",
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 10.0
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "contrast": {
+                  "type": "literal",
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 10.0
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "bloom": {
+                  "type": "literal",
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 10.0
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "reset": {
+                  "type": "literal",
+                  "executable": true
+                }
+              }
+            },
+            "player": {
+              "type": "argument",
+              "parser": "minecraft:game_profile",
+              "children": {
+                "set": {
+                  "type": "literal",
+                  "children": {
+                    "exposure": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": -10.0,
+                        "max": 10.0
+                      },
+                      "children": {
+                        "saturation": {
+                          "type": "argument",
+                          "parser": "brigadier:float",
+                          "properties": {
+                            "min": 0.0,
+                            "max": 10.0
+                          },
+                          "children": {
+                            "contrast": {
+                              "type": "argument",
+                              "parser": "brigadier:float",
+                              "properties": {
+                                "min": 0.0,
+                                "max": 10.0
+                              },
+                              "children": {
+                                "bloom": {
+                                  "type": "argument",
+                                  "parser": "brigadier:float",
+                                  "properties": {
+                                    "min": 0.0,
+                                    "max": 10.0
+                                  },
+                                  "executable": true
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "exposure": {
+                  "type": "literal",
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": -10.0,
+                        "max": 10.0
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "saturation": {
+                  "type": "literal",
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 10.0
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "contrast": {
+                  "type": "literal",
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 10.0
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "bloom": {
+                  "type": "literal",
+                  "children": {
+                    "value": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 10.0
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "reset": {
+                  "type": "literal",
+                  "executable": true
+                }
+              }
+            }
+          }
+        },
+        "plight": {
+          "type": "literal",
+          "children": {
+            "list": {
+              "type": "literal",
+              "executable": true
+            },
+            "clearall": {
+              "type": "literal",
+              "children": {
+                "targets": {
+                  "type": "argument",
+                  "parser": "minecraft:entity",
+                  "properties": {
+                    "amount": "multiple",
+                    "type": "players"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "targets": {
+              "type": "argument",
+              "parser": "minecraft:entity",
+              "properties": {
+                "amount": "multiple",
+                "type": "players"
+              },
+              "children": {
+                "light": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "setcolor": {
+                      "type": "literal",
+                      "children": {
+                        "r": {
+                          "type": "argument",
+                          "parser": "brigadier:float",
+                          "properties": {
+                            "min": 0.0,
+                            "max": 1.0
+                          },
+                          "children": {
+                            "g": {
+                              "type": "argument",
+                              "parser": "brigadier:float",
+                              "properties": {
+                                "min": 0.0,
+                                "max": 1.0
+                              },
+                              "children": {
+                                "b": {
+                                  "type": "argument",
+                                  "parser": "brigadier:float",
+                                  "properties": {
+                                    "min": 0.0,
+                                    "max": 1.0
+                                  },
+                                  "executable": true
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "setbrightness": {
+                      "type": "literal",
+                      "children": {
+                        "value": {
+                          "type": "argument",
+                          "parser": "brigadier:float",
+                          "executable": true
+                        }
+                      }
+                    },
+                    "hide": {
+                      "type": "literal",
+                      "executable": true
+                    },
+                    "show": {
+                      "type": "literal",
+                      "executable": true
+                    },
+                    "clear": {
+                      "type": "literal",
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "preset": {
+          "type": "literal",
+          "children": {
+            "list": {
+              "type": "literal",
+              "executable": true
+            },
+            "info": {
+              "type": "literal",
+              "children": {
+                "preset": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "save": {
+              "type": "literal",
+              "children": {
+                "preset": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "light": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "apply": {
+              "type": "literal",
+              "children": {
+                "preset": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "light": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            },
+            "delete": {
+              "type": "literal",
+              "children": {
+                "preset": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "rename": {
+              "type": "literal",
+              "children": {
+                "preset": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "children": {
+                    "newName": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "postprocess": {
+          "type": "literal",
+          "children": {
+            "set": {
+              "type": "literal",
+              "children": {
+                "exposure": {
+                  "type": "argument",
+                  "parser": "brigadier:float",
+                  "properties": {
+                    "min": -10.0,
+                    "max": 10.0
+                  },
+                  "children": {
+                    "saturation": {
+                      "type": "argument",
+                      "parser": "brigadier:float",
+                      "properties": {
+                        "min": 0.0,
+                        "max": 10.0
+                      },
+                      "children": {
+                        "contrast": {
+                          "type": "argument",
+                          "parser": "brigadier:float",
+                          "properties": {
+                            "min": 0.0,
+                            "max": 10.0
+                          },
+                          "children": {
+                            "bloom": {
+                              "type": "argument",
+                              "parser": "brigadier:float",
+                              "properties": {
+                                "min": 0.0,
+                                "max": 10.0
+                              },
+                              "executable": true
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": {
+              "type": "literal",
+              "children": {
+                "value": {
+                  "type": "argument",
+                  "parser": "brigadier:float",
+                  "properties": {
+                    "min": -10.0,
+                    "max": 10.0
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "saturation": {
+              "type": "literal",
+              "children": {
+                "value": {
+                  "type": "argument",
+                  "parser": "brigadier:float",
+                  "properties": {
+                    "min": 0.0,
+                    "max": 10.0
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "contrast": {
+              "type": "literal",
+              "children": {
+                "value": {
+                  "type": "argument",
+                  "parser": "brigadier:float",
+                  "properties": {
+                    "min": 0.0,
+                    "max": 10.0
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "bloom": {
+              "type": "literal",
+              "children": {
+                "value": {
+                  "type": "argument",
+                  "parser": "brigadier:float",
+                  "properties": {
+                    "min": 0.0,
+                    "max": 10.0
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "reset": {
+              "type": "literal",
+              "executable": true
+            }
+          },
+          "executable": true
+        },
+        "help": {
+          "type": "literal",
+          "children": {
+            "command": {
+              "type": "argument",
+              "parser": "brigadier:string",
+              "properties": {
+                "type": "greedy"
+              },
+              "executable": true
+            }
+          },
+          "executable": true
+        },
+        "ambient": {
+          "type": "literal",
+          "children": {
+            "value": {
+              "type": "argument",
+              "parser": "brigadier:float",
+              "properties": {
+                "min": 0.0,
+                "max": 4.0
+              },
+              "executable": true
+            }
+          },
+          "executable": true
+        },
+        "editor": {
+          "type": "literal",
+          "children": {
+            "open": {
+              "type": "literal",
+              "executable": true
+            },
+            "close": {
+              "type": "literal",
+              "executable": true
+            },
+            "toggle": {
+              "type": "literal",
+              "executable": true
+            },
+            "horizontal": {
+              "type": "literal",
+              "executable": true
+            },
+            "vertical": {
+              "type": "literal",
+              "executable": true
+            },
+            "layout": {
+              "type": "literal",
+              "children": {
+                "horizontal": {
+                  "type": "literal",
+                  "executable": true
+                },
+                "vertical": {
+                  "type": "literal",
+                  "executable": true
+                }
+              },
+              "executable": true
+            },
+            "isopen": {
+              "type": "literal",
+              "executable": true
+            },
+            "select": {
+              "type": "literal",
+              "children": {
+                "none": {
+                  "type": "literal",
+                  "executable": true
+                },
+                "all": {
+                  "type": "literal",
+                  "executable": true
+                },
+                "add": {
+                  "type": "literal",
+                  "children": {
+                    "light": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  }
+                },
+                "light": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "phrase"
+                  },
+                  "executable": true
+                }
+              },
+              "executable": true
+            },
+            "undo": {
+              "type": "literal",
+              "executable": true
+            },
+            "redo": {
+              "type": "literal",
+              "executable": true
+            }
+          },
+          "executable": true
+        },
+        "shadowquality": {
+          "type": "literal",
+          "children": {
+            "level": {
+              "type": "argument",
+              "parser": "brigadier:string",
+              "properties": {
+                "type": "word"
+              },
+              "executable": true
+            }
+          },
+          "executable": true
+        },
+        "glasstint": {
+          "type": "literal",
+          "children": {
+            "value": {
+              "type": "argument",
+              "parser": "brigadier:float",
+              "properties": {
+                "min": 0.0,
+                "max": 3.0
+              },
+              "executable": true
+            }
+          },
+          "executable": true
+        },
+        "visualiser": {
+          "type": "literal",
+          "children": {
+            "on": {
+              "type": "literal",
+              "executable": true
+            },
+            "off": {
+              "type": "literal",
+              "executable": true
+            },
+            "toggle": {
+              "type": "literal",
+              "executable": true
+            }
+          },
+          "executable": true
+        },
+        "scenehud": {
+          "type": "literal",
+          "children": {
+            "on": {
+              "type": "literal",
+              "executable": true
+            },
+            "off": {
+              "type": "literal",
+              "executable": true
+            },
+            "toggle": {
+              "type": "literal",
+              "executable": true
+            }
+          },
+          "executable": true
+        },
+        "timeline": {
+          "type": "literal",
+          "children": {
+            "open": {
+              "type": "literal",
+              "executable": true
+            },
+            "close": {
+              "type": "literal",
+              "executable": true
+            },
+            "toggle": {
+              "type": "literal",
+              "executable": true
+            },
+            "isopen": {
+              "type": "literal",
+              "executable": true
+            }
+          },
+          "executable": true
+        },
+        "rangerings": {
+          "type": "literal",
+          "children": {
+            "light": {
+              "type": "argument",
+              "parser": "brigadier:string",
+              "properties": {
+                "type": "phrase"
+              },
+              "children": {
+                "on": {
+                  "type": "literal",
+                  "executable": true
+                },
+                "off": {
+                  "type": "literal",
+                  "executable": true
+                },
+                "toggle": {
+                  "type": "literal",
+                  "executable": true
+                }
+              },
+              "executable": true
+            }
+          }
+        },
+        "conevisualiser": {
+          "type": "literal",
+          "children": {
+            "light": {
+              "type": "argument",
+              "parser": "brigadier:string",
+              "properties": {
+                "type": "phrase"
+              },
+              "children": {
+                "on": {
+                  "type": "literal",
+                  "executable": true
+                },
+                "off": {
+                  "type": "literal",
+                  "executable": true
+                },
+                "toggle": {
+                  "type": "literal",
+                  "executable": true
+                }
+              },
+              "executable": true
+            }
+          }
+        },
+        "viewsolo": {
+          "type": "literal",
+          "children": {
+            "off": {
+              "type": "literal",
+              "executable": true
+            },
+            "light": {
+              "type": "argument",
+              "parser": "brigadier:string",
+              "properties": {
+                "type": "phrase"
+              },
+              "executable": true
+            }
+          },
+          "executable": true
+        },
+        "gizmo": {
+          "type": "literal",
+          "children": {
+            "cycle": {
+              "type": "literal",
+              "executable": true
+            },
+            "mode": {
+              "type": "argument",
+              "parser": "brigadier:string",
+              "properties": {
+                "type": "word"
+              },
+              "executable": true
+            }
+          },
+          "executable": true
+        },
+        "refreshgobos": {
+          "type": "literal",
+          "executable": true
+        },
+        "patcher": {
+          "type": "literal",
+          "children": {
+            "open": {
+              "type": "literal",
+              "executable": true
+            },
+            "close": {
+              "type": "literal",
+              "executable": true
+            },
+            "toggle": {
+              "type": "literal",
+              "executable": true
+            },
+            "refresh": {
+              "type": "literal",
+              "executable": true
+            },
+            "patch": {
+              "type": "literal",
+              "children": {
+                "pack": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "greedy"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "patchselected": {
+              "type": "literal",
+              "executable": true
+            }
+          },
+          "executable": true
+        },
+        "gobodesigner": {
+          "type": "literal",
+          "children": {
+            "open": {
+              "type": "literal",
+              "executable": true
+            },
+            "close": {
+              "type": "literal",
+              "executable": true
+            },
+            "toggle": {
+              "type": "literal",
+              "executable": true
+            },
+            "clear": {
+              "type": "literal",
+              "executable": true
+            },
+            "fill": {
+              "type": "literal",
+              "children": {
+                "color": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "greedy"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "save": {
+              "type": "literal",
+              "children": {
+                "file": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "word"
+                  },
+                  "children": {
+                    "light": {
+                      "type": "argument",
+                      "parser": "brigadier:string",
+                      "properties": {
+                        "type": "phrase"
+                      },
+                      "executable": true
+                    }
+                  },
+                  "executable": true
+                }
+              }
+            }
+          },
+          "executable": true
+        },
+        "mouse": {
+          "type": "literal",
+          "children": {
+            "free": {
+              "type": "literal",
+              "executable": true
+            },
+            "lock": {
+              "type": "literal",
+              "executable": true
+            },
+            "toggle": {
+              "type": "literal",
+              "executable": true
+            }
+          },
+          "executable": true
+        },
+        "shadowslots": {
+          "type": "literal",
+          "executable": true
+        },
+        "export": {
+          "type": "literal",
+          "children": {
+            "list": {
+              "type": "literal",
+              "executable": true
+            },
+            "delete": {
+              "type": "literal",
+              "children": {
+                "file": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "word"
+                  },
+                  "executable": true
+                }
+              }
+            },
+            "filename": {
+              "type": "argument",
+              "parser": "brigadier:string",
+              "properties": {
+                "type": "word"
+              },
+              "executable": true
+            },
+            "clipboard": {
+              "type": "literal",
+              "executable": true
+            }
+          }
+        },
+        "import": {
+          "type": "literal",
+          "children": {
+            "filename": {
+              "type": "argument",
+              "parser": "brigadier:string",
+              "properties": {
+                "type": "word"
+              },
+              "executable": true
+            },
+            "clipboard": {
+              "type": "literal",
+              "children": {
+                "data": {
+                  "type": "argument",
+                  "parser": "brigadier:string",
+                  "properties": {
+                    "type": "greedy"
+                  },
+                  "executable": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

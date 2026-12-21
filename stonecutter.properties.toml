@@ -1,0 +1,273 @@
+# Centralized per-version / per-loader properties.
+mod.id = "luminary"
+mod.name = "Luminary"
+mod.group = "net.luminary"
+mod.version = "0.19.0"
+# mod.fabric_api_range, in each Fabric block below, is the declared fabric-api requirement in
+# fabric.mod.json: the first build for that Minecraft version that Luminary compiles against. On most
+# versions that is the first one there is. Compile against it again before lowering one.
+# Declared Fabric Loader requirement in fabric.mod.json. A floor of 0.19.4 or higher makes a missing mixin
+# target in a required config fatal. The Iris mixins are in luminary-iris.mixins.json, which is not required,
+# and net.luminary.compat.IrisMixinGate filters it on every node.
+mod.fabric_loader_range = ">=0.19.2"
+
+deps.fabric_loader = "0.19.3"
+loomx.loom_version = "1.17-SNAPSHOT"
+
+["1.21.1"]
+mod.mc_releases = ["1.21.1"]
+[fabric."1.21.1"]
+mod.mc_compat = "=1.21.1"
+mod.fabric_api_range = ">=0.102.0"
+deps.fabric_api = "0.116.11+1.21.1"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.1-fabric/build/libs/pane-fabric-0.5.3+1.21.1.jar"
+deps.sodium = "mc1.21.1-0.6.13-fabric"
+deps.iris = "1.8.8+1.21.1-fabric"
+
+["1.21.11"]
+mod.mc_releases = ["1.21.11"]
+
+[neoforge."1.21.1"]
+mod.mc_compat = "[1.21.1]"
+deps.neo_loader = "21.1.248"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.1-neoforge/build/libs/pane-neoforge-0.5.3+1.21.1.jar"
+deps.iris = "1.8.8+1.21.1-neoforge"
+[fabric."1.21.11"]
+mod.mc_compat = "=1.21.11"
+mod.fabric_api_range = ">=0.139.4"
+deps.fabric_api = "0.141.4+1.21.11"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.11-fabric/build/libs/pane-fabric-0.5.3+1.21.11.jar"
+# sodium is pinned BELOW 0.8.13: 0.8.13 declares iris <=1.10.7 incompatible while
+# iris 1.10.7 (the newest for 1.21.11) requires sodium 0.8.x - 0.8.12 satisfies both.
+deps.sodium = "mc1.21.11-0.8.12-fabric"
+deps.iris = "1.10.7+1.21.11-fabric"
+deps.iris_libs = "devlibs/iris-libs-3"
+
+["1.21"]
+mod.mc_releases = ["1.21"]
+
+[neoforge."1.21.11"]
+mod.mc_compat = "[1.21.11]"
+deps.neo_loader = "21.11.45"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.11-neoforge/build/libs/pane-neoforge-0.5.3+1.21.11.jar"
+deps.iris = "1.10.7+1.21.11-neoforge"
+[fabric."1.21"]
+mod.mc_compat = "=1.21"
+mod.fabric_api_range = ">=0.100.2"
+deps.fabric_api = "0.102.0+1.21"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21-fabric/build/libs/pane-fabric-0.5.3+1.21.jar"
+deps.iris = "1.7.3+1.21"
+deps.sodium = "mc1.21-0.5.11"
+[neoforge."1.21"]
+mod.mc_compat = "[1.21]"
+deps.neo_loader = "21.0.167"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21-neoforge/build/libs/pane-neoforge-0.5.3+1.21.jar"
+deps.iris = "1.8.0-beta.4+1.21-neoforge"
+
+["1.21.2"]
+mod.mc_releases = ["1.21.2"]
+[fabric."1.21.2"]
+mod.mc_compat = "=1.21.2"
+mod.fabric_api_range = ">=0.106.1"
+deps.fabric_api = "0.106.1+1.21.2"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.2-fabric/build/libs/pane-fabric-0.5.3+1.21.2.jar"
+deps.iris = "1.8.0-beta.6+1.21.2-fabric"
+# The only Iris for 1.21.2 is 1.8.0-beta.6 (Oct 2024); its Sodium-compat mixins only fit the Sodium beta of
+# the same week. 0.6.1+ crash in MixinCloudRenderer, 0.6.2+ declare it incompatible outright.
+deps.sodium = "mc1.21.2-0.6.0-beta.3-fabric"
+[neoforge."1.21.2"]
+mod.mc_compat = "[1.21.2]"
+deps.neo_loader = "21.2.1-beta"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.2-neoforge/build/libs/pane-neoforge-0.5.3+1.21.2.jar"
+deps.iris = "1.8.0-beta.6+1.21.2-neoforge"
+
+["1.21.3"]
+mod.mc_releases = ["1.21.3"]
+[fabric."1.21.3"]
+mod.mc_compat = "=1.21.3"
+mod.fabric_api_range = ">=0.106.1"
+deps.fabric_api = "0.114.1+1.21.3"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.3-fabric/build/libs/pane-fabric-0.5.3+1.21.3.jar"
+deps.iris = "1.8.1+1.21.3-fabric"
+# 0.6.8 is the newest Sodium that accepts Iris 1.8.1 (0.6.9+ break iris <1.8.7).
+deps.sodium = "mc1.21.3-0.6.8-fabric"
+
+["1.21.4"]
+mod.mc_releases = ["1.21.4"]
+
+[neoforge."1.21.3"]
+mod.mc_compat = "[1.21.3]"
+deps.neo_loader = "21.3.97"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.3-neoforge/build/libs/pane-neoforge-0.5.3+1.21.3.jar"
+deps.iris = "1.8.1+1.21.3-neoforge"
+[fabric."1.21.4"]
+mod.mc_compat = "=1.21.4"
+mod.fabric_api_range = ">=0.110.5"
+deps.fabric_api = "0.110.5+1.21.4"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.4-fabric/build/libs/pane-fabric-0.5.3+1.21.4.jar"
+deps.iris = "1.8.8+1.21.4-fabric"
+deps.sodium = "mc1.21.4-0.6.13-fabric"
+
+["1.21.5"]
+mod.mc_releases = ["1.21.5"]
+
+[neoforge."1.21.4"]
+mod.mc_compat = "[1.21.4]"
+deps.neo_loader = "21.4.157"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.4-neoforge/build/libs/pane-neoforge-0.5.3+1.21.4.jar"
+deps.iris = "1.8.8+1.21.4-neoforge"
+[fabric."1.21.5"]
+mod.mc_compat = "=1.21.5"
+mod.fabric_api_range = ">=0.119.5"
+deps.fabric_api = "0.125.3+1.21.5"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.5-fabric/build/libs/pane-fabric-0.5.3+1.21.5.jar"
+deps.iris = "1.8.11+1.21.5-fabric"
+deps.sodium = "mc1.21.5-0.6.13-fabric"
+
+["1.21.6"]
+mod.mc_releases = ["1.21.6"]
+
+[neoforge."1.21.5"]
+mod.mc_compat = "[1.21.5]"
+deps.neo_loader = "21.5.98"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.5-neoforge/build/libs/pane-neoforge-0.5.3+1.21.5.jar"
+deps.iris = "1.8.11+1.21.5-neoforge"
+[fabric."1.21.6"]
+mod.mc_compat = "=1.21.6"
+mod.fabric_api_range = ">=0.127.0"
+# 0.125.x was a pre-release-era build with no fabric-renderer-api-v1; Sodium needs that module.
+deps.fabric_api = "0.128.2+1.21.6"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.6-fabric/build/libs/pane-fabric-0.5.3+1.21.6.jar"
+deps.iris = "1.9.0+1.21.6-fabric"
+deps.sodium = "mc1.21.6-0.6.13-fabric"
+
+["1.21.7"]
+mod.mc_releases = ["1.21.7"]
+
+[neoforge."1.21.6"]
+mod.mc_compat = "[1.21.6]"
+deps.neo_loader = "21.6.20-beta"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.6-neoforge/build/libs/pane-neoforge-0.5.3+1.21.6.jar"
+deps.iris = "1.9.1+1.21.7-neoforge"
+[fabric."1.21.7"]
+mod.mc_compat = "=1.21.7"
+mod.fabric_api_range = ">=0.128.1"
+deps.fabric_api = "0.128.2+1.21.7"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.7-fabric/build/libs/pane-fabric-0.5.3+1.21.7.jar"
+deps.iris = "1.9.1+1.21.7-fabric"
+deps.sodium = "mc1.21.6-0.6.13-fabric"
+
+["1.21.8"]
+mod.mc_releases = ["1.21.8"]
+
+[neoforge."1.21.7"]
+mod.mc_compat = "[1.21.7]"
+deps.neo_loader = "21.7.25-beta"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.7-neoforge/build/libs/pane-neoforge-0.5.3+1.21.7.jar"
+deps.iris = "1.9.1+1.21.7-neoforge"
+[fabric."1.21.8"]
+mod.mc_compat = "=1.21.8"
+mod.fabric_api_range = ">=0.129.0"
+deps.fabric_api = "0.133.4+1.21.8"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.8-fabric/build/libs/pane-fabric-0.5.3+1.21.8.jar"
+deps.iris = "1.9.6+1.21.8-fabric"
+deps.iris_libs = "devlibs/iris-libs-3"
+deps.sodium = "mc1.21.8-0.7.3-fabric"
+
+["1.21.9"]
+mod.mc_releases = ["1.21.9"]
+[neoforge."1.21.9"]
+mod.mc_compat = "[1.21.9]"
+deps.neo_loader = "21.9.16-beta"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.9-neoforge/build/libs/pane-neoforge-0.5.3+1.21.9.jar"
+# Iris never shipped for NeoForge 1.21.9; the 1.21.10 jar is only the compile target of the two sampler mixins.
+deps.iris = "1.9.6+1.21.10-neoforge"
+
+["1.21.10"]
+mod.mc_releases = ["1.21.10"]
+
+[neoforge."1.21.8"]
+mod.mc_compat = "[1.21.8]"
+deps.neo_loader = "21.8.54"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.8-neoforge/build/libs/pane-neoforge-0.5.3+1.21.8.jar"
+deps.iris = "1.9.6+1.21.8-neoforge"
+[fabric."1.21.10"]
+mod.mc_compat = "=1.21.10"
+# 0.137.0 restored the world-render event API (.world / START_MAIN) that the
+# 1.21.9-era builds dropped - Luminary's render hooks need it. The declared range
+# keeps players off the early 1.21.10 builds that lack it.
+mod.fabric_api_range = ">=0.137.0"
+deps.fabric_api = "0.138.4+1.21.10"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.10-fabric/build/libs/pane-fabric-0.5.3+1.21.10.jar"
+deps.iris = "1.9.7+1.21.10-fabric"
+deps.iris_libs = "devlibs/iris-libs-3"
+deps.sodium = "mc1.21.10-0.7.3-fabric"
+
+["26.1"]
+mod.mc_releases = ["26.1.2"]
+
+[neoforge."1.21.10"]
+mod.mc_compat = "[1.21.10]"
+deps.neo_loader = "21.10.64"
+deps.pane_jar = "../Pane-Multiloader/versions/1.21.10-neoforge/build/libs/pane-neoforge-0.5.3+1.21.10.jar"
+deps.iris = "1.9.7+1.21.10-neoforge"
+[fabric."26.1"]
+mod.mc_compat = "=26.1.2"
+mod.fabric_api_range = ">=0.147.0"
+deps.fabric_api = "0.148.0+26.1.2"
+deps.pane_jar = "../Pane-Multiloader/versions/26.1-fabric/build/libs/pane-fabric-0.5.3+26.1.2.jar"
+# Sodium 0.9.2 refuses older Iris builds; 1.11.4 is the current one.
+deps.iris = "1.11.4+26.1-fabric"
+deps.iris_libs = "devlibs/iris-libs-3"
+deps.sodium = "mc26.1.2-0.9.2-fabric"
+
+["26.2"]
+mod.mc_releases = ["26.2"]
+
+[neoforge."26.1"]
+mod.mc_compat = "[26.1.2]"
+deps.neo_loader = "26.1.2.95"
+deps.pane_jar = "../Pane-Multiloader/versions/26.1-neoforge/build/libs/pane-neoforge-0.5.3+26.1.2.jar"
+deps.iris = "1.11.3+26.1-neoforge"
+[fabric."26.2"]
+mod.mc_compat = "=26.2"
+mod.fabric_api_range = ">=0.154.1"
+deps.fabric_api = "0.154.2+26.2"
+deps.pane_jar = "../Pane-Multiloader/versions/26.2-fabric/build/libs/pane-fabric-0.5.3+26.2.jar"
+# Sodium 0.9.2 refuses older Iris builds; 1.11.4 is the current one.
+deps.iris = "1.11.4+26.2-fabric"
+deps.iris_libs = "devlibs/iris-libs-3"
+deps.sodium = "mc26.2-0.9.2-fabric"
+
+[neoforge."26.2"]
+mod.mc_compat = "[26.2]"
+deps.neo_loader = "26.2.0.62"
+deps.pane_jar = "../Pane-Multiloader/versions/26.2-neoforge/build/libs/pane-neoforge-0.5.3+26.2.jar"
+deps.iris = "1.11.2+26.2-neoforge"
+
+["26.3"]
+mod.mc_releases = ["26.3"]
+[fabric."26.3"]
+mod.mc_compat = "=26.3"
+# Loader below 0.19.4 skips access wideners on the new com.mojang.renderpearl package, and Iris crashes at startup.
+# This floor also raises Mixin compatibility to 0.17.4, where a missing mixin target in a required config is
+# fatal. The Iris hooks are in their own optional config, luminary-iris.mixins.json, which
+# net.luminary.compat.IrisMixinGate filters on every version.
+mod.fabric_loader_range = ">=0.19.4"
+deps.fabric_loader = "0.20.1"
+mod.fabric_api_range = ">=0.160.5"
+deps.fabric_api = "0.165.2+26.3"
+deps.pane_jar = "../Pane-Multiloader/versions/26.3-fabric/build/libs/pane-fabric-0.5.3+26.3.jar"
+# Iris 1.11.7 names Sodium 0.9.2 as its required build on 26.3. Dev runs and the older hooks use it.
+deps.iris = "1.11.7+26.3-fabric"
+# Iris 1.12 changed the classes the hooks use; the 26.3 jar carries hooks for both. Compile only.
+deps.iris_modern = "1.12.3+26.3-fabric"
+deps.iris_libs = "devlibs/iris-libs-3"
+deps.sodium = "mc26.3-0.9.2-fabric"
+
+[neoforge."26.3"]
+mod.mc_compat = "[26.3]"
+deps.neo_loader = "26.3.0.101"
+deps.pane_jar = "../Pane-Multiloader/versions/26.3-neoforge/build/libs/pane-neoforge-0.5.3+26.3.jar"
+deps.iris = "1.11.7+26.3-neoforge"
+deps.iris_modern = "1.12.3+26.3-neoforge"

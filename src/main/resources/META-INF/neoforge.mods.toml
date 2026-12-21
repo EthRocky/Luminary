@@ -1,0 +1,38 @@
+license = "MIT"
+issueTrackerURL = "https://ethrocky.net/issues"
+
+modLoader = "javafml"
+loaderVersion = "[1,)"
+
+[[mods]]
+modId = "${id}"
+displayName = "${name}"
+version = "${version}"
+authors = "EthRocky"
+displayURL = "https://ethrocky.net/projects/luminary"
+description = "Scenic lighting for content creation: persistent placeable lights with scenes, groups, animation, and shaderpack integration."
+logoFile = "assets/luminary/icon.png"
+# NeoForge 26.2 takes the mod list icon from iconFile and warns in dev runs when only logoFile is set.
+iconFile = "assets/luminary/icon.png"
+
+[[mixins]]
+config = "luminary.mixins.json"
+
+# Iris hooks: not required, and the gate in it decides which go in.
+[[mixins]]
+config = "luminary-iris.mixins.json"
+
+[[dependencies.${id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "BOTH"
+
+# The editor UI is built on Pane; servers run without it.
+[[dependencies.${id}]]
+modId = "pane"
+type = "required"
+versionRange = "[0.5.3,0.6.0)"
+ordering = "NONE"
+side = "CLIENT"

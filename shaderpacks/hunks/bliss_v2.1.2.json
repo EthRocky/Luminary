@@ -1,0 +1,73 @@
+{
+ "newFiles": [
+  {
+   "path": "shaders/lib/luminary_lights.glsl",
+   "file": "luminary_lights.glsl"
+  }
+ ],
+ "hunks": [
+  {
+   "file": "shaders/dimensions/composite1.fsh",
+   "find": [
+    "#include \"/lib/diffuse_lighting.glsl\"",
+    ""
+   ],
+   "replace": [
+    "#include \"/lib/diffuse_lighting.glsl\"",
+    "",
+    "// Luminary lights",
+    "#ifndef LUMINARY_SURFACE_SCALE",
+    "#define LUMINARY_SURFACE_SCALE 1.0",
+    "#endif",
+    "#include \"/lib/luminary_lights.glsl\"",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite1.fsh",
+   "find": [
+    "\t\tvec3 blockLightColor = doBlockLightLighting( vec3(TORCH_R,TORCH_G,TORCH_B), lightmap.x, exposure, feetPlayerPos, lpvPos);",
+    "\t\tIndirect_lighting += blockLightColor;"
+   ],
+   "replace": [
+    "\t\tvec3 blockLightColor = doBlockLightLighting( vec3(TORCH_R,TORCH_G,TORCH_B), lightmap.x, exposure, feetPlayerPos, lpvPos);",
+    "\t\t// Luminary lights",
+    "\t\tblockLightColor += luminary_surface_light(feetPlayerPos + cameraPosition, cameraPosition, slopednormal) * LUMINARY_SURFACE_SCALE * mix(1.0, 30.0, clamp(exp(-10.0*exposure),0.0,1.0));",
+    "\t\tIndirect_lighting += blockLightColor;"
+   ]
+  },
+  {
+   "file": "shaders/world-1/composite2.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/composite2.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/composite2.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  }
+ ]
+}

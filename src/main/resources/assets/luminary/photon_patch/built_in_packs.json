@@ -1,0 +1,7 @@
+{
+ "format": 1,
+ "about": "Shader pack patches built into Luminary besides Photon, read by PatchCatalog. Written by tools/build_patch_list.py from shaderpacks/packs.json; same format as the online patch list (docs/SHADERPACK-MANIFEST.md). Do not edit by hand.",
+ "updated": "2026-12-14",
+ "packs": [],
+ "files": {}
+}

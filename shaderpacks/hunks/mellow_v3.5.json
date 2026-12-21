@@ -1,0 +1,248 @@
+{
+ "newFiles": [
+  {
+   "path": "shaders/lib/luminary_lights.glsl",
+   "file": "luminary_lights.glsl"
+  }
+ ],
+ "hunks": [
+  {
+   "file": "shaders/program/gbuffers_entities.fsh",
+   "find": [
+    "}",
+    "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+   ],
+   "replace": [
+    "}",
+    "// Luminary lights",
+    "uniform ivec3 cameraPositionInt;",
+    "#define LUMINARY_HAS_CAMERA_POSITION_INT",
+    "#ifndef LUMINARY_SURFACE_SCALE",
+    "#define LUMINARY_SURFACE_SCALE 0.8",
+    "#endif",
+    "#include \"/lib/luminary_lights.glsl\"",
+    "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_entities.fsh",
+   "find": [
+    "    LightColorFinal *= Albedo;",
+    "    #ifdef PBR_SPECULAR"
+   ],
+   "replace": [
+    "    LightColorFinal *= Albedo;",
+    "    // Luminary lights",
+    "    LightColorFinal += Albedo * luminary_surface_light(PlayerPos + cameraPosition, cameraPosition, mat3(gbufferModelViewInverse) * PackNormal) * LUMINARY_SURFACE_SCALE;",
+    "    #ifdef PBR_SPECULAR"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_terrain.fsh",
+   "find": [
+    "}",
+    "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+   ],
+   "replace": [
+    "}",
+    "// Luminary lights",
+    "uniform ivec3 cameraPositionInt;",
+    "#define LUMINARY_HAS_CAMERA_POSITION_INT",
+    "#ifndef LUMINARY_SURFACE_SCALE",
+    "#define LUMINARY_SURFACE_SCALE 0.8",
+    "#endif",
+    "#include \"/lib/luminary_lights.glsl\"",
+    "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_terrain.fsh",
+   "find": [
+    "    LightColorFinal *= Albedo;",
+    "    #ifdef PBR_SPECULAR"
+   ],
+   "replace": [
+    "    LightColorFinal *= Albedo;",
+    "    // Luminary lights",
+    "    LightColorFinal += Albedo * luminary_surface_light(PlayerPos + cameraPosition, cameraPosition, mat3(gbufferModelViewInverse) * PackNormal) * LUMINARY_SURFACE_SCALE;",
+    "    #ifdef PBR_SPECULAR"
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_block.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_NETHER"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_NETHER"
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_entities.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_NETHER"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_NETHER"
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_terrain.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_NETHER"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_NETHER"
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_terrain_solid.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_NETHER"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_NETHER"
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_block.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_OVERWORLD"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_OVERWORLD"
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_entities.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_OVERWORLD"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_OVERWORLD"
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_terrain.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_OVERWORLD"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_OVERWORLD"
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_terrain_solid.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_OVERWORLD"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_OVERWORLD"
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_block.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_END"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_END"
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_entities.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_END"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_END"
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_terrain.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_END"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_END"
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_terrain_solid.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_END"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_END"
+   ]
+  },
+  {
+   "file": "shaders/world_modded/gbuffers_block.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_GENERIC"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_GENERIC"
+   ]
+  },
+  {
+   "file": "shaders/world_modded/gbuffers_entities.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_GENERIC"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_GENERIC"
+   ]
+  },
+  {
+   "file": "shaders/world_modded/gbuffers_terrain.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_GENERIC"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_GENERIC"
+   ]
+  },
+  {
+   "file": "shaders/world_modded/gbuffers_terrain_solid.fsh",
+   "find": [
+    "#version 400 compatibility",
+    "#define DIMENSION_GENERIC"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#define DIMENSION_GENERIC"
+   ]
+  }
+ ]
+}

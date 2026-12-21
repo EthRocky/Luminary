@@ -1,0 +1,1561 @@
+{
+ "name": "Photon v1.2 or v1.2a",
+ "requires": [
+  {
+   "file": "shaders/include/lighting/lpv/floodfill.glsl",
+   "text": "bool is_translucent(uint block_id) {\n\treturn 64u <= block_id && block_id < 80u;"
+  },
+  {
+   "file": "shaders/include/lighting/lpv/voxelization.glsl",
+   "text": "const ivec3 voxel_volume_size = ivec3(VOXEL_VOLUME_SIZE);"
+  },
+  {
+   "file": "shaders/include/lighting/lpv/voxelization.glsl",
+   "text": "vec3 scene_to_voxel_space(vec3 scene_pos)"
+  },
+  {
+   "file": "shaders/include/lighting/lpv/voxelization.glsl",
+   "text": "bool is_inside_voxel_volume(vec3 voxel_pos)"
+  },
+  {
+   "file": "shaders/world0/deferred4.fsh",
+   "text": "#define PROGRAM_DEFERRED4"
+  },
+  {
+   "file": "shaders/world-1/deferred4.fsh",
+   "text": "#define PROGRAM_DEFERRED4"
+  },
+  {
+   "file": "shaders/world1/deferred4.fsh",
+   "text": "#define PROGRAM_DEFERRED4"
+  },
+  {
+   "file": "shaders/program/d4_deferred_shading.fsh",
+   "text": "vec3 direction_world"
+  },
+  {
+   "file": "shaders/program/d4_deferred_shading.fsh",
+   "text": "uniform int frameCounter;"
+  },
+  {
+   "file": "shaders/include/surface/material.glsl",
+   "text": "float sss_amount"
+  },
+  {
+   "file": "shaders/world0/composite.fsh",
+   "text": "#define PROGRAM_COMPOSITE0"
+  },
+  {
+   "file": "shaders/world-1/composite.fsh",
+   "text": "#define PROGRAM_COMPOSITE0"
+  },
+  {
+   "file": "shaders/world1/composite.fsh",
+   "text": "#define PROGRAM_COMPOSITE0"
+  },
+  {
+   "file": "shaders/include/fog/lpv_fog.glsl",
+   "text": "mat2x3 get_lpv_fog_coefficients(vec3 position_world)"
+  },
+  {
+   "file": "shaders/program/c0_vl.fsh",
+   "text": "uniform vec3 cameraPosition;"
+  },
+  {
+   "file": "shaders/program/c0_vl.fsh",
+   "text": "uniform float blindness;"
+  },
+  {
+   "file": "shaders/program/c0_vl.fsh",
+   "text": "uniform float darknessFactor;"
+  },
+  {
+   "file": "shaders/include/lighting/lpv/blocklight.glsl",
+   "text": "vec3 read_lpv_linear(vec3 pos)"
+  },
+  {
+   "file": "shaders/include/lighting/lpv/blocklight.glsl",
+   "text": "float lpv_distance_fade(vec3 scene_pos)"
+  },
+  {
+   "file": "shaders/program/dh_water.fsh",
+   "text": "uniform vec3 cameraPosition;"
+  },
+  {
+   "file": "shaders/program/dh_water.fsh",
+   "text": "vec3 world_pos = scene_pos + cameraPosition;"
+  },
+  {
+   "file": "shaders/block.properties",
+   "text": "block.10064 = red_stained_glass red_stained_glass_pane"
+  },
+  {
+   "file": "shaders/block.properties",
+   "text": "block.10079 = light_gray_stained_glass light_gray_stained_glass_pane"
+  }
+ ],
+ "newFiles": [
+  "shaders/include/lighting/lpv/luminary.glsl",
+  "shaders/include/post_processing/luminary_post.glsl",
+  "shaders/luminary/luminary_core.glsl"
+ ],
+ "hunks": [
+  {
+   "file": "shaders/block.properties",
+   "find": [
+    "# Transparent",
+    "block.10080 = snow redstone_wire string tripwire glass glass_pane ladder tripwire_hook chain minecraft:tall_seagrass cave_vines_plant:berries=false cave_vines:berries=false kelp kelp_plant sea_pickle:waterlogged=false rail lever grindstone anvil bell daylight_sensor powered_rail:powered=false repeater:powered=false comparator:powered=false lightning_rod oak_button acacia_button spruce_button birch_button jungle_button dark_oak_button mangrove_button cherry_button bamboo_button crimson_button warped_button stone_button polished_blackstone_button oak_pressure_plate acacia_pressure_plate spruce_pressure_plate birch_pressure_plate jungle_pressure_plate dark_oak_pressure_plate mangrove_pressure_plate cherry_pressure_plate bamboo_pressure_plate crimson_pressure_plate warped_pressure_plate stone_pressure_plate polished_blackstone_pressure_plate oak_fence acacia_fence spruce_fence birch_fence jungle_fence dark_oak_fence mangrove_fence cherry_fence bamboo_fence crimson_fence warped_fence nether_brick_fence oak_fence_gate acacia_fence_gate spruce_fence_gate birch_fence_gate jungle_fence_gate dark_oak_fence_gate mangrove_fence_gate cherry_fence_gate bamboo_fence_gate crimson_fence_gate warped_fence_gate oak_door acacia_door spruce_door birch_door jungle_door dark_oak_door mangrove_door cherry_door bamboo_door crimson_door warped_door oak_trapdoor acacia_trapdoor spruce_trapdoor birch_trapdoor jungle_trapdoor dark_oak_trapdoor mangrove_trapdoor cherry_trapdoor bamboo_trapdoor crimson_trapdoor warped_trapdoor iron_trapdoor cobblestone_wall mossy_cobblestone_wall stone_brick_wall mossy_stone_brick_wall granite_wall diorite_wall andesite_wall cobbled_deepslate_wall polished_deepslate_wall deepslate_brick_wall deepslate_tile_wall brick_wall mud_brick_wall sandstone_wall red_sandstone_wall prismarine_wall nether_brick_wall red_nether_brick_wall blackstone_wall polished_blackstone_wall polished_blackstone_brick_wall end_stone_brick_wall pointed_dripstone:thickness=tip pointed_dripstone:thickness=frustum big_dripleaf_stem big_dripleaf activator_rail:powered=false potted_cherry_sapling potted_dandelion potted_poppy potted_blue_orchid potted_allium potted_azure_bluet potted_red_tulip potted_orange_tulip potted_white_tulip potted_pink_tulip potted_oxeye_daisy potted_cornflower potted_lily_of_the_valley potted_wither_rose potted_oak_sapling potted_spruce_sapling potted_birch_sapling potted_jungle_sapling potted_acacia_sapling potted_dark_oak_sapling potted_red_mushroom potted_brown_mushroom potted_fern potted_dead_bush potted_cactus potted_bamboo potted_azalea_bush potted_flowering_azalea_bush warped potted_warped_roots potted_mangrove_propagule flower_pot bamboo_sapling detector_rail:powered=false white_carpet orange_carpet magenta_carpet light_blue_carpet yellow_carpet lime_carpet pink_carpet gray_carpet light_gray_carpet cyan_carpet purple_carpet blue_carpet brown_carpet green_carpet red_carpet black_carpet moss_carpet oak_sign spruce_sign birch_sign jungle_sign acacia_sign dark_oak_sign cherry_sign mangrove_sign bamboo_sign crimson_sign warped_sign oak_hanging_sign spruce_hanging_sign birch_hanging_sign jungle_hanging_sign acacia_hanging_sign dark_oak_hanging_sign cherry_hanging_sign mangrove_hanging_sign bamboo_hanging_sign crimson_hanging_sign warped_hanging_sign oak_wall_sign spruce_wall_sign birch_wall_sign jungle_wall_sign acacia_wall_sign dark_oak_wall_sign cherry_wall_sign mangrove_wall_sign bamboo_wall_sign crimson_wall_sign warped_wall_sign oak_wall_hanging_sign spruce_wall_hanging_sign birch_wall_hanging_sign jungle_wall_hanging_sign acacia_wall_hanging_sign dark_oak_wall_hanging_sign cherry_wall_hanging_sign mangrove_wall_hanging_sign bamboo_wall_hanging_sign crimson_wall_hanging_sign warped_wall_hanging_sign pointed_dripstone:thickness=tip_merge white_bed orange_bed magenta_bed light_blue_bed yellow_bed lime_bed pink_bed gray_bed light_gray_bed cyan_bed purple_bed blue_bed brown_bed green_bed red_bed black_bed lectern stonecutter",
+    ""
+   ],
+   "replace": [
+    "# Transparent",
+    "block.10080 = snow redstone_wire string tripwire ladder tripwire_hook chain minecraft:tall_seagrass cave_vines_plant:berries=false cave_vines:berries=false kelp kelp_plant sea_pickle:waterlogged=false rail lever grindstone anvil bell daylight_sensor powered_rail:powered=false repeater:powered=false comparator:powered=false lightning_rod oak_button acacia_button spruce_button birch_button jungle_button dark_oak_button mangrove_button cherry_button bamboo_button crimson_button warped_button stone_button polished_blackstone_button oak_pressure_plate acacia_pressure_plate spruce_pressure_plate birch_pressure_plate jungle_pressure_plate dark_oak_pressure_plate mangrove_pressure_plate cherry_pressure_plate bamboo_pressure_plate crimson_pressure_plate warped_pressure_plate stone_pressure_plate polished_blackstone_pressure_plate oak_fence acacia_fence spruce_fence birch_fence jungle_fence dark_oak_fence mangrove_fence cherry_fence bamboo_fence crimson_fence warped_fence nether_brick_fence oak_fence_gate acacia_fence_gate spruce_fence_gate birch_fence_gate jungle_fence_gate dark_oak_fence_gate mangrove_fence_gate cherry_fence_gate bamboo_fence_gate crimson_fence_gate warped_fence_gate oak_door acacia_door spruce_door birch_door jungle_door dark_oak_door mangrove_door cherry_door bamboo_door crimson_door warped_door oak_trapdoor acacia_trapdoor spruce_trapdoor birch_trapdoor jungle_trapdoor dark_oak_trapdoor mangrove_trapdoor cherry_trapdoor bamboo_trapdoor crimson_trapdoor warped_trapdoor iron_trapdoor cobblestone_wall mossy_cobblestone_wall stone_brick_wall mossy_stone_brick_wall granite_wall diorite_wall andesite_wall cobbled_deepslate_wall polished_deepslate_wall deepslate_brick_wall deepslate_tile_wall brick_wall mud_brick_wall sandstone_wall red_sandstone_wall prismarine_wall nether_brick_wall red_nether_brick_wall blackstone_wall polished_blackstone_wall polished_blackstone_brick_wall end_stone_brick_wall pointed_dripstone:thickness=tip pointed_dripstone:thickness=frustum big_dripleaf_stem big_dripleaf activator_rail:powered=false potted_cherry_sapling potted_dandelion potted_poppy potted_blue_orchid potted_allium potted_azure_bluet potted_red_tulip potted_orange_tulip potted_white_tulip potted_pink_tulip potted_oxeye_daisy potted_cornflower potted_lily_of_the_valley potted_wither_rose potted_oak_sapling potted_spruce_sapling potted_birch_sapling potted_jungle_sapling potted_acacia_sapling potted_dark_oak_sapling potted_red_mushroom potted_brown_mushroom potted_fern potted_dead_bush potted_cactus potted_bamboo potted_azalea_bush potted_flowering_azalea_bush warped potted_warped_roots potted_mangrove_propagule flower_pot bamboo_sapling detector_rail:powered=false white_carpet orange_carpet magenta_carpet light_blue_carpet yellow_carpet lime_carpet pink_carpet gray_carpet light_gray_carpet cyan_carpet purple_carpet blue_carpet brown_carpet green_carpet red_carpet black_carpet moss_carpet oak_sign spruce_sign birch_sign jungle_sign acacia_sign dark_oak_sign cherry_sign mangrove_sign bamboo_sign crimson_sign warped_sign oak_hanging_sign spruce_hanging_sign birch_hanging_sign jungle_hanging_sign acacia_hanging_sign dark_oak_hanging_sign cherry_hanging_sign mangrove_hanging_sign bamboo_hanging_sign crimson_hanging_sign warped_hanging_sign oak_wall_sign spruce_wall_sign birch_wall_sign jungle_wall_sign acacia_wall_sign dark_oak_wall_sign cherry_wall_sign mangrove_wall_sign bamboo_wall_sign crimson_wall_sign warped_wall_sign oak_wall_hanging_sign spruce_wall_hanging_sign birch_wall_hanging_sign jungle_wall_hanging_sign acacia_wall_hanging_sign dark_oak_wall_hanging_sign cherry_wall_hanging_sign mangrove_wall_hanging_sign bamboo_wall_hanging_sign crimson_wall_hanging_sign warped_wall_hanging_sign pointed_dripstone:thickness=tip_merge white_bed orange_bed magenta_bed light_blue_bed yellow_bed lime_bed pink_bed gray_bed light_gray_bed cyan_bed purple_bed blue_bed brown_bed green_bed red_bed black_bed lectern stonecutter",
+    "",
+    "# --------------------------------------",
+    "#   10113 - Clear glass (Luminary)",
+    "# --------------------------------------",
+    "",
+    "# Clear glass and glass panes, out of the transparent blocks above so the light volume can tell them",
+    "# from rails and string: the light they let through follows their texture (see voxelization.glsl).",
+    "block.10113 = glass glass_pane",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/include/fog/lpv_fog.glsl",
+   "find": [
+    "",
+    "#include \"/include/lighting/lpv/blocklight.glsl\""
+   ],
+   "replace": [
+    "",
+    "#ifdef LUMINARY_LPV_FOG",
+    "#include \"/include/lighting/lpv/blocklight.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/include/fog/lpv_fog.glsl",
+   "find": [
+    "#include \"/include/lighting/lpv/blocklight.glsl\"",
+    "#include \"/include/utility/fast_math.glsl\""
+   ],
+   "replace": [
+    "#include \"/include/lighting/lpv/blocklight.glsl\"",
+    "#else",
+    "// Luminary: no light volume to read, only its bounds for the march below.",
+    "#include \"/include/lighting/lpv/voxelization.glsl\"",
+    "#endif",
+    "#include \"/include/utility/fast_math.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/include/fog/lpv_fog.glsl",
+   "find": [
+    "#include \"/include/utility/fast_math.glsl\"",
+    ""
+   ],
+   "replace": [
+    "#include \"/include/utility/fast_math.glsl\"",
+    "#include \"/include/lighting/lpv/luminary.glsl\"",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/include/fog/lpv_fog.glsl",
+   "find": [
+    "vec3 sample_lpv(vec3 position_world) {",
+    "\tvec3 voxel_pos = scene_to_voxel_space(position_world - cameraPosition);"
+   ],
+   "replace": [
+    "vec3 sample_lpv(vec3 position_world) {",
+    "#ifdef LUMINARY_LPV_FOG",
+    "\tvec3 voxel_pos = scene_to_voxel_space(position_world - cameraPosition);"
+   ]
+  },
+  {
+   "file": "shaders/include/fog/lpv_fog.glsl",
+   "find": [
+    "\treturn read_lpv_linear(sample_pos);",
+    "}"
+   ],
+   "replace": [
+    "\treturn read_lpv_linear(sample_pos);",
+    "#else",
+    "\treturn vec3(0.0);",
+    "#endif",
+    "}"
+   ]
+  },
+  {
+   "file": "shaders/include/fog/lpv_fog.glsl",
+   "find": [
+    "",
+    "\tfor (uint i = 0u; i < step_count; ++i) { "
+   ],
+   "replace": [
+    "",
+    "\tluminary_vol_begin(ray_origin_world, ray_direction_world, ray_length);",
+    "",
+    "\tfor (uint i = 0u; i < step_count; ++i) { "
+   ]
+  },
+  {
+   "file": "shaders/include/fog/lpv_fog.glsl",
+   "find": [
+    "\t\tlight *= sqrt(sqrt(light));",
+    "\t\tmat2x3 coefficients = get_lpv_fog_coefficients(dithered_position_world) * step_length * distance_factor; // scattering, extinction"
+   ],
+   "replace": [
+    "\t\tlight *= sqrt(sqrt(light));",
+    "\t\tlight += get_luminary_vol_emission(dithered_position_world);",
+    "\t\tmat2x3 coefficients = get_lpv_fog_coefficients(dithered_position_world) * step_length * distance_factor; // scattering, extinction"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/diffuse_lighting.glsl",
+   "find": [
+    "",
+    "#ifdef COLORED_LIGHTS",
+    "#include \"/include/lighting/lpv/blocklight.glsl\""
+   ],
+   "replace": [
+    "",
+    "#ifdef LUMINARY_LPV",
+    "#include \"/include/lighting/lpv/blocklight.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/diffuse_lighting.glsl",
+   "find": [
+    "\tlighting += get_lpv_blocklight(scene_pos, flat_normal, mc_blocklight, ao * directional_lighting);",
+    "#else"
+   ],
+   "replace": [
+    "\tlighting += get_lpv_blocklight(scene_pos, flat_normal, mc_blocklight, ao * directional_lighting);",
+    "#elif defined LUMINARY_LPV_ONLY",
+    "\t// Luminary: the light volume holds only Luminary's lights, added to the vanilla light map.",
+    "\tlighting += mc_blocklight + luminary_volume_blocklight(scene_pos, flat_normal, ao * directional_lighting);",
+    "#else"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/blocklight.glsl",
+   "find": [
+    "",
+    "vec3 read_lpv_linear(vec3 pos) {"
+   ],
+   "replace": [
+    "",
+    "// Luminary: a voxel below 0 or NaN reads as 0, so the square roots taken of these reads",
+    "// never give NaN. Floodfill keeps such values out of the volume too (luminary_safe_light).",
+    "float luminary_lpv_value(float x) {",
+    "\treturn (isnan(x) || !(x >= 0.0)) ? 0.0 : x;",
+    "}",
+    "vec3 luminary_lpv_value(vec3 v) {",
+    "\treturn vec3(luminary_lpv_value(v.x), luminary_lpv_value(v.y), luminary_lpv_value(v.z));",
+    "}",
+    "",
+    "vec3 read_lpv_linear(vec3 pos) {"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/blocklight.glsl",
+   "find": [
+    "\tif ((frameCounter & 1) == 0) {",
+    "\t\treturn texture(light_sampler_a, pos).rgb;",
+    "\t} else {"
+   ],
+   "replace": [
+    "\tif ((frameCounter & 1) == 0) {",
+    "\t\treturn luminary_lpv_value(texture(light_sampler_a, pos).rgb);",
+    "\t} else {"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/blocklight.glsl",
+   "find": [
+    "\t} else {",
+    "\t\treturn texture(light_sampler_b, pos).rgb;",
+    "\t}"
+   ],
+   "replace": [
+    "\t} else {",
+    "\t\treturn luminary_lpv_value(texture(light_sampler_b, pos).rgb);",
+    "\t}"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/blocklight.glsl",
+   "find": [
+    "",
+    "#endif // INCLUDE_LIGHTING_LPV_BLOCKLIGHT"
+   ],
+   "replace": [
+    "",
+    "// Luminary: what the light volume holds when it carries only Luminary's lights (Colored Lights off,",
+    "// Luminary Light Volume on), read as get_lpv_blocklight reads it, without the vanilla light map, which",
+    "// the caller adds whole. It fades out towards the edge of the volume, where only the light map is left.",
+    "vec3 luminary_volume_blocklight(vec3 scene_pos, vec3 normal, float ao) {",
+    "\tvec3 voxel_pos = scene_to_voxel_space(scene_pos);",
+    "\tif (!is_inside_voxel_volume(voxel_pos)) return vec3(0.0);",
+    "",
+    "#ifndef NO_NORMAL",
+    "\tvec3 sample_pos = clamp01((voxel_pos + normal * 0.5) / vec3(voxel_volume_size));",
+    "\tvec3 light = sqrt(read_lpv_linear(sample_pos)) * ao;",
+    "#else",
+    "\tvec3 sample_pos = clamp01(voxel_pos / vec3(voxel_volume_size));",
+    "\tvec3 light = sqrt(read_lpv_linear(sample_pos));",
+    "#endif",
+    "",
+    "\tlight *= 1.25 * BLOCKLIGHT_I;",
+    "",
+    "\t// Darkness effect, as get_lpv_blocklight has it",
+    "\tfloat darkness_factor = mix(1.0, dampen(abs(cos(2.0 * frameTimeCounter))) * 0.67 + 0.2, darknessFactor)",
+    "\t\t* 0.75 + 0.25;",
+    "",
+    "\treturn light * darkness_factor * (1.0 - lpv_distance_fade(scene_pos));",
+    "}",
+    "",
+    "#endif // INCLUDE_LIGHTING_LPV_BLOCKLIGHT"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/floodfill.glsl",
+   "find": [
+    "vec3 get_emitted_light(uint block_id) {",
+    "\tif (is_emitter(block_id)) {"
+   ],
+   "replace": [
+    "vec3 get_emitted_light(uint block_id) {",
+    "#ifndef COLORED_LIGHTS",
+    "\t// Luminary: with Colored Lights off the light volume carries Luminary's lights alone, and",
+    "\t// Photon's own light sources keep to the vanilla light map.",
+    "\treturn vec3(0.0);",
+    "#endif",
+    "\tif (is_emitter(block_id)) {"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/floodfill.glsl",
+   "find": [
+    "",
+    "vec3 get_tint(uint block_id, bool is_transparent) {"
+   ],
+   "replace": [
+    "",
+    "// Luminary: a stained glass pane's voxel (97 to 112, see voxelization.glsl) tints the light it lets",
+    "// through with the colour of the stained glass block it matches.",
+    "bool luminary_is_pane(uint block_id) {",
+    "\treturn 97u <= block_id && block_id < 113u;",
+    "}",
+    "",
+    "vec3 get_tint(uint block_id, bool is_transparent) {"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/floodfill.glsl",
+   "find": [
+    "vec3 get_tint(uint block_id, bool is_transparent) {",
+    "\tif (is_translucent(block_id)) {"
+   ],
+   "replace": [
+    "vec3 get_tint(uint block_id, bool is_transparent) {",
+    "\tif (luminary_is_pane(block_id)) {",
+    "\t\treturn texelFetch(light_data_sampler, ivec2(int(block_id) - 97, 1), 0).rgb;",
+    "\t}",
+    "\tif (is_translucent(block_id)) {"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/floodfill.glsl",
+   "find": [
+    "",
+    "void update_lpv(writeonly image3D light_img, sampler3D light_sampler) {"
+   ],
+   "replace": [
+    "",
+    "// Luminary: glass with a word in luminary_glass_sampler (see luminary_glass_voxel in voxelization.glsl)",
+    "// lets through its texture's share instead of the flat colour above, worked out per texel as Luminary's",
+    "// shadows and surface light do. The volume holds light energy, the square of brightness, so the energy that",
+    "// passes is the share squared: a light of brightness 10 behind glass that passes a tenth lights the far side",
+    "// as one of brightness 1 does without it, and nothing is clamped. Luminary's global Glass Tint applies as on",
+    "// surfaces (1 as it is, 0 no tint).",
+    "vec3 luminary_glass_share(uint word) {",
+    "\tvec3 s = vec3(uvec3(word, word >> 8u, word >> 16u) & uvec3(255u, 255u, 127u)) / vec3(255.0, 255.0, 127.0);",
+    "\tvec3 share = s * s;",
+    "\tif ((word & (1u << 30u)) != 0u && (word & 0x3F000000u) != 0u) share *= share;   // through both layers: slime, honey",
+    "#ifdef LUMINARY_BUFFERS",
+    "\tfloat g = luminary_glassTint;",
+    "\tif (g != 1.0) share = (g > 0.0) ? pow(share, vec3(g)) : vec3(1.0);",
+    "#endif",
+    "\treturn share;",
+    "}",
+    "",
+    "// The same glass: one voxel of a run of touching glass of one kind. Which faces were drawn, whether one was a",
+    "// side and bit 23 don't count; whether the voxel has faces of the block (a whole block) or only inner ones (a",
+    "// pane) does.",
+    "bool luminary_same_glass(uint a, uint b) {",
+    "\treturn (a & 0x407FFFFFu) == (b & 0x407FFFFFu) && ((a & 0x3F000000u) == 0u) == ((b & 0x3F000000u) == 0u);",
+    "}",
+    "",
+    "// A word that holds glass: one with a face of the block or an inner face. Bit 23 alone only says something is",
+    "// drawn in the voxel.",
+    "bool luminary_holds_glass(uint word) {",
+    "\treturn (word & 0x7F000000u) != 0u;",
+    "}",
+    "",
+    "// gather_light for a glass voxel. Light is coloured where it goes into the glass, once: light from a",
+    "// neighbour of the same glass, and the voxel's own, pass as they are, so a wall two blocks thick colours it",
+    "// once, as Luminary's shadows do (they leave out the faces between touching blocks of one glass). In an even",
+    "// field a glass voxel holds the share of what the air beside it holds. A neighbour with nothing drawn in it (no",
+    "// word, not even bit 23, and nothing in the voxel map), behind a face of this block that wasn't drawn, is the",
+    "// same glass too: the hidden middle of a run three or more deep. Air or water there would have had the face",
+    "// drawn, and a block that hides the face (stone, a carpet, snow) is drawn itself. Only a whole cube of glass",
+    "// (no bit 23 or 30) counts its missing faces so: a slab's top was never there. Glass two or more deep under a",
+    "// carpet, round glowstone or behind wool has nothing drawn in its first layer either, and light comes into it",
+    "// there uncoloured, as does a block-shadow light's seed in glass with nothing drawn, so of what such a neighbour",
+    "// holds only the share that came in through glass passes as it is (see luminary_uncoloured).",
+    "vec3 luminary_gather_glass(sampler3D light_sampler, ivec3 previous_pos, ivec3 pos, uint word) {",
+    "\tconst ivec3[6] face_offsets = ivec3[6](",
+    "\t\tivec3(1, 0, 0),",
+    "\t\tivec3(0, 1, 0),",
+    "\t\tivec3(0, 0, 1),",
+    "\t\tivec3(-1, 0, 0),",
+    "\t\tivec3(0, -1, 0),",
+    "\t\tivec3(0, 0, -1)",
+    "\t);",
+    "",
+    "\tif (clamp_to_voxel_volume(previous_pos) != previous_pos) {",
+    "\t\treturn vec3(0.0);",
+    "\t}",
+    "",
+    "\tconst float center_weight = 1.05;",
+    "\tvec3 pass  = sqr(luminary_glass_share(word));",
+    "\tvec3 light = texelFetch(light_sampler, previous_pos, 0).rgb * center_weight;",
+    "\tfor (int i = 0; i < 6; i++) {",
+    "\t\tvec4  neighbour = texelFetch(light_sampler, clamp_to_voxel_volume(previous_pos + face_offsets[i]), 0);",
+    "\t\tivec3 n         = clamp_to_voxel_volume(pos + face_offsets[i]);",
+    "\t\tuint  other     = texelFetch(luminary_glass_sampler, n, 0).x;",
+    "\t\tbool  hidden    = other == 0u && (word & 0x3F000000u) != 0u && (word & 0x40800000u) == 0u",
+    "\t\t\t\t\t   && (word & (1u << uint(24 + i))) == 0u && texelFetch(voxel_sampler, n, 0).x == 0u;",
+    "\t\tvec3  through   = hidden ? mix(vec3(1.0), pass, clamp(neighbour.a, 0.0, 1.0)) : pass;",
+    "\t\tlight += luminary_same_glass(word, other) ? neighbour.rgb : neighbour.rgb * through;",
+    "\t}",
+    "\treturn light * rcp(7.0 * center_weight);",
+    "}",
+    "",
+    "// The share of a voxel's light that got in without crossing a face of glass, kept in the light volume's alpha",
+    "// (Photon wrote 0 there and reads only rgb). Glass two or more deep under a carpet, round glowstone or behind",
+    "// wool shows no face in its first layer: the block hides one side and the glass round it the rest. Nothing is",
+    "// drawn there, and the light that came through the block sits in it uncoloured, so luminary_gather_glass colours",
+    "// this share of what it takes from such a voxel and lets the rest, light that came in through the glass's own",
+    "// faces, pass as it is. It is 1 in a voxel light passes that holds no glass: a carpet or snow (bit 23 with",
+    "// nothing in the voxel map), a block light, and any block in the voxel map with a tint (wool, leaves, a torch).",
+    "// It is 0 in glass and in blocks light doesn't pass. In any other voxel it is the share of what it gathers, its",
+    "// own and its neighbours' weighted by their light, and it moves with the light, a voxel a frame. What Luminary",
+    "// seeds counts with the share that never crossed glass (luminary_seed_open in luminary.glsl): all of a",
+    "// block-shadow light's seed, none of what a light seeds behind glass, and an absorber's not at all, so taking",
+    "// light away leaves the share as it was.",
+    "float luminary_uncoloured(sampler3D light_sampler, ivec3 previous_pos, ivec3 pos, uint word) {",
+    "\tconst ivec3[6] face_offsets = ivec3[6](",
+    "\t\tivec3(1, 0, 0),",
+    "\t\tivec3(0, 1, 0),",
+    "\t\tivec3(0, 0, 1),",
+    "\t\tivec3(-1, 0, 0),",
+    "\t\tivec3(0, -1, 0),",
+    "\t\tivec3(0, 0, -1)",
+    "\t);",
+    "",
+    "\tif (luminary_holds_glass(word)) return 0.0;",
+    "\t// Kept finite, so a brightness near float's limit can't make 0 / 0 or inf / inf below.",
+    "\tfloat seeded = min(luminary_seed_lit.r + luminary_seed_lit.g + luminary_seed_lit.b, 1.0e30);",
+    "\tfloat open   = min(luminary_seed_open.r + luminary_seed_open.g + luminary_seed_open.b, seeded);",
+    "\tfloat alone  = seeded > 0.0 ? open / seeded : 0.0;   // a voxel whose light is only what is seeded in it",
+    "\tuint id = texelFetch(voxel_sampler, pos, 0).x;",
+    "\tif (id != 0u) {",
+    "\t\tuint b = id & 127u;",
+    "\t\treturn (max_of(get_emitted_light(b)) > 0.0 || max_of(get_tint(b, id >= 128u)) > 0.0) ? 1.0 : alone;",
+    "\t}",
+    "\tif ((word & (1u << 23u)) != 0u) return 1.0;",
+    "\tif (clamp_to_voxel_volume(previous_pos) != previous_pos) return alone;",
+    "\tvec4  centre = texelFetch(light_sampler, previous_pos, 0);",
+    "\tfloat light  = 1.05 * (centre.r + centre.g + centre.b);",
+    "\tfloat share  = light * centre.a;",
+    "\tfor (int i = 0; i < 6; i++) {",
+    "\t\tvec4  n = texelFetch(light_sampler, clamp_to_voxel_volume(previous_pos + face_offsets[i]), 0);",
+    "\t\tfloat l = n.r + n.g + n.b;",
+    "\t\tlight += l;",
+    "\t\tshare += l * n.a;",
+    "\t}",
+    "\tlight = light * luminary_lpv_keep + 7.35 * seeded;",
+    "\tshare = share * luminary_lpv_keep + 7.35 * open;",
+    "\treturn light > 0.0 ? clamp(share / light, 0.0, 1.0) : 0.0;",
+    "}",
+    "",
+    "void update_lpv(writeonly image3D light_img, sampler3D light_sampler) {"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/floodfill.glsl",
+   "find": [
+    "\tblock_id            = block_id & 127;",
+    "\tvec3 light_avg      = gather_light(light_sampler, previous_pos);",
+    "\tvec3 emitted_light  = sqr(get_emitted_light(block_id));",
+    "\tvec3 tint           = sqr(get_tint(block_id, transparent));",
+    ""
+   ],
+   "replace": [
+    "\tblock_id            = block_id & 127;",
+    "\t// Luminary: glass with a word follows its texture (see luminary_gather_glass) instead of the flat colour.",
+    "\tuint luminary_word  = texelFetch(luminary_glass_sampler, pos, 0).x;",
+    "\tvec3 light_avg      = luminary_holds_glass(luminary_word)",
+    "\t\t? luminary_gather_glass(light_sampler, previous_pos, pos, luminary_word)",
+    "\t\t: gather_light(light_sampler, previous_pos);",
+    "\tvec3 emitted_light  = sqr(get_emitted_light(block_id)) + get_luminary_emission(pos, voxel_sampler);",
+    "\t// Luminary: what a light seeds inside glass without crossing glass on its way there is coloured by that",
+    "\t// glass, as it leaves it (see luminary_seed_open).",
+    "\tif (luminary_holds_glass(luminary_word)) {",
+    "\t\temitted_light -= luminary_seed_open * (1.0 - sqr(luminary_glass_share(luminary_word)));",
+    "\t}",
+    "\tlight_avg *= luminary_lpv_keep;   // Luminary: a light that went away takes its light with it",
+    "\tvec3 tint           = luminary_holds_glass(luminary_word) ? vec3(1.0) : sqr(get_tint(block_id, transparent));",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/floodfill.glsl",
+   "find": [
+    "\tvec3 light = emitted_light + light_avg * tint;",
+    ""
+   ],
+   "replace": [
+    "\tvec3 light = emitted_light + light_avg * tint;",
+    "\t// Luminary: never store a negative, infinite or NaN total (see luminary_safe_light).",
+    "\tlight = luminary_safe_light(light);",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/floodfill.glsl",
+   "find": [
+    "",
+    "\timageStore(light_img, pos, vec4(light, 0.0));",
+    "}"
+   ],
+   "replace": [
+    "",
+    "\t// Luminary: the alpha, unused by Photon, carries the share of the light that never crossed glass (see",
+    "\t// luminary_uncoloured).",
+    "\tfloat luminary_alpha = luminary_uncoloured(light_sampler, previous_pos, pos, luminary_word);",
+    "\timageStore(light_img, pos, vec4(light, luminary_alpha));",
+    "}"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/voxelization.glsl",
+   "find": [
+    "",
+    "#ifdef COLORED_LIGHTS",
+    "const float voxelDistance = 32.0;"
+   ],
+   "replace": [
+    "",
+    "#ifdef LUMINARY_LPV",
+    "const float voxelDistance = 32.0;"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/voxelization.glsl",
+   "find": [
+    "",
+    "\treturn (vertex_at_grid_corner || is_light_emitting_block) && is_terrain && !is_transparent_block;",
+    "}"
+   ],
+   "replace": [
+    "",
+    "\t// Luminary: a stained glass pane reaches no corner of its block, so it went in nowhere and light",
+    "\t// passed it untinted. Every light-tinting block goes in, as stained glass blocks do.",
+    "\tbool is_light_tinting_block = 64u <= block_id && block_id < 80u;",
+    "",
+    "\t// Luminary: clear glass and glass panes (113) stay out of the voxel map, as Photon's 80 does. The",
+    "\t// light they let through goes in luminary_glass_img instead (see luminary_glass_voxel).",
+    "\tbool is_luminary_clear_glass = block_id == 113u;",
+    "",
+    "\treturn (vertex_at_grid_corner || is_light_emitting_block || is_light_tinting_block) && is_terrain && !is_transparent_block && !is_luminary_clear_glass;",
+    "}"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/voxelization.glsl",
+   "find": [
+    "",
+    "void update_voxel_map(uint block_id) {"
+   ],
+   "replace": [
+    "",
+    "// Luminary: the light glass lets through, per voxel, for floodfill.glsl.",
+    "//",
+    "// Luminary's shadows and surface light colour light per texel of the glass texture: brightness x",
+    "// (1 - alpha) x colour, and all of it through a fully clear texel. A voxel holds one value, so it takes the",
+    "// texture's share: that rule worked out for every texel and averaged, per channel, with nothing clamped",
+    "// (Luminary measures it from the block atlas and offers it as luminary_glassShare). Each",
+    "// glass face's vertices look up their texture's share and add it to luminary_glass_img's word for the voxel:",
+    "//   bits 0-7, 8-15 and 16-22  red, green and blue, each the square root of the share (dark glass keeps",
+    "//                             its precision), 255 for all of it (127 for blue);",
+    "//   bit 23                    something drawn in the voxel that isn't a face of a whole glass block: a glass",
+    "//                             face that doesn't fill its side of the block or lies flat inside it (a mod's",
+    "//                             glass slab, a pane's top), a glass face with no measured share, or a face on",
+    "//                             the surface of a block Photon's voxel map leaves out (a carpet, snow). Alone it",
+    "//                             holds no glass;",
+    "//   bits 24-29                the faces of the block that were drawn, bit 24 + i for floodfill.glsl's",
+    "//                             neighbour i (+x, +y, +z, -x, -y, -z). The game leaves out a face between",
+    "//                             touching blocks of one glass, so the middle of a run three or more deep has",
+    "//                             nothing drawn and no word; these bits let the floodfill tell it from air;",
+    "//   bit 30                    a face inside the block: a pane, or the inner cube of slime and honey;",
+    "//   bit 31                    set when a face is a side, which wins over a top or bottom (honey's sides",
+    "//                             differ from its top).",
+    "// Faces of one voxel are merged the same way whatever order they come in (bits 23-30 together, the larger of",
+    "// the rest), so the light doesn't flicker. A voxel with bit 30 and a face of the block is lit through both",
+    "// layers.",
+    "// Which blocks count is Photon's: its glass colours (64-79: stained glass, tinted glass, honey and slime),",
+    "// clear glass and glass panes (113), and any other block drawn as translucent terrain (ice, a mod's glass)",
+    "// except water, light sources and the blocks Photon gives the light gray glass colour (leaves, wool).",
+    "// Without the table (no Luminary, or before it has measured the atlas) no glass is written, at most bit 23,",
+    "// and floodfill keeps Photon's own glass colours. Luminary's measured cells have alpha -1, so a sampler with",
+    "// nothing bound (alpha 1) or left on the block atlas (alpha 0 to 1) never reads as glass.",
+    "#if !defined COLORWHEEL",
+    "uint luminary_glass_word(vec3 share, bool side, bool inner, int face) {",
+    "\tuvec3 s = uvec3(sqrt(clamp(share, 0.0, 1.0)) * vec3(255.0, 255.0, 127.0) + 0.5);   // a share is 0 to 1 already",
+    "\tuint word = s.r | (s.g << 8u) | (s.b << 16u);",
+    "\tif (face >= 0) word |= 1u << uint(24 + face);",
+    "\tif (inner) word |= 1u << 30u;",
+    "\tif (side) word |= 1u << 31u;",
+    "\treturn word;",
+    "}",
+    "",
+    "void luminary_glass_store(ivec3 cell, uint word) {",
+    "\tuint seen = 0u;",
+    "\tfor (int tries = 0; tries < 16; tries++) {",
+    "\t\tuint merged = ((seen | word) & 0x7F800000u) | max(seen & 0x807FFFFFu, word & 0x807FFFFFu);",
+    "\t\tif (merged == seen) return;",
+    "\t\tuint was = imageAtomicCompSwap(luminary_glass_img, cell, seen, merged);",
+    "\t\tif (was == seen) return;",
+    "\t\tseen = was;",
+    "\t}",
+    "}",
+    "",
+    "// Bit 23 for the voxel: something is drawn there that the floodfill mustn't take for a face of a whole glass",
+    "// block.",
+    "void luminary_glass_mark(ivec3 cell) {",
+    "\timageAtomicOr(luminary_glass_img, cell, 1u << 23u);",
+    "}",
+    "",
+    "void luminary_glass_voxel(vec3 voxel_pos, bool voxelized) {",
+    "\tif (!is_inside_voxel_volume(voxel_pos)) return;",
+    "\tbool is_terrain = any(equal(",
+    "\t\tivec4(renderStage),",
+    "\t\tivec4(",
+    "\t\t\tMC_RENDER_STAGE_TERRAIN_SOLID,",
+    "\t\t\tMC_RENDER_STAGE_TERRAIN_TRANSLUCENT,",
+    "\t\t\tMC_RENDER_STAGE_TERRAIN_CUTOUT,",
+    "\t\t\tMC_RENDER_STAGE_TERRAIN_CUTOUT_MIPPED",
+    "\t\t)",
+    "\t));",
+    "\tif (!is_terrain) return;",
+    "",
+    "\tint id = mc_Entity.x < 0.0 ? -1 : int(mc_Entity.x + 0.5) - 10000;   // -1: not in block.properties",
+    "\tbool glass = (64 <= id && id < 80) || id == 113",
+    "\t\t|| (renderStage == MC_RENDER_STAGE_TERRAIN_TRANSLUCENT",
+    "\t\t\t&& id != 1 && !(32 <= id && id < 64) && id != 5 && id != 14 && id != 15);",
+    "\tivec2 size = textureSize(luminary_glassShare, 0);",
+    "\tif (size.x < 2) return;   // no table",
+    "\tivec3 cell = ivec3(voxel_pos);",
+    "\t// Where the face lies: the vertex from the middle of its block, and the face's distance from that middle.",
+    "\tvec3  local = -at_midBlock * rcp(64.0);",
+    "\tvec3  n     = abs(gl_Normal);",
+    "\tfloat plane = abs(dot(local, gl_Normal));",
+    "\t// Any other block Photon's voxel map leaves out (a carpet, snow) is marked where it has a face on its",
+    "\t// block's surface, so the floodfill never takes the voxel for the hidden middle of a glass run (see",
+    "\t// luminary_gather_glass and luminary_uncoloured in floodfill.glsl). A block that hides a face of glass has",
+    "\t// such a face itself; water's surface and plants' crossed planes aren't, which keeps the marks few. Photon",
+    "\t// decides per vertex, so a part block it does take (a slab, stairs) marks its voxel too from the vertices",
+    "\t// off its block's corners. That changes nothing: the block is in the voxel map.",
+    "\tif (!glass) {",
+    "\t\tif (!voxelized && max_of(n) > 0.99 && plane > 0.47) luminary_glass_mark(cell);",
+    "\t\treturn;",
+    "\t}",
+    "\tvec4 share = texelFetch(luminary_glassShare, clamp(ivec2(mc_midTexCoord * vec2(size)), ivec2(0), size - 1), 0);",
+    "\tif (!(share.a < -0.5)) {   // not measured, or not Luminary's table",
+    "\t\tluminary_glass_mark(cell);",
+    "\t\treturn;",
+    "\t}",
+    "",
+    "\tif (max_of(n) < 0.99) {   // a face not along an axis (a chain's crossed planes) holds no glass",
+    "\t\tluminary_glass_mark(cell);",
+    "\t\treturn;",
+    "\t}",
+    "\tbool  side  = n.y < 0.01;",
+    "\t// On the surface: a face of the whole block, at one of its corners. Inside: an upright face within the",
+    "\t// block. Clear glass panes count only full height and in the middle, so nothing else in 113 can. The limits",
+    "\t// leave room for at_midBlock, kept in 64ths cut toward zero: a corner of a turned model can read 31/64.",
+    "\tbool outer = plane > 0.47 && all(greaterThan(abs(local), vec3(0.47)));",
+    "\tbool inner = plane < 0.47 && side;",
+    "\tif (id == 113) inner = inner && plane < 0.07 && abs(local.y) > 0.47;",
+    "\tif (!outer && !inner) {   // any other face (a slab's side or top, a pane's top): not a whole block of glass",
+    "\t\tluminary_glass_mark(cell);",
+    "\t\treturn;",
+    "\t}",
+    "\t// The face of the block a surface face lies on, numbered as floodfill.glsl numbers the neighbours.",
+    "\tint axis = n.x > 0.99 ? 0 : (n.y > 0.99 ? 1 : 2);",
+    "\tint face = outer ? axis + (local[axis] < 0.0 ? 3 : 0) : -1;",
+    "",
+    "\tluminary_glass_store(cell, luminary_glass_word(share.rgb, side, inner, face));",
+    "}",
+    "#endif",
+    "",
+    "void update_voxel_map(uint block_id) {"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/voxelization.glsl",
+   "find": [
+    "\tbool is_voxelized = is_voxelized(block_id, vertex_at_grid_corner);",
+    ""
+   ],
+   "replace": [
+    "\tbool is_voxelized = is_voxelized(block_id, vertex_at_grid_corner);",
+    "\t// Luminary: a light-tinting block keeps its own id wherever its corners are (see is_voxelized).",
+    "\tbool keeps_id = 64u <= block_id && block_id < 80u;",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/voxelization.glsl",
+   "find": [
+    "\t// Mark transparent light sources",
+    "\tblock_id = (vertex_at_grid_corner)",
+    "\t\t? block_id"
+   ],
+   "replace": [
+    "\t// Mark transparent light sources",
+    "\tblock_id = (vertex_at_grid_corner || keeps_id)",
+    "\t\t? block_id"
+   ]
+  },
+  {
+   "file": "shaders/include/lighting/lpv/voxelization.glsl",
+   "find": [
+    "\t\t: clamp(block_id + 128u, 0u, 255u);",
+    ""
+   ],
+   "replace": [
+    "\t\t: clamp(block_id + 128u, 0u, 255u);",
+    "",
+    "\t// Luminary: a stained glass pane never reaches a corner of its block. It is stored 33 higher,",
+    "\t// at 97 to 112, which Photon's block ids leave free, and the floodfill tints the light passing it",
+    "\t// with the matching glass colour (see luminary_is_pane in floodfill.glsl).",
+    "\tif (keeps_id && !vertex_at_grid_corner) block_id += 33u;",
+    "",
+    "#if !defined COLORWHEEL",
+    "\t// Luminary: the light this face's glass lets through, or a mark that a block is drawn here, for the",
+    "\t// floodfill.",
+    "\tluminary_glass_voxel(voxel_pos, is_voxelized);",
+    "#endif",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/lang/en_US.lang",
+   "find": [
+    "option.COLORED_LIGHTS.comment          = Variable-color block lighting using flood fill algorithm. Requires Iris 1.6 or above",
+    "option.COLORED_LIGHTS_VANILLA_LIGHTMAP_CONTRIBUTION = Vanilla Lightmap Contribution"
+   ],
+   "replace": [
+    "option.COLORED_LIGHTS.comment          = Variable-color block lighting using flood fill algorithm. Requires Iris 1.6 or above",
+    "option.LUMINARY_LIGHT_VOLUME           = Luminary Light Volume",
+    "option.LUMINARY_LIGHT_VOLUME.comment   = Keeps the light volume for Luminary's lights when Colored Lights is off, so their light spreads round corners, takes the colour of glass it passes and lights the fog as with Colored Lights. Costs about as much as Colored Lights.",
+    "option.COLORED_LIGHTS_VANILLA_LIGHTMAP_CONTRIBUTION = Vanilla Lightmap Contribution"
+   ]
+  },
+  {
+   "file": "shaders/program/c0_vl.fsh",
+   "find": [
+    "--------------------------------------------------------------------------------",
+    "*/",
+    "",
+    "#include \"/include/global.glsl\""
+   ],
+   "replace": [
+    "--------------------------------------------------------------------------------",
+    "*/",
+    "",
+    "// Luminary's buffers. Below GLSL 4.30 they need these two extensions, which Iris moves to right after",
+    "// the version line. A driver without them leaves Luminary's light off these surfaces.",
+    "#if defined MC_GL_ARB_shader_storage_buffer_object && defined MC_GL_ARB_shading_language_420pack",
+    "#extension GL_ARB_shader_storage_buffer_object : require",
+    "#extension GL_ARB_shading_language_420pack : require",
+    "#define LUMINARY_BUFFERS",
+    "#endif",
+    "",
+    "#include \"/include/global.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/program/c0_vl.fsh",
+   "find": [
+    "",
+    "#if defined LPV_VL && defined COLORED_LIGHTS ",
+    "uniform sampler3D light_sampler_a;"
+   ],
+   "replace": [
+    "",
+    "#if defined LPV_VL && defined LUMINARY_LPV",
+    "#define LUMINARY_LPV_FOG",
+    "uniform sampler3D light_sampler_a;"
+   ]
+  },
+  {
+   "file": "shaders/program/c0_vl.fsh",
+   "find": [
+    "uniform sampler3D light_sampler_b;",
+    ""
+   ],
+   "replace": [
+    "uniform sampler3D light_sampler_b;",
+    "#endif",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/c0_vl.fsh",
+   "find": [
+    "",
+    "#include \"/include/fog/lpv_fog.glsl\""
+   ],
+   "replace": [
+    "",
+    "// Luminary: included without the light volume's fog too. Then it gives the fog Luminary's own light",
+    "// in the air is drawn in (get_luminary_fog in luminary.glsl).",
+    "#include \"/include/fog/lpv_fog.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/program/c0_vl.fsh",
+   "find": [
+    "#include \"/include/fog/lpv_fog.glsl\"",
+    "#endif",
+    ""
+   ],
+   "replace": [
+    "#include \"/include/fog/lpv_fog.glsl\"",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/c0_vl.fsh",
+   "find": [
+    "",
+    "#if defined LPV_VL && defined COLORED_LIGHTS ",
+    "\tfog_scattering += get_lpv_fog_scattering("
+   ],
+   "replace": [
+    "",
+    "#ifdef LUMINARY_LPV_FOG",
+    "\tfog_scattering += get_lpv_fog_scattering("
+   ]
+  },
+  {
+   "file": "shaders/program/c0_vl.fsh",
+   "find": [
+    "\t);",
+    "#endif"
+   ],
+   "replace": [
+    "\t);",
+    "#else",
+    "\t// Luminary: glow and beams without the light volume's fog.",
+    "\tfog_scattering += get_luminary_fog(world_start_pos, world_end_pos, dither);",
+    "#endif"
+   ]
+  },
+  {
+   "file": "shaders/program/c14_color_grading.fsh",
+   "find": [
+    "--------------------------------------------------------------------------------",
+    "*/",
+    "",
+    "#include \"/include/global.glsl\""
+   ],
+   "replace": [
+    "--------------------------------------------------------------------------------",
+    "*/",
+    "",
+    "// Luminary's buffers. Below GLSL 4.30 they need these two extensions, which Iris moves to right after",
+    "// the version line. A driver without them leaves Luminary's light off these surfaces.",
+    "#if defined MC_GL_ARB_shader_storage_buffer_object && defined MC_GL_ARB_shading_language_420pack",
+    "#extension GL_ARB_shader_storage_buffer_object : require",
+    "#extension GL_ARB_shading_language_420pack : require",
+    "#define LUMINARY_BUFFERS",
+    "#endif",
+    "",
+    "#include \"/include/global.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/program/c14_color_grading.fsh",
+   "find": [
+    "#include \"/include/post_processing/tonemap_operators.glsl\"",
+    "#include \"/include/utility/bicubic.glsl\""
+   ],
+   "replace": [
+    "#include \"/include/post_processing/tonemap_operators.glsl\"",
+    "#include \"/include/post_processing/luminary_post.glsl\"",
+    "#include \"/include/utility/bicubic.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/program/c14_color_grading.fsh",
+   "find": [
+    "\tfloat brightness = 0.83 * GRADE_BRIGHTNESS;",
+    "\tfloat contrast   = 1.00 * GRADE_CONTRAST;",
+    "\tfloat saturation = 0.98 * GRADE_SATURATION;",
+    ""
+   ],
+   "replace": [
+    "\tfloat brightness = 0.83 * GRADE_BRIGHTNESS;",
+    "\tfloat contrast   = 1.00 * GRADE_CONTRAST * luminary_contrast;",
+    "\tfloat saturation = 0.98 * GRADE_SATURATION * luminary_saturation;",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/c14_color_grading.fsh",
+   "find": [
+    "\tvec3 bloom = get_bloom(fog_bloom);",
+    "\tfloat bloom_intensity = 0.12 * BLOOM_INTENSITY;",
+    ""
+   ],
+   "replace": [
+    "\tvec3 bloom = get_bloom(fog_bloom);",
+    "\tfloat bloom_intensity = 0.12 * BLOOM_INTENSITY * luminary_bloom;",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/c14_color_grading.fsh",
+   "find": [
+    "",
+    "\tscene_color *= exposure;",
+    ""
+   ],
+   "replace": [
+    "",
+    "\tscene_color *= exposure * exp2(luminary_exposure_bias);",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/c1_blend_layers.fsh",
+   "find": [
+    "\t",
+    "#if defined VL || defined LPV_VL",
+    "\tvec3 fog_transmittance = smooth_filter(colortex6, uv).rgb;"
+   ],
+   "replace": [
+    "\t",
+    "#if defined VL || defined LPV_VL || defined LUMINARY_FOG_BLEND",
+    "\tvec3 fog_transmittance = smooth_filter(colortex6, uv).rgb;"
+   ]
+  },
+  {
+   "file": "shaders/program/c1_blend_layers.fsh",
+   "find": [
+    "",
+    "#if defined VL || defined LPV_VL",
+    "\t// Volumetric fog"
+   ],
+   "replace": [
+    "",
+    "#if defined VL || defined LPV_VL || defined LUMINARY_FOG_BLEND",
+    "\t// Volumetric fog"
+   ]
+  },
+  {
+   "file": "shaders/program/d4_deferred_shading.fsh",
+   "find": [
+    "--------------------------------------------------------------------------------",
+    "*/",
+    "",
+    "#include \"/include/global.glsl\""
+   ],
+   "replace": [
+    "--------------------------------------------------------------------------------",
+    "*/",
+    "",
+    "// Luminary's buffers. Below GLSL 4.30 they need these two extensions, which Iris moves to right after",
+    "// the version line. A driver without them leaves Luminary's light off these surfaces.",
+    "#if defined MC_GL_ARB_shader_storage_buffer_object && defined MC_GL_ARB_shading_language_420pack",
+    "#extension GL_ARB_shader_storage_buffer_object : require",
+    "#extension GL_ARB_shading_language_420pack : require",
+    "#define LUMINARY_BUFFERS",
+    "#endif",
+    "",
+    "#include \"/include/global.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/program/d4_deferred_shading.fsh",
+   "find": [
+    "",
+    "#ifdef COLORED_LIGHTS",
+    "uniform sampler3D light_sampler_a;"
+   ],
+   "replace": [
+    "",
+    "#ifdef LUMINARY_LPV",
+    "uniform sampler3D light_sampler_a;"
+   ]
+  },
+  {
+   "file": "shaders/program/d4_deferred_shading.fsh",
+   "find": [
+    "#include \"/include/utility/space_conversion.glsl\"",
+    ""
+   ],
+   "replace": [
+    "#include \"/include/utility/space_conversion.glsl\"",
+    "",
+    "// After the uniforms and helpers above: luminary.glsl uses cameraPosition and the light volume",
+    "// helpers, which Photon declares further down than the light samplers. The lights, shadows and",
+    "// ambient need no light volume, so they work with COLORED_LIGHTS off too.",
+    "#include \"/include/lighting/lpv/luminary.glsl\"",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/d4_deferred_shading.fsh",
+   "find": [
+    "",
+    "\t\t// Specular highlight"
+   ],
+   "replace": [
+    "",
+    "\t\tfragment_color += get_luminary_surface_emission(position_world, normal, flat_normal) * material.albedo;",
+    "\t\tfragment_color += get_luminary_ambient(position_world, normal, flat_normal, ao) * material.albedo;",
+    "\t\tfragment_color += get_luminary_sss(position_world, normal, direction_world, material.sss_amount) * luminary_sss_tint(material.albedo);",
+    "",
+    "\t\t// Specular highlight"
+   ]
+  },
+  {
+   "file": "shaders/program/dh_water.fsh",
+   "find": [
+    "--------------------------------------------------------------------------------",
+    "*/",
+    "",
+    "#include \"/include/global.glsl\""
+   ],
+   "replace": [
+    "--------------------------------------------------------------------------------",
+    "*/",
+    "",
+    "// Luminary's buffers. Below GLSL 4.30 they need these two extensions, which Iris moves to right after",
+    "// the version line. A driver without them leaves Luminary's light off these surfaces.",
+    "#if defined MC_GL_ARB_shader_storage_buffer_object && defined MC_GL_ARB_shading_language_420pack",
+    "#extension GL_ARB_shader_storage_buffer_object : require",
+    "#extension GL_ARB_shading_language_420pack : require",
+    "#define LUMINARY_BUFFERS",
+    "#endif",
+    "",
+    "#include \"/include/global.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/program/dh_water.fsh",
+   "find": [
+    "",
+    "#ifdef COLORED_LIGHTS",
+    "uniform sampler3D light_sampler_a;"
+   ],
+   "replace": [
+    "",
+    "#ifdef LUMINARY_LPV",
+    "uniform sampler3D light_sampler_a;"
+   ]
+  },
+  {
+   "file": "shaders/program/dh_water.fsh",
+   "find": [
+    "#include \"/include/utility/space_conversion.glsl\"",
+    ""
+   ],
+   "replace": [
+    "#include \"/include/utility/space_conversion.glsl\"",
+    "",
+    "// After the uniforms and helpers above: luminary.glsl uses cameraPosition. Distant Horizons draws the far",
+    "// glass and ice here, and takes Luminary's ambient override as nearer terrain does.",
+    "#include \"/include/lighting/lpv/luminary.glsl\"",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/dh_water.fsh",
+   "find": [
+    "",
+    "\t// Apply fog"
+   ],
+   "replace": [
+    "",
+    "\tfragment_color.rgb += get_luminary_ambient(world_pos, normal, normal, 1.0) * material.albedo;",
+    "",
+    "\t// Apply fog"
+   ]
+  },
+  {
+   "file": "shaders/program/final.fsh",
+   "find": [
+    "",
+    "#ifdef COLORED_LIGHTS",
+    "uniform sampler2D shadowtex0;"
+   ],
+   "replace": [
+    "",
+    "#ifdef LUMINARY_LPV",
+    "uniform sampler2D shadowtex0;"
+   ]
+  },
+  {
+   "file": "shaders/program/final.fsh",
+   "find": [
+    "void main() {",
+    "#if defined COLORED_LIGHTS && !defined IS_IRIS",
+    "\tdraw_iris_required_error_message();"
+   ],
+   "replace": [
+    "void main() {",
+    "#if defined LUMINARY_LPV && !defined IS_IRIS",
+    "\tdraw_iris_required_error_message();"
+   ]
+  },
+  {
+   "file": "shaders/program/final.fsh",
+   "find": [
+    "",
+    "#if defined COLORED_LIGHTS && (defined WORLD_NETHER || !defined SHADOW)",
+    "\t// Must sample shadowtex0 so that the shadow map is rendered"
+   ],
+   "replace": [
+    "",
+    "#if defined LUMINARY_LPV && (defined WORLD_NETHER || !defined SHADOW)",
+    "\t// Must sample shadowtex0 so that the shadow map is rendered"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_all_translucent.fsh",
+   "find": [
+    "--------------------------------------------------------------------------------",
+    "*/",
+    "",
+    "#include \"/include/global.glsl\""
+   ],
+   "replace": [
+    "--------------------------------------------------------------------------------",
+    "*/",
+    "",
+    "// Luminary's buffers. Below GLSL 4.30 they need these two extensions, which Iris moves to right after",
+    "// the version line. A driver without them leaves Luminary's light off these surfaces.",
+    "#if defined MC_GL_ARB_shader_storage_buffer_object && defined MC_GL_ARB_shading_language_420pack",
+    "#extension GL_ARB_shader_storage_buffer_object : require",
+    "#extension GL_ARB_shading_language_420pack : require",
+    "#define LUMINARY_BUFFERS",
+    "#endif",
+    "",
+    "#include \"/include/global.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_all_translucent.fsh",
+   "find": [
+    "",
+    "#ifdef COLORED_LIGHTS",
+    "uniform sampler3D light_sampler_a;"
+   ],
+   "replace": [
+    "",
+    "#ifdef LUMINARY_LPV",
+    "uniform sampler3D light_sampler_a;"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_all_translucent.fsh",
+   "find": [
+    "#include \"/include/utility/space_conversion.glsl\"",
+    ""
+   ],
+   "replace": [
+    "#include \"/include/utility/space_conversion.glsl\"",
+    "",
+    "// After the uniforms and helpers above: luminary.glsl uses cameraPosition and the light volume",
+    "// helpers.",
+    "#include \"/include/lighting/lpv/luminary.glsl\"",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_all_translucent.fsh",
+   "find": [
+    "",
+    "\t// Specular highlight"
+   ],
+   "replace": [
+    "",
+    "\tfragment_color.rgb += get_luminary_ambient(world_pos, normal, tbn[2], 1.0) * material.albedo * fragment_color.a;",
+    "#ifndef LUMINARY_LPV",
+    "\t// The light volume lights these surfaces. Without it the lights do it themselves.",
+    "\tfragment_color.rgb += get_luminary_surface_emission(world_pos, normal, tbn[2]) * material.albedo * fragment_color.a;",
+    "#endif",
+    "",
+    "\t// Specular highlight"
+   ]
+  },
+  {
+   "file": "shaders/program/lpv/floodfill.csh",
+   "find": [
+    "*/",
+    ""
+   ],
+   "replace": [
+    "*/",
+    "",
+    "// Luminary's buffers are part of the language from GLSL 4.30, which this program is.",
+    "#define LUMINARY_BUFFERS",
+    "#define LUMINARY_READONLY readonly",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/lpv/floodfill.csh",
+   "find": [
+    "uniform sampler2D light_data_sampler;",
+    ""
+   ],
+   "replace": [
+    "uniform sampler2D light_data_sampler;",
+    "// Luminary: how much light the glass in each voxel lets through (see luminary_glass_voxel).",
+    "uniform usampler3D luminary_glass_sampler;",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/lpv/floodfill.csh",
+   "find": [
+    "",
+    "#include \"/include/lighting/lpv/floodfill.glsl\""
+   ],
+   "replace": [
+    "",
+    "#include \"/include/lighting/lpv/voxelization.glsl\"",
+    "// Luminary's seed lets light pass the tinted glass ids 64-79 and the stained glass panes the patch",
+    "// stores at 97-112 (see luminary_is_pane in floodfill.glsl). Nothing is stored at 80-96: Photon has",
+    "// no block id above 80, and 80 itself is never voxelized (is_transparent_block in voxelization.glsl).",
+    "#define LUMINARY_TINT_ID_FIRST 64u",
+    "#define LUMINARY_TINT_ID_END 113u",
+    "// Luminary's seed reads each light's shadow and glass maps (see get_luminary_emission), but not the",
+    "// projector's picture. A compute program has no gl_FragCoord, so the library's soft shadow code takes",
+    "// its per-invocation noise seed from here.",
+    "#define LUMINARY_MAPS",
+    "#define LUMINARY_NO_GOBO",
+    "#define LUMINARY_SEED vec2(gl_GlobalInvocationID.xy)",
+    "// The seed reads the glass words too, so a light on glass or a pane seeds the air on its own side and",
+    "// a light inside glass seeds the glass (see luminary_seed_cell).",
+    "#define LUMINARY_GLASS_WORDS",
+    "#include \"/include/lighting/lpv/luminary.glsl\"",
+    "#include \"/include/lighting/lpv/floodfill.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/program/lpv/floodfill.csh",
+   "find": [
+    "",
+    "#ifndef COLORED_LIGHTS",
+    "\t#error \"This program should be disabled if colored lights are disabled\""
+   ],
+   "replace": [
+    "",
+    "#ifndef LUMINARY_LPV",
+    "\t#error \"This program should be disabled if colored lights are disabled\""
+   ]
+  },
+  {
+   "file": "shaders/program/lpv/setup.csh",
+   "find": [
+    "",
+    "#ifndef COLORED_LIGHTS",
+    "\t#error \"This program should be disabled if colored lights are disabled\""
+   ],
+   "replace": [
+    "",
+    "#ifndef LUMINARY_LPV",
+    "\t#error \"This program should be disabled if colored lights are disabled\""
+   ]
+  },
+  {
+   "file": "shaders/program/shadow.vsh",
+   "find": [
+    "",
+    "#ifdef COLORED_LIGHTS",
+    "writeonly uniform uimage3D voxel_img;"
+   ],
+   "replace": [
+    "",
+    "#ifdef LUMINARY_LPV",
+    "writeonly uniform uimage3D voxel_img;"
+   ]
+  },
+  {
+   "file": "shaders/program/shadow.vsh",
+   "find": [
+    "writeonly uniform uimage3D voxel_img;",
+    ""
+   ],
+   "replace": [
+    "writeonly uniform uimage3D voxel_img;",
+    "",
+    "// Luminary: how much light the glass in each voxel lets through, from its texture (see",
+    "// luminary_glass_voxel in voxelization.glsl), and the table of each block texture's share it reads.",
+    "layout (r32ui) uniform uimage3D luminary_glass_img;",
+    "uniform sampler2D luminary_glassShare;",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/shadow.vsh",
+   "find": [
+    "",
+    "#ifdef COLORED_LIGHTS",
+    "#include \"/include/lighting/lpv/voxelization.glsl\""
+   ],
+   "replace": [
+    "",
+    "#ifdef LUMINARY_LPV",
+    "#include \"/include/lighting/lpv/voxelization.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/program/shadow.vsh",
+   "find": [
+    "",
+    "#if defined COLORED_LIGHTS && !defined PROGRAM_SHADOW_ENTITIES",
+    "\tupdate_voxel_map(material_mask);"
+   ],
+   "replace": [
+    "",
+    "#if defined LUMINARY_LPV && !defined PROGRAM_SHADOW_ENTITIES",
+    "\tupdate_voxel_map(material_mask);"
+   ]
+  },
+  {
+   "file": "shaders/settings.glsl",
+   "find": [
+    "",
+    "//#define COLORED_LIGHTS",
+    "  #define COLORED_LIGHTS_VANILLA_LIGHTMAP_CONTRIBUTION"
+   ],
+   "replace": [
+    "",
+    "  #define COLORED_LIGHTS",
+    "  #define LUMINARY_LIGHT_VOLUME",
+    "  #define COLORED_LIGHTS_VANILLA_LIGHTMAP_CONTRIBUTION"
+   ]
+  },
+  {
+   "file": "shaders/settings.glsl",
+   "find": [
+    "",
+    "#endif // SETTINGS_INCLUDED"
+   ],
+   "replace": [
+    "",
+    "// Luminary: the light volume runs with Colored Lights on, or with Luminary Light Volume on alone, when",
+    "// it carries Luminary's lights and none of Photon's own (LUMINARY_LPV_ONLY).",
+    "#ifdef LUMINARY_LIGHT_VOLUME",
+    "#endif",
+    "",
+    "#if defined COLORED_LIGHTS || defined LUMINARY_LIGHT_VOLUME",
+    "  #define LUMINARY_LPV",
+    "#endif",
+    "",
+    "#if defined LUMINARY_LPV && !defined COLORED_LIGHTS",
+    "  #define LUMINARY_LPV_ONLY",
+    "#endif",
+    "",
+    "// Luminary: the fog pass (c0_vl.fsh) draws Luminary's light in the air even with Photon's Volumetric",
+    "// Fog and Colored Lights Fog Scattering both off, so the blend pass always takes its result.",
+    "#define LUMINARY_FOG_BLEND",
+    "",
+    "#endif // SETTINGS_INCLUDED"
+   ]
+  },
+  {
+   "file": "shaders/shaders.properties",
+   "find": [
+    "screen.world        = [weather] <empty> WAVING_PLANTS WAVING_LEAVES EDGE_HIGHLIGHT EDGE_HIGHLIGHT_SCALE SLANTED_RAIN RAIN_OPACITY MOON_PHASE_AFFECTS_BRIGHTNESS SEA_LEVEL DESERT_SANDSTORM END_GLOW",
+    "screen.lighting     = [shadows] [ao] [light_sources] <empty> <empty> <empty> COLORED_LIGHTS [colored_lights] HANDHELD_LIGHTING HANDHELD_LIGHTING_INTENSITY AO_IN_SUNLIGHT SH_SKYLIGHT CLOUD_SHADOWS CLOUD_SHADOWS_INTENSITY SSS_SHEEN SSS_INTENSITY SHADING_STRENGTH",
+    "screen.sky          = [aurora] [clouds] [crepuscular_rays] [stars] VANILLA_SUN VANILLA_MOON SUN_ANGULAR_RADIUS MOON_ANGULAR_RADIUS SKY_GROUND GALAXY GALAXY_INTENSITY LIGHTNING_FLASH RAINBOWS END_SUN_EFFECT"
+   ],
+   "replace": [
+    "screen.world        = [weather] <empty> WAVING_PLANTS WAVING_LEAVES EDGE_HIGHLIGHT EDGE_HIGHLIGHT_SCALE SLANTED_RAIN RAIN_OPACITY MOON_PHASE_AFFECTS_BRIGHTNESS SEA_LEVEL DESERT_SANDSTORM END_GLOW",
+    "screen.lighting     = [shadows] [ao] [light_sources] <empty> <empty> <empty> COLORED_LIGHTS [colored_lights] LUMINARY_LIGHT_VOLUME <empty> HANDHELD_LIGHTING HANDHELD_LIGHTING_INTENSITY AO_IN_SUNLIGHT SH_SKYLIGHT CLOUD_SHADOWS CLOUD_SHADOWS_INTENSITY SSS_SHEEN SSS_INTENSITY SHADING_STRENGTH",
+    "screen.sky          = [aurora] [clouds] [crepuscular_rays] [stars] VANILLA_SUN VANILLA_MOON SUN_ANGULAR_RADIUS MOON_ANGULAR_RADIUS SKY_GROUND GALAXY GALAXY_INTENSITY LIGHTNING_FLASH RAINBOWS END_SUN_EFFECT"
+   ]
+  },
+  {
+   "file": "shaders/shaders.properties",
+   "find": [
+    "",
+    "#ifdef COLORED_LIGHTS",
+    "shadow.culling = reversed"
+   ],
+   "replace": [
+    "",
+    "# Luminary: Luminary Light Volume keeps the light volume running with Colored Lights off: this,",
+    "# the setup and shadowcomp programs, the Nether shadow pass and the volume images below.",
+    "#if defined COLORED_LIGHTS || defined LUMINARY_LIGHT_VOLUME",
+    "shadow.culling = reversed"
+   ]
+  },
+  {
+   "file": "shaders/shaders.properties",
+   "find": [
+    "program.world0/composite16.enabled = FXAA",
+    "program.world0/setup.enabled       = COLORED_LIGHTS",
+    "program.world0/shadowcomp.enabled  = COLORED_LIGHTS",
+    "program.world0/deferred4_a.enabled = SH_SKYLIGHT"
+   ],
+   "replace": [
+    "program.world0/composite16.enabled = FXAA",
+    "program.world0/setup.enabled       = COLORED_LIGHTS || LUMINARY_LIGHT_VOLUME",
+    "program.world0/shadowcomp.enabled  = COLORED_LIGHTS || LUMINARY_LIGHT_VOLUME",
+    "program.world0/deferred4_a.enabled = SH_SKYLIGHT"
+   ]
+  },
+  {
+   "file": "shaders/shaders.properties",
+   "find": [
+    "",
+    "program.world-1/shadow.enabled      = COLORED_LIGHTS",
+    "program.world-1/composite2.enabled  = DOF"
+   ],
+   "replace": [
+    "",
+    "program.world-1/shadow.enabled      = COLORED_LIGHTS || LUMINARY_LIGHT_VOLUME",
+    "program.world-1/composite2.enabled  = DOF"
+   ]
+  },
+  {
+   "file": "shaders/shaders.properties",
+   "find": [
+    "program.world-1/prepare.enabled      = false",
+    "program.world-1/setup.enabled       = COLORED_LIGHTS",
+    "program.world-1/shadowcomp.enabled  = COLORED_LIGHTS",
+    ""
+   ],
+   "replace": [
+    "program.world-1/prepare.enabled      = false",
+    "program.world-1/setup.enabled       = COLORED_LIGHTS || LUMINARY_LIGHT_VOLUME",
+    "program.world-1/shadowcomp.enabled  = COLORED_LIGHTS || LUMINARY_LIGHT_VOLUME",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/shaders.properties",
+   "find": [
+    "program.world1/prepare.enabled     = false",
+    "program.world1/setup.enabled       = COLORED_LIGHTS",
+    "program.world1/shadowcomp.enabled  = COLORED_LIGHTS",
+    ""
+   ],
+   "replace": [
+    "program.world1/prepare.enabled     = false",
+    "program.world1/setup.enabled       = COLORED_LIGHTS || LUMINARY_LIGHT_VOLUME",
+    "program.world1/shadowcomp.enabled  = COLORED_LIGHTS || LUMINARY_LIGHT_VOLUME",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/shaders.properties",
+   "find": [
+    "",
+    "#ifdef COLORED_LIGHTS",
+    "image.light_data_img = light_data_sampler rgba rgba16f half_float false false 32 2"
+   ],
+   "replace": [
+    "",
+    "# Luminary: luminary_glass_img holds, per voxel, how much light the glass there lets through, worked out",
+    "# from its texture (see include/lighting/lpv/voxelization.glsl). Cleared every frame, as voxel_img is.",
+    "#if defined COLORED_LIGHTS || defined LUMINARY_LIGHT_VOLUME",
+    "image.light_data_img = light_data_sampler rgba rgba16f half_float false false 32 2"
+   ]
+  },
+  {
+   "file": "shaders/shaders.properties",
+   "find": [
+    "image.voxel_img = voxel_sampler red_integer r8ui unsigned_byte true false 64 64 64",
+    ""
+   ],
+   "replace": [
+    "image.voxel_img = voxel_sampler red_integer r8ui unsigned_byte true false 64 64 64",
+    "image.luminary_glass_img = luminary_glass_sampler red_integer r32ui unsigned_int true false 64 64 64",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/shaders.properties",
+   "find": [
+    "image.voxel_img = voxel_sampler red_integer r8ui unsigned_byte true false 96 96 96",
+    ""
+   ],
+   "replace": [
+    "image.voxel_img = voxel_sampler red_integer r8ui unsigned_byte true false 96 96 96",
+    "image.luminary_glass_img = luminary_glass_sampler red_integer r32ui unsigned_int true false 96 96 96",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/shaders.properties",
+   "find": [
+    "image.voxel_img = voxel_sampler red_integer r8ui unsigned_byte true false 128 128 128",
+    ""
+   ],
+   "replace": [
+    "image.voxel_img = voxel_sampler red_integer r8ui unsigned_byte true false 128 128 128",
+    "image.luminary_glass_img = luminary_glass_sampler red_integer r32ui unsigned_int true false 128 128 128",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/shaders.properties",
+   "find": [
+    "image.voxel_img = voxel_sampler red_integer r8ui unsigned_byte true false 256 256 256",
+    ""
+   ],
+   "replace": [
+    "image.voxel_img = voxel_sampler red_integer r8ui unsigned_byte true false 256 256 256",
+    "image.luminary_glass_img = luminary_glass_sampler red_integer r32ui unsigned_int true false 256 256 256",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/shaders.properties",
+   "find": [
+    "image.voxel_img = voxel_sampler red_integer r8ui unsigned_byte true false 512 512 512",
+    ""
+   ],
+   "replace": [
+    "image.voxel_img = voxel_sampler red_integer r8ui unsigned_byte true false 512 512 512",
+    "image.luminary_glass_img = luminary_glass_sampler red_integer r32ui unsigned_int true false 512 512 512",
+    ""
+   ]
+  }
+ ]
+}

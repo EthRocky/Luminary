@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "luminary",
+	"version": "${version}",
+	"name": "Luminary",
+	"description": "Professional scenic lighting tool for Minecraft content creation.",
+	"authors": [
+		"EthRocky"
+	],
+	"contact": {
+		"homepage": "https://ethrocky.net/projects/luminary",
+		"issues": "https://ethrocky.net/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/luminary/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"net.luminary.LuminaryMod"
+		],
+		"client": [
+			"net.luminary.LuminaryModClient"
+		]
+	},
+	"mixins": [
+		"luminary.mixins.json",
+		"luminary-iris.mixins.json"
+	],
+	"depends": {
+		"fabricloader": "${fabric_loader}",
+		"minecraft": "${minecraft}",
+		"java": ">=21",
+		"fabric-api": "${fabric_api}",
+		"pane": ">=0.5.3 <0.6.0"
+	}
+}

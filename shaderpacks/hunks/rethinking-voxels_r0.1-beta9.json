@@ -1,0 +1,176 @@
+{
+ "newFiles": [
+  {
+   "path": "shaders/lib/luminary_lights.glsl",
+   "file": "luminary_lights.glsl"
+  }
+ ],
+ "hunks": [
+  {
+   "file": "shaders/lib/lighting/mainLighting.glsl",
+   "find": [
+    "#include \"/lib/materials/shadowChecks.glsl\"",
+    ""
+   ],
+   "replace": [
+    "#include \"/lib/materials/shadowChecks.glsl\"",
+    "",
+    "// Luminary lights",
+    "#if (defined GBUFFERS_TERRAIN && !defined DH_TERRAIN) || defined GBUFFERS_ENTITIES || defined GBUFFERS_BLOCK || defined GBUFFERS_WATER",
+    "    #define LUMINARY_HAS_CAMERA_POSITION_INT",
+    "    #ifndef LUMINARY_SURFACE_SCALE",
+    "        #define LUMINARY_SURFACE_SCALE 1.4",
+    "    #endif",
+    "    #include \"/lib/luminary_lights.glsl\"",
+    "#endif",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/lib/lighting/mainLighting.glsl",
+   "find": [
+    "    if (any(isnan(finalDiffuse))) finalDiffuse = vec3(0.0);",
+    "    // Apply Lighting"
+   ],
+   "replace": [
+    "    if (any(isnan(finalDiffuse))) finalDiffuse = vec3(0.0);",
+    "    #ifdef INCLUDE_LUMINARY_LIGHTS",
+    "        finalDiffuse += luminary_surface_light(playerPos + cameraPosition, cameraPosition, worldNormalM) * LUMINARY_SURFACE_SCALE; // Luminary lights",
+    "    #endif",
+    "    // Apply Lighting"
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_block.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_entities.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_entities_glowing.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_terrain.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_block.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_entities.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_entities_glowing.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_terrain.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_block.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_entities.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_entities_glowing.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_terrain.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  }
+ ]
+}

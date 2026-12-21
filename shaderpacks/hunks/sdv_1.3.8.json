@@ -1,0 +1,163 @@
+{
+ "newFiles": [
+  {
+   "path": "shaders/lib/lighting/luminary_lights.glsl",
+   "file": "luminary_lights.glsl"
+  }
+ ],
+ "hunks": [
+  {
+   "file": "shaders/lib/lighting/complexShadingForward.glsl",
+   "find": [
+    "vec3 complexShadingForward(in dataPBR material){"
+   ],
+   "replace": [
+    "// Luminary lights",
+    "#if defined TERRAIN || defined ENTITIES || defined BLOCK",
+    "\tuniform vec3 cameraPosition;",
+    "",
+    "\t#ifndef LUMINARY_SURFACE_SCALE",
+    "\t\t#define LUMINARY_SURFACE_SCALE 1.5",
+    "\t#endif",
+    "",
+    "\t#include \"/lib/lighting/luminary_lights.glsl\"",
+    "#endif",
+    "",
+    "vec3 complexShadingForward(in dataPBR material){"
+   ]
+  },
+  {
+   "file": "shaders/lib/lighting/complexShadingForward.glsl",
+   "find": [
+    "\t\ttotalIllumination += toLinear((float(material.emissive == 0) * 0.25 + 1.0) * blockLightSquared * blockLightColor);",
+    "\t#endif"
+   ],
+   "replace": [
+    "\t\ttotalIllumination += toLinear((float(material.emissive == 0) * 0.25 + 1.0) * blockLightSquared * blockLightColor);",
+    "\t#endif",
+    "",
+    "\t// Luminary lights",
+    "\t#if defined TERRAIN || defined ENTITIES || defined BLOCK",
+    "\t\ttotalIllumination += luminary_surface_light(vertexFeetPlayerPos + cameraPosition, cameraPosition, material.normal) * LUMINARY_SURFACE_SCALE;",
+    "\t#endif"
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_block.fsh",
+   "find": [
+    "// Fragment GL version",
+    "#version 330 compatibility",
+    ""
+   ],
+   "replace": [
+    "// Fragment GL version",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_entities.fsh",
+   "find": [
+    "// Fragment GL version",
+    "#version 330 compatibility",
+    ""
+   ],
+   "replace": [
+    "// Fragment GL version",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_terrain.fsh",
+   "find": [
+    "// Fragment GL version",
+    "#version 330 compatibility",
+    ""
+   ],
+   "replace": [
+    "// Fragment GL version",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_block.fsh",
+   "find": [
+    "// Fragment GL version",
+    "#version 330 compatibility",
+    ""
+   ],
+   "replace": [
+    "// Fragment GL version",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_entities.fsh",
+   "find": [
+    "// Fragment GL version",
+    "#version 330 compatibility",
+    ""
+   ],
+   "replace": [
+    "// Fragment GL version",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_terrain.fsh",
+   "find": [
+    "// Fragment GL version",
+    "#version 330 compatibility",
+    ""
+   ],
+   "replace": [
+    "// Fragment GL version",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_block.fsh",
+   "find": [
+    "// Fragment GL version",
+    "#version 330 compatibility",
+    ""
+   ],
+   "replace": [
+    "// Fragment GL version",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_entities.fsh",
+   "find": [
+    "// Fragment GL version",
+    "#version 330 compatibility",
+    ""
+   ],
+   "replace": [
+    "// Fragment GL version",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_terrain.fsh",
+   "find": [
+    "// Fragment GL version",
+    "#version 330 compatibility",
+    ""
+   ],
+   "replace": [
+    "// Fragment GL version",
+    "#version 430 compatibility",
+    ""
+   ]
+  }
+ ]
+}

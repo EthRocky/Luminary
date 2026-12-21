@@ -1,0 +1,14 @@
+{
+  "key.categories.luminary": "Luminary",
+  "key.categories.luminary.luminary": "Luminary",
+  "key.category.luminary.luminary": "Luminary",
+  "key.luminary.editor": "Open editor",
+  "key.luminary.pane_editor": "Open editor (alternate key)",
+  "key.luminary.visualiser": "Toggle light wireframes",
+  "key.luminary.gizmo_grab": "Grab selected light",
+  "key.luminary.gizmo_mode": "Cycle gizmo mode",
+  "key.luminary.scene_hud": "Scene HUD",
+  "key.luminary.animation": "Timeline window",
+  "key.luminary.patch_shader_pack": "Patch the selected shader pack",
+  "key.luminary.free_mouse": "Free or lock the mouse"
+}

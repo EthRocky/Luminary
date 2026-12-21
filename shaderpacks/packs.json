@@ -1,0 +1,1403 @@
+{
+ "about": "Source for the online patch list and for the jar's built-in packs besides Photon (photon_patch/built_in_packs.json, empty now: Photon is the only pack in the jar). Edit this, run tools/generate_pack_patch.py for a new release, then tools/build_patch_list.py, then sign the list with tools/SignPatchList.java. builtIn: the jar carries the release, so it patches with no online list; it must be live. A pack other than Photon stays testing until the tester confirms it matches Photon. Format: docs/SHADERPACK-MANIFEST.md",
+ "packs": [
+  {
+   "id": "photon",
+   "name": "Photon Shaders",
+   "modrinth": "photon-shader",
+   "page": "https://modrinth.com/shader/photon-shader",
+   "detect": [
+    {
+     "file": "shaders/lang/en_US.lang",
+     "text": "Photon Shaders"
+    },
+    {
+     "file": "shaders/program/final.fsh",
+     "text": "Photon Shader by SixthSurge"
+    }
+   ],
+   "patchedFiles": [
+    "shaders/include/lighting/lpv/luminary.glsl"
+   ],
+   "releases": [
+    {
+     "id": "photon_v1.4",
+     "name": "Photon v1.4",
+     "status": "live",
+     "builtIn": true,
+     "release": {
+      "modrinthVersion": "BnGklH5y",
+      "versionNumber": "v1.4",
+      "file": "photon_v1.4.zip",
+      "sha1": "96c7730f5891a42e39bbf1f0f5a98fa99628a7fe"
+     },
+     "smokeTest": {
+      "result": "pass",
+      "luminary": "0.19.0",
+      "notes": "Built into Luminary 0.19.0 and played on every Fabric target."
+     },
+     "covers": [
+      "surfaces",
+      "light volume",
+      "fog",
+      "shadows",
+      "projector images",
+      "subsurface"
+     ]
+    },
+    {
+     "id": "photon_v1.2",
+     "name": "Photon v1.2 and v1.2a",
+     "status": "live",
+     "builtIn": true,
+     "release": {
+      "versionNumber": "v1.2a",
+      "file": "photon_v1.2a.zip"
+     },
+     "smokeTest": {
+      "result": "pass",
+      "luminary": "0.19.0",
+      "notes": "Built into Luminary 0.19.0 and played on every Fabric target."
+     },
+     "covers": [
+      "surfaces",
+      "light volume",
+      "fog",
+      "shadows",
+      "projector images",
+      "subsurface"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "complementary-reimagined",
+   "name": "Complementary Shaders - Reimagined",
+   "modrinth": "complementary-reimagined",
+   "page": "https://modrinth.com/shader/complementary-reimagined",
+   "detect": [
+    {
+     "file": "shaders/lib/common.glsl",
+     "text": "#define SHADER_STYLE 1 //[1 4]"
+    }
+   ],
+   "exclude": [
+    {
+     "file": "shaders/lang/en_US.lang",
+     "text": "screen.VX_SETTINGS=Rethinking Voxels Settings"
+    }
+   ],
+   "releases": [
+    {
+     "id": "complementary-reimagined_r5.10.1",
+     "name": "Complementary Reimagined r5.10.1",
+     "status": "testing",
+     "library": 1,
+     "release": {
+      "modrinthVersion": "fokAwHpM",
+      "versionNumber": "r5.10.1",
+      "file": "ComplementaryReimagined_r5.10.1.zip",
+      "sha1": "7fc947d1e7032616e39d6adf8a7c5e6fc171b807"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "terrain",
+      "entities",
+      "block entities",
+      "translucent entities and blocks",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
+     ],
+     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves, plants and vines (the pack's own subsurface mode, kept before it is cleared with shadows off) and the ambient override, after the pack's own light mix. composite1 adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. Terrain, entities, block entities, their translucent forms, the hand, water and stained glass, particles and composite1 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Create's Colorwheel programs, Distant Horizons terrain and Voxy are left out. Reimagined and Unbound differ only in their default style, so the two patches are the same.",
+     "requires": [
+      {
+       "file": "shaders/lib/lighting/smoothLighting.glsl",
+       "text": "float GetTweakedSmoothLightmap(float light) {"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "void DoLighting(inout vec4 color, inout vec3 shadowMult, vec3 playerPos, vec3 viewPos, float lViewPos, vec3 geoNormal, vec3 normalM, float dither,"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "float vanillaAO = 1.0;"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "color.rgb *= finalDiffuse;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform ivec3 cameraPositionInt;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform vec3 cameraPositionFract;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "vec3 ViewToPlayer(vec3 pos) {"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "color = pow(color, vec3(2.2));"
+      },
+      {
+       "file": "shaders/program/dh_terrain.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/program/voxy_opaque.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/world0/clrwl_gbuffers_translucent.fsh",
+       "text": "#define GBUFFERS_COLORWHEEL_TRANSLUCENT"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "flat in int mat;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "#include \"/lib/lighting/mainLighting.glsl\""
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "if (mat == DH_BLOCK_WATER) {"
+      }
+     ]
+    },
+    {
+     "id": "complementary-reimagined_r5.9.3",
+     "name": "Complementary Reimagined r5.9.3",
+     "status": "testing",
+     "release": {
+      "modrinthVersion": "Bqen1mJX",
+      "versionNumber": "r5.9.3",
+      "file": "ComplementaryReimagined_r5.9.3.zip",
+      "sha1": "838139b54cddb56b2e83cd260d8efd960ac536d6"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "terrain",
+      "entities",
+      "block entities",
+      "translucent entities and blocks",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
+     ],
+     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves, plants and vines (the pack's own subsurface mode, kept before it is cleared with shadows off) and the ambient override, after the pack's own light mix. composite1 adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. Terrain, entities, block entities, their translucent forms, the hand, water and stained glass, particles and composite1 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Create's Colorwheel programs, Distant Horizons terrain and Voxy are left out. Reimagined and Unbound differ only in their default style, so the two patches are the same.",
+     "requires": [
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "void DoLighting(inout vec4 color, inout vec3 shadowMult, vec3 playerPos, vec3 viewPos, float lViewPos, vec3 geoNormal, vec3 normalM, float dither,"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "float vanillaAO = 1.0;"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "color.rgb *= finalDiffuse;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform ivec3 cameraPositionInt;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform vec3 cameraPositionFract;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "vec3 ViewToPlayer(vec3 pos) {"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "color = pow(color, vec3(2.2));"
+      },
+      {
+       "file": "shaders/program/dh_terrain.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/program/voxy_opaque.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/world0/clrwl_gbuffers_translucent.fsh",
+       "text": "#define GBUFFERS_COLORWHEEL_TRANSLUCENT"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "flat in int mat;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "#include \"/lib/lighting/mainLighting.glsl\""
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "if (mat == DH_BLOCK_WATER) {"
+      }
+     ],
+     "library": 1
+    }
+   ]
+  },
+  {
+   "id": "complementary-unbound",
+   "name": "Complementary Shaders - Unbound",
+   "modrinth": "complementary-unbound",
+   "page": "https://modrinth.com/shader/complementary-unbound",
+   "detect": [
+    {
+     "file": "shaders/lib/common.glsl",
+     "text": "#define SHADER_STYLE 4 //[1 4]"
+    }
+   ],
+   "exclude": [
+    {
+     "file": "shaders/lang/en_US.lang",
+     "text": "screen.VX_SETTINGS=Rethinking Voxels Settings"
+    }
+   ],
+   "releases": [
+    {
+     "id": "complementary-unbound_r5.10.1",
+     "name": "Complementary Unbound r5.10.1",
+     "status": "testing",
+     "library": 1,
+     "release": {
+      "modrinthVersion": "6R8q1g3h",
+      "versionNumber": "r5.10.1",
+      "file": "ComplementaryUnbound_r5.10.1.zip",
+      "sha1": "25b3b06a6101c1e401e1d4074beaa9b23fe77cc5"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "terrain",
+      "entities",
+      "block entities",
+      "translucent entities and blocks",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
+     ],
+     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves, plants and vines (the pack's own subsurface mode, kept before it is cleared with shadows off) and the ambient override, after the pack's own light mix. composite1 adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. Terrain, entities, block entities, their translucent forms, the hand, water and stained glass, particles and composite1 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Create's Colorwheel programs, Distant Horizons terrain and Voxy are left out. Reimagined and Unbound differ only in their default style, so the two patches are the same.",
+     "requires": [
+      {
+       "file": "shaders/lib/lighting/smoothLighting.glsl",
+       "text": "float GetTweakedSmoothLightmap(float light) {"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "void DoLighting(inout vec4 color, inout vec3 shadowMult, vec3 playerPos, vec3 viewPos, float lViewPos, vec3 geoNormal, vec3 normalM, float dither,"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "float vanillaAO = 1.0;"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "color.rgb *= finalDiffuse;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform ivec3 cameraPositionInt;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform vec3 cameraPositionFract;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "vec3 ViewToPlayer(vec3 pos) {"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "color = pow(color, vec3(2.2));"
+      },
+      {
+       "file": "shaders/program/dh_terrain.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/program/voxy_opaque.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/world0/clrwl_gbuffers_translucent.fsh",
+       "text": "#define GBUFFERS_COLORWHEEL_TRANSLUCENT"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "flat in int mat;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "#include \"/lib/lighting/mainLighting.glsl\""
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "if (mat == DH_BLOCK_WATER) {"
+      }
+     ]
+    },
+    {
+     "id": "complementary-unbound_r5.9.3",
+     "name": "Complementary Unbound r5.9.3",
+     "status": "testing",
+     "release": {
+      "modrinthVersion": "B1kyfoUZ",
+      "versionNumber": "r5.9.3",
+      "file": "ComplementaryUnbound_r5.9.3.zip",
+      "sha1": "2ee08300e1d6f039e63eae8484dddf57b3aaaf67"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "terrain",
+      "entities",
+      "block entities",
+      "translucent entities and blocks",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
+     ],
+     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves, plants and vines (the pack's own subsurface mode, kept before it is cleared with shadows off) and the ambient override, after the pack's own light mix. composite1 adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. Terrain, entities, block entities, their translucent forms, the hand, water and stained glass, particles and composite1 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Create's Colorwheel programs, Distant Horizons terrain and Voxy are left out. Reimagined and Unbound differ only in their default style, so the two patches are the same.",
+     "requires": [
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "void DoLighting(inout vec4 color, inout vec3 shadowMult, vec3 playerPos, vec3 viewPos, float lViewPos, vec3 geoNormal, vec3 normalM, float dither,"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "float vanillaAO = 1.0;"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "color.rgb *= finalDiffuse;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform ivec3 cameraPositionInt;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform vec3 cameraPositionFract;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "vec3 ViewToPlayer(vec3 pos) {"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "color = pow(color, vec3(2.2));"
+      },
+      {
+       "file": "shaders/program/dh_terrain.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/program/voxy_opaque.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/world0/clrwl_gbuffers_translucent.fsh",
+       "text": "#define GBUFFERS_COLORWHEEL_TRANSLUCENT"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "flat in int mat;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "#include \"/lib/lighting/mainLighting.glsl\""
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "if (mat == DH_BLOCK_WATER) {"
+      }
+     ],
+     "library": 1
+    }
+   ]
+  },
+  {
+   "id": "bsl-shaders",
+   "name": "BSL Shaders",
+   "modrinth": "bsl-shaders",
+   "page": "https://modrinth.com/shader/bsl-shaders",
+   "detect": [
+    {
+     "file": "shaders/shaders.properties",
+     "text": "#BSL Shaders Shader Properties"
+    },
+    {
+     "file": "shaders/lang/en_US.lang",
+     "text": "option.ABOUT.comment=by Capt Tatsu. capttatsu.com"
+    }
+   ],
+   "releases": [
+    {
+     "id": "bsl_v10.1.9",
+     "name": "BSL v10.1.9",
+     "status": "testing",
+     "library": 1,
+     "release": {
+      "modrinthVersion": "UOovZBcu",
+      "versionNumber": "10.1.9",
+      "file": "BSL_v10.1.9.zip",
+      "sha1": "ca1e7c1ca62e131dec5fc2955f103066be92e92d"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "terrain",
+      "entities",
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
+     ],
+     "notes": "The full set through the shared library. GetLighting (lib/lighting/forwardLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves and plants (the pack's own subsurface values, kept before its settings clear them) and the ambient override, after the pack's own lighting. The held item takes the geometry normal, as the pack hands GetLighting none there. composite adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. Terrain, entities, block entities, the hand, water and stained glass, particles and composite move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Distant Horizons terrain and Voxy are left out.",
+     "requires": [
+      {
+       "file": "shaders/lang/en_US.lang",
+       "text": "option.ABOUT=BSL v10.1.9"
+      },
+      {
+       "file": "shaders/lib/lighting/forwardLighting.glsl",
+       "text": "void GetLighting(inout vec3 albedo, out vec3 shadow, vec3 viewPos, vec3 worldPos, vec3 normal, "
+      },
+      {
+       "file": "shaders/lib/lighting/forwardLighting.glsl",
+       "text": "albedo *= vanillaDiffuse * smoothLighting * smoothLighting;"
+      },
+      {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "return mat3(gbufferModelViewInverse) * pos + gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "uniform float darknessLightFactor;"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "#include \"/lib/util/spaceConversion.glsl\""
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "varying vec3 normal, binormal, tangent;"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_glowing.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_glowing.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_translucent.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_translucent.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_block.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_block.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "varying float mat;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "varying vec3 normal, binormal, tangent;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "uniform vec3 cameraPosition, previousCameraPosition;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "uniform mat4 gbufferModelView, gbufferPreviousModelView, gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "#include \"/lib/lighting/forwardLighting.glsl\""
+      }
+     ]
+    },
+    {
+     "id": "bsl_v10.1.8",
+     "name": "BSL v10.1.8",
+     "status": "testing",
+     "release": {
+      "modrinthVersion": "Y68yiql9",
+      "versionNumber": "10.1.8",
+      "file": "BSL_v10.1.8.zip",
+      "sha1": "e89818c8827d0131c102fb480c3c3446624db0df"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "terrain",
+      "entities",
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
+     ],
+     "notes": "The full set through the shared library. GetLighting (lib/lighting/forwardLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves and plants (the pack's own subsurface values, kept before its settings clear them) and the ambient override, after the pack's own lighting. The held item takes the geometry normal, as the pack hands GetLighting none there. composite adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. Terrain, entities, block entities, the hand, water and stained glass, particles and composite move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Distant Horizons terrain and Voxy are left out.",
+     "requires": [
+      {
+       "file": "shaders/lang/en_US.lang",
+       "text": "option.ABOUT=BSL v10.1.8"
+      },
+      {
+       "file": "shaders/lib/lighting/forwardLighting.glsl",
+       "text": "void GetLighting(inout vec3 albedo, out vec3 shadow, vec3 viewPos, vec3 worldPos, vec3 normal, "
+      },
+      {
+       "file": "shaders/lib/lighting/forwardLighting.glsl",
+       "text": "albedo *= vanillaDiffuse * smoothLighting * smoothLighting;"
+      },
+      {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "return mat3(gbufferModelViewInverse) * pos + gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "uniform float darknessLightFactor;"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "#include \"/lib/util/spaceConversion.glsl\""
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "varying vec3 normal, binormal, tangent;"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_glowing.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_glowing.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_translucent.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_translucent.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_block.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_block.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "varying float mat;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "varying vec3 normal, binormal, tangent;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "uniform vec3 cameraPosition, previousCameraPosition;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "uniform mat4 gbufferModelView, gbufferPreviousModelView, gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "#include \"/lib/lighting/forwardLighting.glsl\""
+      }
+     ],
+     "library": 1
+    }
+   ]
+  },
+  {
+   "id": "solas-shader",
+   "name": "Solas Shader",
+   "modrinth": "solas-shader",
+   "page": "https://modrinth.com/shader/solas-shader",
+   "detect": [
+    {
+     "file": "shaders/lib/util/drm.glsl",
+     "text": "//Solas Shader is a Minecraft shaderpack created by Septonious"
+    },
+    {
+     "file": "shaders/lang/en_US.lang",
+     "text": "option.SOLAS_BY_SEPTONIOUS="
+    }
+   ],
+   "releases": [
+    {
+     "id": "solas_v3.9",
+     "name": "Solas v3.9",
+     "status": "testing",
+     "release": {
+      "modrinthVersion": "IsqhVpb8",
+      "versionNumber": "3.9",
+      "file": "Solas Shader V3.9.zip",
+      "sha1": "7130b2ef691aa90f117231ba9ab01e7f6fca6fab"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "terrain",
+      "entities",
+      "block entities"
+     ],
+     "notes": "Surface light only, in gbuffersLighting() after the floodfill and vanilla diffuse. Terrain, entities and block entity programs move to #version 430 compatibility. Colorwheel left out.",
+     "requires": [
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "vec3 worldNormal = normalize(ToWorld(newNormal * 100000000.0));"
+      },
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "albedo.rgb = pow(albedo.rgb, vec3(2.2));"
+      },
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "vec3 diffuseAlbedo = albedo.rgb * (1.0 - metalness);"
+      },
+      {
+       "file": "shaders/lib/util/ToWorld.glsl",
+       "text": "return mat3(gbufferModelViewInverse) * viewPos + gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_terrain.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_entities.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bliss-shader",
+   "name": "Bliss Shaders",
+   "modrinth": "bliss-shader",
+   "page": "https://modrinth.com/shader/bliss-shader",
+   "detect": [
+    {
+     "file": "shaders/lang/en_us.lang",
+     "text": "profile.SHADER_VERSION_LABEL = Bliss V"
+    },
+    {
+     "file": "shaders/shaders.properties",
+     "text": "profile.OLD_BLISS_TONEMAP"
+    }
+   ],
+   "releases": [
+    {
+     "id": "bliss_v2.1.2",
+     "name": "Bliss v2.1.2",
+     "status": "testing",
+     "release": {
+      "modrinthVersion": "kC2Y8q1P",
+      "versionNumber": "2.1.2",
+      "file": "Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip",
+      "sha1": "ded6c8a98305f8aff90ef781e7585b33b8452cfd"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "terrain",
+      "entities",
+      "block entities",
+      "hand",
+      "Distant Horizons terrain"
+     ],
+     "notes": "Surface light only, added to blockLightColor in the deferred lighting pass (dimensions/composite1.fsh) with the pack's exposure factor. The three composite2 wrappers move to #version 430 compatibility.",
+     "requires": [
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "Indirect_lighting += blockLightColor;"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "feetPlayerPos += gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "vec3 slopednormal = normal;"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "flat varying float exposure;"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "gl_FragData[0].rgb = (Indirect_lighting + Direct_lighting) * albedo;"
+      },
+      {
+       "file": "shaders/lib/diffuse_lighting.glsl",
+       "text": "float autoBrightness = mix(1.0, 30.0,  clamp(exp(-10.0*exposureValue),0.0,1.0));"
+      },
+      {
+       "file": "shaders/dimensions/all_solid.fsh",
+       "text": "vec4 data1 = clamp( encode(viewToWorld(normal), PackLightmaps), 0.0, 1.0);"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "makeup-ultra-fast-shaders",
+   "name": "MakeUp - Ultra Fast",
+   "modrinth": "makeup-ultra-fast-shaders",
+   "page": "https://modrinth.com/shader/makeup-ultra-fast-shaders",
+   "detect": [
+    {
+     "file": "shaders/lang/en_US.lang",
+     "text": "option.ACERCADE=MakeUp"
+    },
+    {
+     "file": "shaders/shaders.properties",
+     "text": "# MakeUp - shader.properties"
+    }
+   ],
+   "releases": [
+    {
+     "id": "makeup_9.6b",
+     "name": "MakeUp 9.6b",
+     "status": "testing",
+     "release": {
+      "modrinthVersion": "lmC9ppNR",
+      "versionNumber": "9.6b",
+      "file": "MakeUp-UltraFast-9.6b.zip",
+      "sha1": "a9c8a6e6282baa102002a59a848430346ea81996"
+     },
+     "smokeTest": {
+      "result": "pending",
+      "luminary": "0.19.0",
+      "notes": "The same edits as makeup_9.6. Told apart from 9.6 by its version line."
+     },
+     "covers": [
+      "terrain",
+      "entities",
+      "block entities"
+     ],
+     "notes": "Surface light only, added to realLight in common/solid_blocks_fragment.glsl, with the position rebuilt from the fragment's depth. Terrain, entities and block entity programs move to #version 430 compatibility.",
+     "requires": [
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform float viewWidth;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform float viewHeight;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform mat4 gbufferProjectionInverse;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * 0.125);"
+      },
+      {
+       "file": "shaders/lang/en_US.lang",
+       "text": "value.ACERCADE.0=v.9.6b"
+      }
+     ]
+    },
+    {
+     "id": "makeup_9.6a",
+     "name": "MakeUp 9.6a",
+     "status": "testing",
+     "release": {
+      "modrinthVersion": "vXV151ey",
+      "versionNumber": "9.6a",
+      "file": "MakeUp-UltraFast-9.6a.zip",
+      "sha1": "15a581d5aa92cad742c079dd768aae59e0cd379a"
+     },
+     "smokeTest": {
+      "result": "pending",
+      "luminary": "0.19.0",
+      "notes": "The same edits as makeup_9.6. Told apart from 9.6 by its version line."
+     },
+     "covers": [
+      "terrain",
+      "entities",
+      "block entities"
+     ],
+     "notes": "Surface light only, added to realLight in common/solid_blocks_fragment.glsl, with the position rebuilt from the fragment's depth. Terrain, entities and block entity programs move to #version 430 compatibility.",
+     "requires": [
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform float viewWidth;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform float viewHeight;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform mat4 gbufferProjectionInverse;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * 0.125);"
+      },
+      {
+       "file": "shaders/lang/en_US.lang",
+       "text": "value.ACERCADE.0=v.9.6a"
+      }
+     ]
+    },
+    {
+     "id": "makeup_9.6",
+     "name": "MakeUp 9.6 or 9.6b",
+     "status": "testing",
+     "release": {
+      "modrinthVersion": "t4YRxQug",
+      "versionNumber": "9.6",
+      "file": "MakeUp-UltraFast-9.6.zip",
+      "sha1": "e2a930f1ffb7ca6a56cf466c13c9e36193425a38"
+     },
+     "smokeTest": {
+      "result": "pending",
+      "luminary": "0.19.0",
+      "notes": "Was built into the 0.19.0 test jars. Now in the online list only, in testing until the tester confirms it matches Photon. Patches MakeUp - Ultra Fast 9.6b too."
+     },
+     "covers": [
+      "terrain",
+      "entities",
+      "block entities"
+     ],
+     "notes": "Surface light only, added to realLight in common/solid_blocks_fragment.glsl, with the position rebuilt from the fragment's depth. Terrain, entities and block entity programs move to #version 430 compatibility.",
+     "requires": [
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform float viewWidth;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform float viewHeight;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform mat4 gbufferProjectionInverse;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * 0.125);"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rethinking-voxels",
+   "name": "Rethinking Voxels",
+   "modrinth": "rethinking-voxels",
+   "page": "https://modrinth.com/shader/rethinking-voxels",
+   "detect": [
+    {
+     "file": "shaders/lang/en_US.lang",
+     "text": "screen.VX_SETTINGS=Rethinking Voxels Settings"
+    },
+    {
+     "file": "shaders/lib/lighting/mainLighting.glsl",
+     "text": "#include \"/lib/vx/irradianceCache.glsl\""
+    }
+   ],
+   "releases": [
+    {
+     "id": "rethinking-voxels_r0.1-beta9",
+     "name": "Rethinking Voxels r0.1-beta9",
+     "status": "testing",
+     "release": {
+      "modrinthVersion": "cpD4esk9",
+      "versionNumber": "r0.1-beta9",
+      "file": "rethinking-voxels_r0.1-beta9.zip",
+      "sha1": "9689915ec1a7215eb6060be2a08eaf3a09ebdbab"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "terrain",
+      "entities",
+      "block entities",
+      "water and stained glass"
+     ],
+     "notes": "Surface light only, added to finalDiffuse in DoLighting (lib/lighting/mainLighting.glsl). Terrain, entities, glowing entities and block entity programs move to #version 430 compatibility; water already was.",
+     "requires": [
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "void DoLighting(inout vec4 color, inout vec3 shadowMult, vec3 playerPos, vec3 viewPos, float lViewPos, vec3 geoNormal, vec3 normalM, float dither,"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "vec3 worldNormalM = mat3(gbufferModelViewInverse) * normalM;"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "color.rgb *= finalDiffuse;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform ivec3 cameraPositionInt"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform vec3 cameraPositionFract;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/lib/common.glsl",
+       "text": "#include \"/lib/uniforms.glsl\""
+      },
+      {
+       "file": "shaders/program/dh_terrain.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "super-duper-vanilla",
+   "name": "Super Duper Vanilla",
+   "modrinth": "super-duper-vanilla",
+   "page": "https://modrinth.com/shader/super-duper-vanilla",
+   "detect": [
+    {
+     "file": "shaders/lang/en_US.lang",
+     "text": "screen.DEBUG = Super Duper Vanilla"
+    },
+    {
+     "file": "shaders/main/gbuffers/gbuffers_terrain.glsl",
+     "text": "Developed by Eldeston, presented by FlameRender (C) Studios."
+    }
+   ],
+   "releases": [
+    {
+     "id": "sdv_1.3.8",
+     "name": "Super Duper Vanilla 1.3.8",
+     "status": "testing",
+     "release": {
+      "modrinthVersion": "KB0sOLSc",
+      "versionNumber": "1.3.8",
+      "file": "superDuperVanilla.zip",
+      "sha1": "f2d6d259368e8b8d8807abb1ac28aaa7cff85b8c"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "terrain",
+      "entities",
+      "block entities"
+     ],
+     "notes": "Surface light only, added to totalIllumination after block light in lib/lighting/complexShadingForward.glsl. Terrain, entities and block entity programs move to #version 430 compatibility.",
+     "requires": [
+      {
+       "file": "shaders/lib/lighting/complexShadingForward.glsl",
+       "text": "vec3 complexShadingForward(in dataPBR material){"
+      },
+      {
+       "file": "shaders/lib/lighting/complexShadingForward.glsl",
+       "text": "totalIllumination *= material.ambient;"
+      },
+      {
+       "file": "shaders/lib/lighting/complexShadingForward.glsl",
+       "text": "vec3 totalLighting = material.albedo.rgb * totalIllumination;"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_terrain.glsl",
+       "text": "in vec3 vertexFeetPlayerPos;"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_entities.glsl",
+       "text": "in vec3 vertexFeetPlayerPos;"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_block.glsl",
+       "text": "in vec3 vertexFeetPlayerPos;"
+      },
+      {
+       "file": "shaders/lib/PBR/integratedPBR.glsl",
+       "text": "material.normal = TBN[2];"
+      },
+      {
+       "file": "shaders/lib/PBR/labPBR.glsl",
+       "text": "material.normal = TBN[2];"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mellow",
+   "name": "Mellow",
+   "modrinth": "mellow",
+   "page": "https://modrinth.com/shader/mellow",
+   "detect": [
+    {
+     "file": "shaders/lang/en_US.lang",
+     "text": "option.INFO=Mellow Shader by"
+    },
+    {
+     "file": "shaders/lang/en_US.lang",
+     "text": "value.INFO.0=TheCMK"
+    }
+   ],
+   "releases": [
+    {
+     "id": "mellow_v3.5",
+     "name": "Mellow v3.5",
+     "status": "testing",
+     "release": {
+      "modrinthVersion": "DmXr7SxM",
+      "versionNumber": "3.5",
+      "file": "Mellow v3.5.zip",
+      "sha1": "9c309a5170ae555990cf2adfde71c7ac755f560c"
+     },
+     "smokeTest": {
+      "result": "pending",
+      "luminary": "0.19.0",
+      "notes": "Was built into the 0.19.0 test jars. Now in the online list only, in testing until the tester confirms it matches Photon."
+     },
+     "covers": [
+      "terrain",
+      "entities",
+      "block entities"
+     ],
+     "notes": "Surface light only, added in tweak_lightmap() of program/gbuffers_terrain.fsh and program/gbuffers_entities.fsh. Their wrappers in world0, world-1, world1 and world_modded move to #version 430 compatibility.",
+     "requires": [
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "LightColorFinal *= Albedo;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "uniform vec3 cameraPositionFract;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "vec3 PlayerPos = view_player(ViewPos, false);"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.fsh",
+       "text": "LightColorFinal *= Albedo;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.fsh",
+       "text": "uniform vec3 cameraPositionFract;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.fsh",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.fsh",
+       "text": "vec3 PlayerPos = view_player(ViewPos, false);"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

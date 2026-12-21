@@ -1,0 +1,189 @@
+{
+ "newFiles": [
+  {
+   "path": "shaders/lib/luminary_lights.glsl",
+   "file": "luminary_lights.glsl"
+  }
+ ],
+ "hunks": [
+  {
+   "file": "shaders/gbuffers_block.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/gbuffers_entities.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/gbuffers_terrain.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+   "find": [
+    "",
+    "    vec3 finalColor = diffuseAlbedo + specularHighlight * vanillaDiffuse;"
+   ],
+   "replace": [
+    "",
+    "    // Luminary lights",
+    "    #ifdef LUMINARY_LIGHTS",
+    "    diffuseAlbedo += albedo.rgb * (1.0 - metalness) * luminary_surface_light(worldPos + cameraPosition, cameraPosition, worldNormal) * LUMINARY_SURFACE_SCALE;",
+    "    #endif",
+    "",
+    "    vec3 finalColor = diffuseAlbedo + specularHighlight * vanillaDiffuse;"
+   ]
+  },
+  {
+   "file": "shaders/programs/gbuffers_block.glsl",
+   "find": [
+    "#include \"/lib/lighting/cloudShadows.glsl\"",
+    "#endif",
+    "",
+    "#include \"/lib/lighting/gbuffersLighting.glsl\""
+   ],
+   "replace": [
+    "#include \"/lib/lighting/cloudShadows.glsl\"",
+    "#endif",
+    "",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    "#ifndef LUMINARY_SURFACE_SCALE",
+    "#define LUMINARY_SURFACE_SCALE 0.5",
+    "#endif",
+    "#include \"/lib/luminary_lights.glsl\"",
+    "",
+    "#include \"/lib/lighting/gbuffersLighting.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/programs/gbuffers_entities.glsl",
+   "find": [
+    "#include \"/lib/lighting/cloudShadows.glsl\"",
+    "#endif",
+    "",
+    "#include \"/lib/lighting/gbuffersLighting.glsl\""
+   ],
+   "replace": [
+    "#include \"/lib/lighting/cloudShadows.glsl\"",
+    "#endif",
+    "",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    "#ifndef LUMINARY_SURFACE_SCALE",
+    "#define LUMINARY_SURFACE_SCALE 0.5",
+    "#endif",
+    "#include \"/lib/luminary_lights.glsl\"",
+    "",
+    "#include \"/lib/lighting/gbuffersLighting.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/programs/gbuffers_terrain.glsl",
+   "find": [
+    "#include \"/lib/lighting/handlight.glsl\"",
+    "#endif"
+   ],
+   "replace": [
+    "#include \"/lib/lighting/handlight.glsl\"",
+    "#endif",
+    "",
+    "// Luminary lights",
+    "#ifndef GBUFFERS_TERRAIN_COLORWHEEL",
+    "#define LUMINARY_LIGHTS",
+    "#ifndef LUMINARY_SURFACE_SCALE",
+    "#define LUMINARY_SURFACE_SCALE 0.5",
+    "#endif",
+    "#include \"/lib/luminary_lights.glsl\"",
+    "#endif"
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_block.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_entities.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_terrain.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_block.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_entities.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_terrain.fsh",
+   "find": [
+    "#version 130",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "31": {
+  "luminary.glsl": "c1e663ce7f01443dbd543f9a1ee66f2c8133e5aab8e8ff033bc3e820bfe0d0ef",
+  "luminary_lights.glsl": "3bde7935841f74f64d34131d3717eb01fc79d74d2504d537a7bea0cea3a893fd",
+  "luminary_post.glsl": "6ac03da07eac68287e1c06434b8f242dcf45d2b6e13ef52b716eb160305e4ee8"
+ },
+ "32": {
+  "luminary.glsl": "fcb905b612555859653e1d81e22d3477852ad927c53d9fddb1757df5877538ea",
+  "luminary_lights.glsl": "28b31c6284a422ecdf0f38992f9da8d79646ce967007999d85ddc62223834f13",
+  "luminary_post.glsl": "917b878ff773574b92349ed582bc492a98eba25ca5010f5f390e568ed809b6f5"
+ },
+ "33": {
+  "luminary.glsl": "7df19afc37aa7e6c3132b881f659d6fd8826a92684fd99ed756a83400e91febf",
+  "luminary_lights.glsl": "3ea2cd68e811cf20da5d6f13371a08192dc11ff2fbca313d8b5d15673daa92b0",
+  "luminary_post.glsl": "7d1bde0e20b3c440b9909474ae87f64cd89dc749ce7ce7c7dcd5cf5b53458a47"
+ },
+ "34": {
+  "luminary.glsl": "e171bcc68b62ad3942d980ac8703bb5c764f7996fca0e698a558d5137ada277d",
+  "luminary_core.glsl": "58ea6d8b04699f08ecb0a7237f335568faca3230c9ea109822ce2b5701acb212",
+  "luminary_lights.glsl": "34fe7ef88bdebbe063908739fee4140d5628c83e6841769df102763c8a190442",
+  "luminary_post.glsl": "ac2df57fad676c1334b5cccbded22c2ad47fc7636a5c2ddedb5b432a811f815c"
+ },
+ "35": {
+  "luminary.glsl": "9dd463a44a69a67a16c3bbe2fb26bddcc3fa8abcff7382d9942a1eade9bb5c4b",
+  "luminary_core.glsl": "7280200cf38fec4930f9e64e32b6b33d4f318ebbeca6a9d185360396201b1754",
+  "luminary_lights.glsl": "036968a1e2f04f32e9aace7b1c32b563cefcfe7d87b827bd78976979d1a8511a",
+  "luminary_post.glsl": "31f021fd830512ac85e51b0bc7e89fe844f1a2fd4e9465545ac5bcbc984ef31e"
+ },
+ "36": {
+  "luminary.glsl": "35d19e7ed0dd549128a1150d561631b54d3905dc50779913cc28519d127e87a7",
+  "luminary_core.glsl": "537e49f65f4bb507e6ab56e8fcecdc52645b0772aa2773288b9cad6dedb4587c",
+  "luminary_lights.glsl": "264c06766fce4292555b1a4038d16b7627ec188d227dc331f6dad2e5862a7e23",
+  "luminary_post.glsl": "7b9fff66a8ee593e59a09f64aef1cd76a1741e5af7635e7b037a5eec0668c514"
+ },
+ "37": {
+  "luminary.glsl": "2d1f75da73b749f77c701f893e7162e6eab5041e7fbee32438fd866e491a6401",
+  "luminary_core.glsl": "ccedcdf315ca26d69a462367a3af0b81bdab72fdb84a1f9b843bd1f40cb0e9cb",
+  "luminary_lights.glsl": "95a815a682e3c2a0d5dcc11b25c8146b09264ea483410d3e3aaa538852d0f808",
+  "luminary_post.glsl": "1a422cddf196566b7f3481a8e84fedf96a4f72828e611d86a9aff5e0cd70bc52"
+ }
+}

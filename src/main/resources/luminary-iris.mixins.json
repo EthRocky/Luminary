@@ -1,0 +1,14 @@
+{
+	"required": false,
+	"package": "net.luminary.mixin",
+	"plugin": "net.luminary.compat.IrisMixinGate",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"IrisProgramSamplersMixin",
+		"IrisSamplerBindingCubeMixin",
+		"IrisSamplersUpdateMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

@@ -1,0 +1,17 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+# Luminary's game tests. Only the gameTestServer run loads this mod; it is never in a release jar.
+[[mods]]
+modId = "luminary_gametest"
+version = "1.0.0"
+displayName = "Luminary game tests"
+description = "Luminary's game tests. Dev runs only, never in a release jar."
+
+[[dependencies.luminary_gametest]]
+modId = "luminary"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
