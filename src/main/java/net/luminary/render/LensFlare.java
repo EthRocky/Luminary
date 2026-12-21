@@ -13,7 +13,9 @@ import net.luminary.mixin.GameRendererFovAccessor;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+//? if <26.4 {
 import net.minecraft.client.renderer.texture.DynamicTexture;
+//?}
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -254,10 +256,18 @@ public final class LensFlare {
 *///?} else if <1.21.11 {
         /*DynamicTexture texture = new DynamicTexture(() -> "luminary flare", image);
         texture.setFilter(true, false);
-*///?} else {
+*///?} else if <26.4 {
         /*DynamicTexture texture = new SmoothTexture(image);
 *///?}
+//? if >=26.4 {
+        /*net.minecraft.client.renderer.texture.TextureResources res = net.minecraft.client.renderer.texture.TextureResources.from2dImage(
+                () -> "luminary flare", image,
+                com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getRepeat(com.mojang.blaze3d.textures.FilterMode.LINEAR));
+        image.close();
+        Minecraft.getInstance().getTextureManager().registerProvider(id, new net.minecraft.client.renderer.texture.ExternalTextureProvider(res));
+*///?} else {
         Minecraft.getInstance().getTextureManager().register(id, texture);
+//?}
     }
 
 //? if >=1.21.2 && <1.21.5 {
@@ -277,7 +287,7 @@ public final class LensFlare {
         }
     }
 *///?}
-//? if >=1.21.11 {
+//? if >=1.21.11 && <26.4 {
     /*// The default sampler is nearest, which would show the images' pixels at flare size.
     private static final class SmoothTexture extends DynamicTexture {
         SmoothTexture(NativeImage image) {
@@ -374,7 +384,16 @@ public final class LensFlare {
     private static void place(GuiGraphics ctx, ResourceLocation id, int x, int y, int w, int h, float u, int texW, int texH,
                               float sx, float sy, float length, float width, float angle, float scaleX, float scaleY,
                               int color, float[] hue, float strength) {
-//? if >=1.21.6 {
+//? if >=26.4 {
+        /*var pose = ctx.pose();
+        pose.pushMatrix();
+        pose.translate(sx, sy);
+        pose.scale(length, width);
+        pose.rotate(angle);
+        pose.scale(scaleX, scaleY);
+        ctx.blit(net.minecraft.client.gui.GuiPipeline.NAUSEA_OVERLAY, id, x, y, u, 0f, w, h, texW, texH, color);
+        pose.popMatrix();
+*///?} else if >=1.21.6 {
         /*var pose = ctx.pose();
         pose.pushMatrix();
         pose.translate(sx, sy);

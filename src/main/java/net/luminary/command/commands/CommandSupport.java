@@ -91,11 +91,26 @@ public final class CommandSupport {
 *///?}
     }
 
-    static final SuggestionProvider<CommandSourceStack> LIGHT_NAMES = (ctx, builder) -> {
+    /** Wraps a server suggestion provider for MC 26.4's SuggestionBox, which rejects raw lambdas. */
+    @SuppressWarnings("unchecked")
+    public static SuggestionProvider<CommandSourceStack> suggest(SuggestionProvider<CommandSourceStack> provider) {
+//? if >=26.4 {
+        /*return net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, ctx, builder) -> {
+            com.mojang.brigadier.context.CommandContext<CommandSourceStack> serverCtx =
+                    ((com.mojang.brigadier.context.CommandContext<CommandSourceStack>) (com.mojang.brigadier.context.CommandContext<?>) ctx)
+                            .copyFor(server.createCommandSourceStack());
+            return provider.getSuggestions(serverCtx, builder);
+        });
+*///?} else {
+        return provider;
+//?}
+    }
+
+    static final SuggestionProvider<CommandSourceStack> LIGHT_NAMES = suggest((ctx, builder) -> {
         LightManager m = LightManager.get();
         if (m != null) m.getAllLights().forEach(l -> builder.suggest(StringArgumentType.escapeIfRequired(l.getName())));
         return builder.buildFuture();
-    };
+    });
 
     /** A fresh light-name argument with suggestions (a builder can only sit in one place in the tree).
      *  It takes a quoted name too, so an older name with a space can still be reached. */
@@ -105,11 +120,11 @@ public final class CommandSupport {
 
     /** Suggests fixed words, for arguments that take one of a few names. */
     static SuggestionProvider<CommandSourceStack> words(List<String> options) {
-        return (ctx, builder) -> {
+        return suggest((ctx, builder) -> {
             String typed = builder.getRemaining().toLowerCase(Locale.ROOT);
             for (String o : options) if (o.startsWith(typed)) builder.suggest(o);
             return builder.buildFuture();
-        };
+        });
     }
 
     /**

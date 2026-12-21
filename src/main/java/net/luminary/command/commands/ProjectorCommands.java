@@ -31,19 +31,19 @@ import java.util.Optional;
 public class ProjectorCommands {
 
     /** Lights that carry a gobo. */
-    private static final SuggestionProvider<CommandSourceStack> PROJECTOR_NAMES = (ctx, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> PROJECTOR_NAMES = CommandSupport.suggest((ctx, builder) -> {
         LightManager m = LightManager.get();
         if (m != null) {
             for (LuminaryLight l : m.getAllLights()) if (l.isProjector()) builder.suggest(StringArgumentType.escapeIfRequired(l.getName()));
         }
         return builder.buildFuture();
-    };
+    });
 
     /** The custom gobo images the server holds, by file name. */
-    private static final SuggestionProvider<CommandSourceStack> GOBO_IMAGES = (ctx, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> GOBO_IMAGES = CommandSupport.suggest((ctx, builder) -> {
         ProjectorAssets.getAll().keySet().forEach(builder::suggest);
         return builder.buildFuture();
-    };
+    });
 
     /** Adds the {@code projector} branch to {@code root}, which already needs permission level 2. */
     public static void register(LiteralArgumentBuilder<CommandSourceStack> root) {

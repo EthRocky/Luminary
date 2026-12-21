@@ -27,15 +27,15 @@ import java.util.Optional;
 public class PaletteCommands {
 
     private static final SuggestionProvider<CommandSourceStack> PALETTE_NAMES =
-            (ctx, builder) -> {
+            CommandSupport.suggest((ctx, builder) -> {
                 PaletteManager pm = PaletteManager.get();
                 if (pm != null) pm.getAll().forEach(p -> builder.suggest(StringArgumentType.escapeIfRequired(p.getName())));
                 return builder.buildFuture();
-            };
+            });
 
     /** The colours of the palette already given, quoted where a name needs it. */
     private static final SuggestionProvider<CommandSourceStack> ENTRY_NAMES =
-            (ctx, builder) -> {
+            CommandSupport.suggest((ctx, builder) -> {
                 PaletteManager pm = PaletteManager.get();
                 String palette;
                 try {
@@ -46,22 +46,23 @@ public class PaletteCommands {
                 if (pm != null) pm.find(palette).ifPresent(p -> p.getEntries()
                         .forEach(e -> builder.suggest(StringArgumentType.escapeIfRequired(e.getName()))));
                 return builder.buildFuture();
-            };
+            });
 
     private static final SuggestionProvider<CommandSourceStack> LIGHT_NAMES =
-            (ctx, builder) -> {
+            CommandSupport.suggest((ctx, builder) -> {
                 LightManager m = LightManager.get();
                 if (m != null) m.getAllLights().forEach(l -> builder.suggest(StringArgumentType.escapeIfRequired(l.getName())));
                 return builder.buildFuture();
-            };
+            });
 
     /** Adds the {@code palette} branch, which needs permission level 2, to {@code root}. */
     public static void register(LiteralArgumentBuilder<CommandSourceStack> root) {
         var palette = Commands.literal("palette")
 //? if <1.21.11 {
                 .requires(src -> src.hasPermission(2));
-//?} else {
-
+//?} else if >=26.4 {
+                /*.requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS));
+*///?} else {
                 /*.requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
 *///?}
 

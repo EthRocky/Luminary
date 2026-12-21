@@ -62,7 +62,9 @@ public class LuminaryCommand {
             LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("luminary")
 //? if <1.21.11 {
                     .requires(source -> source.hasPermission(2));
-//?} else {
+//?} else if >=26.4 {
+                    /*.requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS));
+*///?} else {
 
                     /*.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
 *///?}
@@ -107,7 +109,7 @@ public class LuminaryCommand {
                             .executes(LuminaryCommand::exportList))
                     .then(Commands.literal("delete")
                             .then(Commands.argument("file", StringArgumentType.word())
-                                    .suggests(LuminaryCommand::suggestExportFiles)
+                                    .suggests(net.luminary.command.commands.CommandSupport.suggest(LuminaryCommand::suggestExportFiles))
                                     .executes(LuminaryCommand::exportDelete)))
                     .then(Commands.argument("filename", StringArgumentType.word())
                             .executes(ctx -> {

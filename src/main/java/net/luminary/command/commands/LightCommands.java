@@ -45,29 +45,29 @@ import java.util.Optional;
  */
 public class LightCommands {
 
-    private static final SuggestionProvider<CommandSourceStack> LIGHT_NAMES = (ctx, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> LIGHT_NAMES = CommandSupport.suggest((ctx, builder) -> {
         LightManager m = LightManager.get();
         if (m != null) m.getAllLights().forEach(l -> builder.suggest(StringArgumentType.escapeIfRequired(l.getName())));
         return builder.buildFuture();
-    };
+    });
 
     /** The names of the lights deleted since the server started that restore can bring back. */
-    private static final SuggestionProvider<CommandSourceStack> DELETED_NAMES = (ctx, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> DELETED_NAMES = CommandSupport.suggest((ctx, builder) -> {
         LightManager m = LightManager.get();
         if (m != null) m.getDeleted().forEach(d -> builder.suggest(StringArgumentType.escapeIfRequired(d.name())));
         return builder.buildFuture();
-    };
+    });
 
     /** Built-in gobo names in the client gobo library's order: index 0 is blinds. */
     static final java.util.List<String> BUILTIN_GOBOS = java.util.List.of("blinds", "window", "leaves", "dots");
 
     /** none, the built-in gobos, and every gobo image the server holds. */
-    static final SuggestionProvider<CommandSourceStack> GOBO_PATTERNS = (ctx, builder) -> {
+    static final SuggestionProvider<CommandSourceStack> GOBO_PATTERNS = CommandSupport.suggest((ctx, builder) -> {
         builder.suggest("none");
         BUILTIN_GOBOS.forEach(builder::suggest);
         net.luminary.projector.ProjectorAssets.getAll().keySet().forEach(builder::suggest);
         return builder.buildFuture();
-    };
+    });
 
     /** Existing group names, and "none" for no group. */
     private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestGroups(
@@ -79,28 +79,28 @@ public class LightCommands {
     }
 
     /** Every tag key some light carries. */
-    private static final SuggestionProvider<CommandSourceStack> TAG_KEYS = (ctx, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> TAG_KEYS = CommandSupport.suggest((ctx, builder) -> {
         LightManager m = LightManager.get();
         if (m == null) return builder.buildFuture();
         java.util.Set<String> keys = new java.util.TreeSet<>();
         for (LuminaryLight l : m.getAllLights()) keys.addAll(l.getTags().keySet());
         keys.forEach(k -> builder.suggest(StringArgumentType.escapeIfRequired(k)));
         return builder.buildFuture();
-    };
+    });
 
     /** The tag keys of the light named earlier in the command. */
-    private static final SuggestionProvider<CommandSourceStack> OWN_TAG_KEYS = (ctx, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> OWN_TAG_KEYS = CommandSupport.suggest((ctx, builder) -> {
         LightManager m = LightManager.get();
         String name = typedBefore(ctx, "name");
         if (m != null && name != null) m.getLightByName(name).ifPresent(l ->
                 new java.util.TreeSet<>(l.getTags().keySet())
                         .forEach(k -> builder.suggest(StringArgumentType.escapeIfRequired(k))));
         return builder.buildFuture();
-    };
+    });
 
     /** Every value some light's tag of the key named earlier in the command has, in quotes where it would
      *  read back as something else without them. */
-    private static final SuggestionProvider<CommandSourceStack> TAG_VALUES = (ctx, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> TAG_VALUES = CommandSupport.suggest((ctx, builder) -> {
         LightManager m = LightManager.get();
         String key = typedBefore(ctx, "key");
         if (m == null || key == null) return builder.buildFuture();
@@ -108,7 +108,7 @@ public class LightCommands {
         for (LuminaryLight l : m.getAllLights()) if (l.getTag(key) != null) values.add(l.getTag(key));
         values.forEach(v -> builder.suggest(tagValue(v).equals(v) ? v : StringArgumentType.escapeIfRequired(v)));
         return builder.buildFuture();
-    };
+    });
 
     /** A string argument typed earlier in the command, also under {@code /execute ... run}, where it is not
      *  in the context Tab is given but in its last child. Null when it isn't there. */
@@ -291,14 +291,14 @@ public class LightCommands {
                         .then(Commands.argument("name", StringArgumentType.string())
                                 .suggests(LIGHT_NAMES)
                                 .then(Commands.argument("mode", StringArgumentType.word())
-                                        .suggests((c, b) -> { b.suggest("none"); b.suggest("entities"); b.suggest("blocks"); b.suggest("both"); return b.buildFuture(); })
+                                        .suggests(CommandSupport.suggest((c, b) -> { b.suggest("none"); b.suggest("entities"); b.suggest("blocks"); b.suggest("both"); return b.buildFuture(); }))
                                         .executes(CommandSupport.unlocked(LightCommands::setShadowMode)))))
 
                 .then(Commands.literal("setgroup")
                         .then(Commands.argument("name", StringArgumentType.string())
                                 .suggests(LIGHT_NAMES)
                                 .then(Commands.argument("group", StringArgumentType.string())
-                                        .suggests(LightCommands::suggestGroups)
+                                        .suggests(CommandSupport.suggest(LightCommands::suggestGroups))
                                         .executes(CommandSupport.unlocked(LightCommands::setGroup)))))
 
                 .then(Commands.literal("cleargroup")
@@ -424,7 +424,7 @@ public class LightCommands {
                         .then(Commands.argument("name", StringArgumentType.string())
                                 .suggests(LIGHT_NAMES)
                                 .then(Commands.argument("method", StringArgumentType.word())
-                                        .suggests((c, b) -> { b.suggest("recommended"); b.suggest("custom"); return b.buildFuture(); })
+                                        .suggests(CommandSupport.suggest((c, b) -> { b.suggest("recommended"); b.suggest("custom"); return b.buildFuture(); }))
                                         .executes(CommandSupport.unlocked(LightCommands::setFalloffMethod)))))
 
                 .then(Commands.literal("setspread")
@@ -507,7 +507,7 @@ public class LightCommands {
                         .then(Commands.argument("name", StringArgumentType.string())
                                 .suggests(LIGHT_NAMES)
                                 .then(Commands.argument("mode", StringArgumentType.word())
-                                        .suggests((c, b) -> { b.suggest("fixed"); b.suggest("relative"); b.suggest("headlamp"); return b.buildFuture(); })
+                                        .suggests(CommandSupport.suggest((c, b) -> { b.suggest("fixed"); b.suggest("relative"); b.suggest("headlamp"); return b.buildFuture(); }))
                                         .executes(CommandSupport.unlocked(LightCommands::attachMode)))))
 
                 .then(Commands.literal("attachangles")

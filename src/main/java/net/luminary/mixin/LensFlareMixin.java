@@ -29,7 +29,13 @@ public class LensFlareMixin {
 *///?}
         at = @At("HEAD")
     )
+//? if >=26.4 {
+    /*private void luminary$lensFlare(GuiGraphics ctx, CallbackInfo ci) {
+        LensFlare.draw(ctx, net.minecraft.client.Minecraft.getInstance().getDeltaTracker());
+    }
+*///?} else {
     private void luminary$lensFlare(GuiGraphics ctx, DeltaTracker delta, CallbackInfo ci) {
         LensFlare.draw(ctx, delta);
     }
+//?}
 }

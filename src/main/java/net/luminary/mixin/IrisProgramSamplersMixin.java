@@ -1,5 +1,7 @@
 package net.luminary.mixin;
 
+//? if <26.4 {
+
 import net.irisshaders.iris.gl.program.ProgramSamplers;
 import net.irisshaders.iris.gl.sampler.GlSampler;
 import net.irisshaders.iris.gl.texture.TextureType;
@@ -244,3 +246,4 @@ public class IrisProgramSamplersMixin {
     }
 *///?}
 }
+//?}

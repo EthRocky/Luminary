@@ -271,3 +271,23 @@ deps.neo_loader = "26.3.0.101"
 deps.pane_jar = "../Pane-Multiloader/versions/26.3-neoforge/build/libs/pane-neoforge-0.5.3+26.3.jar"
 deps.iris = "1.11.7+26.3-neoforge"
 deps.iris_modern = "1.12.3+26.3-neoforge"
+
+["26.4"]
+mod.mc_releases = ["26.4", "26.4.1"]
+[fabric."26.4"]
+loomx.loom_version = "1.19.7"
+mod.mc_compat = ">=26.4 <26.5"
+mod.fabric_loader_range = ">=0.19.4"
+deps.fabric_loader = "0.20.1"
+mod.fabric_api_range = ">=0.168.1"
+deps.fabric_api = "0.170.0+26.4.1"
+deps.pane_jar = "../Pane-Multiloader/versions/26.4-fabric/build/libs/pane-fabric-0.5.3+26.4.1.jar"
+deps.iris = "1.12.5+26.4.1-fabric"
+deps.iris_libs = "devlibs/iris-libs-3"
+deps.sodium = "mc26.4-0.9.4-fabric"
+
+[neoforge."26.4"]
+mod.mc_compat = "[26.4,26.5)"
+deps.neo_loader = "26.4.1.4-beta"
+deps.pane_jar = "../Pane-Multiloader/versions/26.4-neoforge/build/libs/pane-neoforge-0.5.3+26.4.1.jar"
+deps.iris = "1.12.5+26.4.1-neoforge"

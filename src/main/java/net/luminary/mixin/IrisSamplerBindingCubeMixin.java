@@ -1,5 +1,7 @@
 package net.luminary.mixin;
 
+//? if <26.4 {
+
 import net.irisshaders.iris.gl.IrisRenderSystem;
 import net.irisshaders.iris.gl.sampler.SamplerBinding;
 import net.luminary.render.shadow.PointShadowMap;
@@ -62,3 +64,4 @@ public abstract class IrisSamplerBindingCubeMixin {
                 || textureId == PointShadowMap.getTransColorGlId();
     }
 }
+//?}

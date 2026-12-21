@@ -7,7 +7,7 @@ stonecutter active "1.21.1-fabric"
 // 26.2 and 26.3 can run on Vulkan, where any raw GL call aborts the JVM. Each pair is a way in, as the
 // exact source text and the guarded text it becomes. The vulkan rules below inject them, and the check
 // at the end of this file makes sure every one reached the processed source.
-val vulkan = setOf("26.2", "26.3")
+val vulkan = setOf("26.2", "26.3", "26.4")
 val vulkanGuards = listOf(
     "SsboUploader.init();" to
         "if (!net.luminary.compat.Backend.isOpenGl()) { net.luminary.render.shadow.GoboTexture.reloadCustom(); return; } SsboUploader.init();",
@@ -42,10 +42,10 @@ stonecutter parameters {
         string(version in setOf("1.21.11", "26.1")) {
             replace("getMainCamera().getPosition()", "getMainCamera().position()")
         }
-        string(version in setOf("26.2", "26.3")) {
+        string(version in setOf("26.2", "26.3", "26.4")) {
             replace("getMainCamera().getPosition()", "mainCamera().position()")
         }
-        string(version in setOf("26.2", "26.3")) {
+        string(version in setOf("26.2", "26.3", "26.4")) {
             replace("getMainCamera(), ", "mainCamera(), ")
         }
 
@@ -71,13 +71,13 @@ stonecutter parameters {
 
         // 26.x renames: HUD text/outline moved onto GuiGraphicsExtractor with new names,
         // and the overworld day clock got an explicit accessor.
-        string(version in setOf("26.1", "26.2", "26.3")) {
+        string(version in setOf("26.1", "26.2", "26.3", "26.4")) {
             replace("drawContext.drawString(", "drawContext.text(")
         }
-        string(version in setOf("26.1", "26.2", "26.3")) {
+        string(version in setOf("26.1", "26.2", "26.3", "26.4")) {
             replace("renderOutline(", "outline(")
         }
-        string(version in setOf("26.1", "26.2", "26.3")) {
+        string(version in setOf("26.1", "26.2", "26.3", "26.4")) {
             replace("getDayTime()", "getOverworldClockTime()")
         }
 
@@ -87,7 +87,7 @@ stonecutter parameters {
         }
 
         // 26.x: the extracted HUD methods take the extractor type.
-        string(version in setOf("26.1", "26.2", "26.3")) {
+        string(version in setOf("26.1", "26.2", "26.3", "26.4")) {
             replace("gui.GuiGraphics drawContext", "gui.GuiGraphicsExtractor drawContext")
         }
 
@@ -103,7 +103,7 @@ stonecutter parameters {
 
         // authlib went record-style with MC 1.21.9: GameProfile.getName()/getId() became
         // name()/id(). Only the editor's PlayerInfo lookups touch it.
-        val recordAuthlib = setOf("1.21.9", "1.21.10", "1.21.11", "26.1", "26.2", "26.3")
+        val recordAuthlib = setOf("1.21.9", "1.21.10", "1.21.11", "26.1", "26.2", "26.3", "26.4")
         string(version in recordAuthlib) {
             replace(".getProfile().getName()", ".getProfile().name()")
         }
@@ -112,40 +112,40 @@ stonecutter parameters {
         }
 
         // Official mappings renamed ResourceLocation to Identifier in 1.21.11.
-        string(version in setOf("1.21.11", "26.1", "26.2", "26.3")) {
+        string(version in setOf("1.21.11", "26.1", "26.2", "26.3", "26.4")) {
             replace("ResourceLocation", "Identifier")
         }
 
         // The 26.x rendering rework: HUD/screen drawing goes through the extractor.
         // Surgical on purpose: see Pane-Multiloader for why a bare rule breaks getters.
-        string(version in setOf("26.1", "26.2", "26.3")) {
+        string(version in setOf("26.1", "26.2", "26.3", "26.4")) {
             replace(".gui.GuiGraphics;", ".gui.GuiGraphicsExtractor;")
         }
-        string(version in setOf("26.1", "26.2", "26.3")) {
+        string(version in setOf("26.1", "26.2", "26.3", "26.4")) {
             replace("GuiGraphics ctx", "GuiGraphicsExtractor ctx")
         }
 
         // 26.2 moved the current-screen field behind the Gui accessor and dropped the
         // get- prefix from the camera accessor. 26.3 is the same.
-        string(version in setOf("26.2", "26.3")) {
+        string(version in setOf("26.2", "26.3", "26.4")) {
             replace("Minecraft.getInstance().screen", "Minecraft.getInstance().gui.screen()")
         }
-        string(version in setOf("26.2", "26.3")) {
+        string(version in setOf("26.2", "26.3", "26.4")) {
             replace("mc.screen", "mc.gui.screen()")
         }
-        string(version in setOf("26.2", "26.3")) {
+        string(version in setOf("26.2", "26.3", "26.4")) {
             replace("client.screen", "client.gui.screen()")
         }
         // 26.2 moved the loading-overlay accessor behind Gui (Minecraft.getOverlay is gone on
         // both loaders; NeoForge's snapshot only has the Gui form, fabric has both).
-        string(version in setOf("26.2", "26.3")) {
+        string(version in setOf("26.2", "26.3", "26.4")) {
             replace("client.getOverlay()", "client.gui.overlay()")
         }
 
 
         // 26.x fabric renames: the keybinding module became key-mapping, and the
         // payload registry's direction accessors grew vanilla-style names.
-        val v26 = setOf("26.1", "26.2", "26.3")
+        val v26 = setOf("26.1", "26.2", "26.3", "26.4")
         string(version in v26) {
             replace("client.keybinding.v1.", "client.keymapping.v1.")
         }
@@ -164,7 +164,7 @@ stonecutter parameters {
 
         // 26.3 replaced GLFW with SDL3 and moved the GL backend out of blaze3d. These rules, and
         // compat/GLFW, keep the 26.3 changes here so the older targets compile the same source.
-        val sdl = setOf("26.3")
+        val sdl = setOf("26.3", "26.4")
         string(version in sdl) {
             replace("org.lwjgl.glfw.GLFW", "net.luminary.compat.GLFW")
         }
@@ -191,6 +191,84 @@ stonecutter parameters {
             replace("@Override public VertexConsumer setLineWidth(float w)                { return this; }",
                 "@Override public VertexConsumer setLineWidth(float w)                { return this; } @Override public VertexConsumer setUv3(float u, float v) { return this; }")
         }
+
+        // 26.4: NeoForge renamed RenderGuiEvent to RenderHudEvent, SuggestionProviders moved to
+        // commands.suggestions, Fabric HudElement dropped tickCounter, and VulkanStandIns uses TextureResources.
+        val v264 = setOf("26.4")
+        string(version in v264) {
+            replace("RenderGuiEvent", "RenderHudEvent")
+        }
+        string(version in v264) {
+            replace("StringArgumentType.word()", "net.minecraft.commands.arguments.StringArgument.word()")
+        }
+        string(version in v264) {
+            replace("StringArgumentType.string()", "net.minecraft.commands.arguments.StringArgument.string()")
+        }
+        string(version in v264) {
+            replace("StringArgumentType.greedyString()", "net.minecraft.commands.arguments.StringArgument.greedyString()")
+        }
+        string(version in v264) {
+            replace("StringArgumentType.getString(", "net.minecraft.commands.arguments.StringArgument.getString(")
+        }
+        string(version in v264) {
+            replace("com.mojang.brigadier.arguments.IntegerArgumentType", "net.minecraft.commands.arguments.IntegerArgument")
+        }
+        string(version in v264) {
+            replace("IntegerArgumentType", "IntegerArgument")
+        }
+        string(version in v264) {
+            replace("com.mojang.brigadier.arguments.FloatArgumentType", "net.minecraft.commands.arguments.FloatArgument")
+        }
+        string(version in v264) {
+            replace("FloatArgumentType", "FloatArgument")
+        }
+        string(version in v264) {
+            replace("com.mojang.brigadier.arguments.DoubleArgumentType", "net.minecraft.commands.arguments.DoubleArgument")
+        }
+        string(version in v264) {
+            replace("DoubleArgumentType", "DoubleArgument")
+        }
+        string(version in v264) {
+            replace("com.mojang.brigadier.arguments.BoolArgumentType", "net.minecraft.commands.arguments.BooleanArgument")
+        }
+        string(version in v264) {
+            replace("BoolArgumentType", "BooleanArgument")
+        }
+        string(version in v264) {
+            replace("com.mojang.brigadier.arguments.LongArgumentType", "net.minecraft.commands.arguments.LongArgument")
+        }
+        string(version in v264) {
+            replace("LongArgumentType", "LongArgument")
+        }
+
+        string(version in v264) {
+            replace("(drawContext, tickCounter) -> hud1(drawContext)", "drawContext -> hud1(drawContext)")
+        }
+        string(version in v264) {
+            replace("(drawContext, tickCounter) -> hud2(drawContext)", "drawContext -> hud2(drawContext)")
+        }
+        string(version in v264) {
+            replace("(drawContext, tickCounter) -> hud3(drawContext)", "drawContext -> hud3(drawContext)")
+        }
+        string(version in v264) {
+            replace("import net.minecraft.client.renderer.texture.DynamicTexture;", "import net.minecraft.client.renderer.texture.TextureResources;")
+        }
+        string(version in v264) {
+            replace("private static DynamicTexture white;", "private static TextureResources white;")
+        }
+        string(version in v264) {
+            replace("DynamicTexture texture = white;", "TextureResources texture = white;")
+        }
+        string(version in v264) {
+            replace("texture::getTextureView", "texture::textureView")
+        }
+        string(version in v264) {
+            replace("white = new DynamicTexture(() -> \"Luminary Vulkan stand-in\", pixel);", "white = TextureResources.from2dImage(() -> \"Luminary Vulkan stand-in\", pixel); pixel.close();")
+        }
+        string(version in v264) {
+            replace("arrayView(white.getTexture())", "arrayView(white.texture())")
+        }
+
         // The Vulkan guards (vulkanGuards at the top of this file). Gobos skip only their GL calls, so
         // images are still listed and shared with players on OpenGL. A set of their own because the sdl
         // rules are 26.3 only. 26.1.2 has no Vulkan backend.

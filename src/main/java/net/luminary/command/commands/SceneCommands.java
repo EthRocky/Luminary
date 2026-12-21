@@ -36,22 +36,22 @@ import java.util.UUID;
 public class SceneCommands {
 
     private static final SuggestionProvider<CommandSourceStack> SCENE_NAMES =
-            (ctx, builder) -> {
+            CommandSupport.suggest((ctx, builder) -> {
                 SceneManager sm = SceneManager.get();
                 if (sm != null) sm.getAll().forEach(s -> builder.suggest(StringArgumentType.escapeIfRequired(s.getName())));
                 return builder.buildFuture();
-            };
+            });
 
     private static final SuggestionProvider<CommandSourceStack> LIGHT_NAMES =
-            (ctx, builder) -> {
+            CommandSupport.suggest((ctx, builder) -> {
                 LightManager m = LightManager.get();
                 if (m != null) m.getAllLights().forEach(l -> builder.suggest(StringArgumentType.escapeIfRequired(l.getName())));
                 return builder.buildFuture();
-            };
+            });
 
     /** The names of the scenes restore can bring back, newest first, each once. */
     private static final SuggestionProvider<CommandSourceStack> RESTORE_NAMES =
-            (ctx, builder) -> {
+            CommandSupport.suggest((ctx, builder) -> {
                 SceneManager sm = SceneManager.get();
                 if (sm != null) {
                     java.util.Set<String> seen = new java.util.HashSet<>();
@@ -60,15 +60,16 @@ public class SceneCommands {
                     }
                 }
                 return builder.buildFuture();
-            };
+            });
 
     /** Adds the {@code scene} branch, which needs permission level 2, to {@code root}. */
     public static void register(LiteralArgumentBuilder<CommandSourceStack> root) {
         var scene = Commands.literal("scene")
 //? if <1.21.11 {
                 .requires(src -> src.hasPermission(2));
-//?} else {
-
+//?} else if >=26.4 {
+                /*.requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS));
+*///?} else {
                 /*.requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
 *///?}
 

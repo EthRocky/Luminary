@@ -46,7 +46,7 @@ public final class TimelineCommands {
     private static final List<String> EASES = LightCommands.lowerNames(EaseCurve.values());
 
     /** Ticks that hold a keyframe on the light named earlier in the command. */
-    private static final SuggestionProvider<CommandSourceStack> KEY_TICKS = (ctx, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> KEY_TICKS = CommandSupport.suggest((ctx, builder) -> {
         LightManager m = LightManager.get();
         String name;
         try {
@@ -62,7 +62,7 @@ public final class TimelineCommands {
             });
         }
         return builder.buildFuture();
-    };
+    });
 
     static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("timeline")

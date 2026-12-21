@@ -206,7 +206,21 @@ tasks {
 
         // 26.3 only: the Iris 1.12 hooks. Their classes exist only there, so they are listed here and not in
         // the shared file. net.luminary.compat.IrisMixinGate picks the set that fits the installed Iris.
-        if (sc.current.parsed >= "26.3") {
+        if (sc.current.parsed >= "26.4") {
+            val classicIrisMixins = setOf("IrisProgramSamplersMixin", "IrisSamplerBindingCubeMixin", "IrisSamplersUpdateMixin")
+            inputs.property("iris_modern_mixins", modernIrisMixins.joinToString())
+            filesMatching("luminary-iris.mixins.json") {
+                filter { line: String ->
+                    if (classicIrisMixins.any { "\"$it\"" in line }) null
+                    else line.replace("\"client\": [", "\"client\": [\n" + modernIrisMixins.joinToString(",\n") { "\t\t\"$it\"" })
+                }
+            }
+            doLast {
+                val text = destinationDir.resolve("luminary-iris.mixins.json").readText()
+                check(modernIrisMixins.all { "\"$it\"" in text }) { "luminary-iris.mixins.json did not get the Iris 1.12 mixins" }
+                check(classicIrisMixins.none { "\"$it\"" in text }) { "luminary-iris.mixins.json still lists classic Iris mixins on 26.4+" }
+            }
+        } else if (sc.current.parsed >= "26.3") {
             inputs.property("iris_modern_mixins", modernIrisMixins.joinToString())
             filesMatching("luminary-iris.mixins.json") {
                 filter { line: String -> line.replace("\"client\": [", "\"client\": [\n" + modernIrisMixins.joinToString("") { "\t\t\"$it\",\n" }.trimEnd('\n')) }

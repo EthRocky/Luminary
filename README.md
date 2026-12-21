@@ -26,7 +26,7 @@ By EthRocky. Project page: https://ethrocky.net/projects/luminary
 |---|---|---|
 | 1.21 to 1.21.8 | yes | yes |
 | 1.21.10, 1.21.11 | yes | yes |
-| 26.1.2, 26.2, 26.3 | yes | yes |
+| 26.1.2, 26.2, 26.3, 26.4, 26.4.1 | yes | yes |
 
 Fabric needs Fabric API. Every version needs Pane 0.5.3+, the GUI library the editor is drawn with
 (https://ethrocky.net/projects/pane/wiki).
@@ -82,7 +82,7 @@ Spyglass and other editors is in [docs/spyglass](docs/spyglass). The shader pack
   wireframes are up, come first, then the lights nearest to you.
 - Lights belong to a dimension: each one shows, casts shadows and draws its flare and dust only in
   the dimension it is placed in. Lights saved before 0.19.0 are in the Overworld.
-- On 26.2 and 26.3 with Graphics API set to Vulkan, lights and shadows are off. Set it to Default and
+- On 26.2 and newer with Graphics API set to Vulkan, lights and shadows are off. Set it to Default and
   restart the game.
 - A shader pack patched by another Luminary version shows no Luminary lights until it is patched again.
 

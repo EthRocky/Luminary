@@ -1,11 +1,13 @@
 package net.luminary.render.shadow;
 
-//? if >=1.21.5 {
+//? if >=1.21.5 && <26.4 {
 
 /*import com.mojang.blaze3d.opengl.GlTexture;
 *///?}
 import net.minecraft.client.Minecraft;
+//? if <26.4 {
 import net.minecraft.client.renderer.texture.AbstractTexture;
+//?}
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 
@@ -20,6 +22,18 @@ public final class LuminaryTextures {
 
     /** GL texture id for {@code id}, or 0 if the texture isn't loaded. */
     public static int glId(ResourceLocation id) {
+//? if >=26.4 {
+        /*net.minecraft.client.renderer.texture.TextureHandle t = Minecraft.getInstance().getTextureManager().getTexture(id);
+        if (t == null) return 0;
+        try {
+            com.mojang.renderpearl.api.textures.GpuTexture tex = t.textureView().texture();
+            java.lang.reflect.Method m = tex.getClass().getMethod("glId");
+            m.setAccessible(true);
+            return (int) m.invoke(tex);
+        } catch (Throwable ignored) {   // not GL-backed / not yet uploaded
+            return 0;
+        }
+*///?} else {
         AbstractTexture t = Minecraft.getInstance().getTextureManager().getTexture(id);
         if (t == null) return 0;
         try {
@@ -33,6 +47,7 @@ public final class LuminaryTextures {
 *///?}
             return 0;
         }
+//?}
     }
 
     /** GL texture id of the block atlas (minecraft:textures/atlas/blocks.png). */

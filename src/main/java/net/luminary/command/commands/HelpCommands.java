@@ -64,7 +64,7 @@ public final class HelpCommands {
         root.then(Commands.literal("help")
                 .executes(HelpCommands::list)
                 .then(Commands.argument("command", StringArgumentType.greedyString())
-                        .suggests((ctx, builder) -> {
+                        .suggests(CommandSupport.suggest((ctx, builder) -> {
                             CommandNode<CommandSourceStack> lum = luminary(ctx);
                             if (lum != null) {
                                 String typed = builder.getRemaining().toLowerCase(Locale.ROOT);
@@ -73,7 +73,7 @@ public final class HelpCommands {
                                 }
                             }
                             return builder.buildFuture();
-                        })
+                        }))
                         .executes(HelpCommands::detail)));
     }
 

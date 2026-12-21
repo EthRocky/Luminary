@@ -27,11 +27,11 @@ import java.util.UUID;
  */
 public class PlayerLightCommands {
 
-    private static final SuggestionProvider<CommandSourceStack> LIGHT_NAMES = (ctx, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> LIGHT_NAMES = CommandSupport.suggest((ctx, builder) -> {
         LightManager m = LightManager.get();
         if (m != null) m.getAllLights().forEach(l -> builder.suggest(StringArgumentType.escapeIfRequired(l.getName())));
         return builder.buildFuture();
-    };
+    });
 
     public static void register(LiteralArgumentBuilder<CommandSourceStack> root) {
         root.then(Commands.literal("plight")

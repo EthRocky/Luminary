@@ -2,7 +2,9 @@ package net.luminary.render.shadow;
 
 import net.luminary.LuminaryMod;
 import net.minecraft.client.Minecraft;
+//? if <26.4 {
 import net.minecraft.client.renderer.texture.AbstractTexture;
+//?}
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.lwjgl.opengl.GL11;
@@ -268,8 +270,12 @@ final class GlassEdges {
     /** Lists the block atlas's sprites, again whenever the atlas has been loaded again (a new sprite map). */
     private static boolean index() {
         try {
+//? if >=26.4 {
+            /*TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS);
+*///?} else {
             AbstractTexture t = Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
             if (!(t instanceof TextureAtlas atlas)) return false;
+//?}
             if (spriteMap == null) {
                 // The atlas's map of sprites by name, found by what it holds: its name differs between loaders.
                 for (Field f : TextureAtlas.class.getDeclaredFields()) {

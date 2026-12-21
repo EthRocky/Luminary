@@ -3316,9 +3316,14 @@ public final class LuminaryTestBodies {
         check(game != null, "the game's Options class file could not be read");
         check(luminary != null, "LuminaryConfig's class file could not be read");
         check(game.size() >= 25, "only " + game.size() + " game key binds were read: " + game);
+//? if >=26.4 {
+        /*check(Integer.valueOf(com.mojang.blaze3d.platform.InputConstants.KEY_E).equals(game.get("key.inventory")),
+                "the game binds read wrong: Inventory " + game.get("key.inventory"));
+*///?} else {
         check(Integer.valueOf(com.mojang.blaze3d.platform.InputConstants.KEY_P).equals(game.get("key.socialInteractions"))
                         && Integer.valueOf(com.mojang.blaze3d.platform.InputConstants.KEY_E).equals(game.get("key.inventory")),
                 "the game binds read wrong: Social Interactions " + game.get("key.socialInteractions") + ", Inventory " + game.get("key.inventory"));
+//?}
         for (String k : List.of("key.luminary.editor", "key.luminary.visualiser", "key.luminary.gizmo_grab",
                 "key.luminary.gizmo_mode", "key.luminary.scene_hud", "key.luminary.animation",
                 "key.luminary.free_mouse")) {
@@ -4688,11 +4693,26 @@ public final class LuminaryTestBodies {
 
     /** Runs {@code command} (no slash) and returns its result, or {@link #REFUSED} when it does not parse. */
     static int run(CommandSourceStack source, String command) {
+//? if >=26.4 {
+        /*try {
+            net.minecraft.commands.ParseBox.Result parsed = source.getServer().getCommands().parseBox().parse(command, net.minecraft.commands.ParseContext.of(source));
+            com.mojang.brigadier.context.ContextChain<CommandSourceStack> chain = parsed.unpack();
+            int[] result = { 0 };
+            CommandSourceStack tracked = source.withCallback((ok, val) -> result[0] = val);
+            net.minecraft.commands.Commands.executeCommandInContext(tracked, ec ->
+                    net.minecraft.commands.execution.ExecutionContext.queueInitialCommandExecution(
+                            ec, command, chain, tracked, (ok, val) -> result[0] = val));
+            return result[0];
+        } catch (CommandSyntaxException e) {
+            return REFUSED;
+        }
+*///?} else {
         try {
             return source.getServer().getCommands().getDispatcher().execute(command, source);
         } catch (CommandSyntaxException e) {
             return REFUSED;
         }
+//?}
     }
 
     /** Runs a step the test needs and fails the test unless it returns 1. */
@@ -4711,8 +4731,16 @@ public final class LuminaryTestBodies {
     /** True when {@code command} parses to the end for {@code source} and ends on a node that runs. Nothing
      *  is run. */
     static boolean parses(CommandSourceStack source, String command) {
+//? if >=26.4 {
+        /*try {
+            return source.getServer().getCommands().parseBox().parse(command, net.minecraft.commands.ParseContext.of(source)).unpack() != null;
+        } catch (CommandSyntaxException e) {
+            return false;
+        }
+*///?} else {
         ParseResults<CommandSourceStack> parse = source.getServer().getCommands().getDispatcher().parse(command, source);
         return !parse.getReader().canRead() && parse.getExceptions().isEmpty() && parse.getContext().getCommand() != null;
+//?}
     }
 
     /** The server's own command source (permission 4) at world spawn, telling {@code out} what it hears. */

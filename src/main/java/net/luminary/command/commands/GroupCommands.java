@@ -32,19 +32,20 @@ import java.util.Set;
 public class GroupCommands {
 
     private static final SuggestionProvider<CommandSourceStack> GROUP_NAMES =
-            (ctx, builder) -> {
+            CommandSupport.suggest((ctx, builder) -> {
                 LightGroupManager gm = LightGroupManager.get();
                 if (gm != null) gm.listGroups().forEach(g -> builder.suggest(StringArgumentType.escapeIfRequired(g)));
                 return builder.buildFuture();
-            };
+            });
 
     /** Adds the {@code group} branch, which needs permission level 2, to {@code root}. */
     public static void register(LiteralArgumentBuilder<CommandSourceStack> root) {
         var group = Commands.literal("group")
 //? if <1.21.11 {
                 .requires(src -> src.hasPermission(2));
-//?} else {
-
+//?} else if >=26.4 {
+                /*.requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS));
+*///?} else {
                 /*.requires(src -> src.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
 *///?}
 

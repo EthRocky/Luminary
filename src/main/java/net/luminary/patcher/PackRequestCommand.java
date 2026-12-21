@@ -86,7 +86,9 @@ public final class PackRequestCommand {
 
     /** The suggestions for {@code patch <pack>}: the packs in the shaderpacks folder. */
     private static <S> SuggestionProvider<S> packFiles() {
-//? if neoforge && >=1.21.6 {
+//? if neoforge && >=26.4 {
+        /*return clientSuggestion(PackRequestCommand::suggestDownloads);
+*///?} elif neoforge && >=1.21.6 {
         /*return NamedSuggestions.cast(NamedSuggestions.PACK_FILES);
 *///?} else {
         return PackRequestCommand::suggestDownloads;
@@ -95,14 +97,45 @@ public final class PackRequestCommand {
 
     /** The suggestions for {@code request <pack>}: the packs the patch list knows. */
     private static <S> SuggestionProvider<S> knownPacks() {
-//? if neoforge && >=1.21.6 {
+//? if neoforge && >=26.4 {
+        /*return clientSuggestion(PackRequestCommand::suggestPacks);
+*///?} elif neoforge && >=1.21.6 {
         /*return NamedSuggestions.cast(NamedSuggestions.KNOWN_PACKS);
 *///?} else {
         return PackRequestCommand::suggestPacks;
 //?}
     }
 
-//? if neoforge && >=1.21.6 {
+//? if neoforge && >=26.4 {
+    /*private static <S> SuggestionProvider<S> clientSuggestion(
+            java.util.function.BiFunction<CommandContext<?>, SuggestionsBuilder, CompletableFuture<Suggestions>> fn) {
+        return new ClientSuggestion(fn).toBrigadier();
+    }
+
+    private static final class ClientSuggestion implements net.minecraft.commands.suggestions.SerializableCustomSuggestion {
+        private final java.util.function.BiFunction<CommandContext<?>, SuggestionsBuilder, CompletableFuture<Suggestions>> fn;
+        private final net.minecraft.commands.suggestions.SerializableCustomSuggestion.Type<ClientSuggestion> type;
+
+        ClientSuggestion(java.util.function.BiFunction<CommandContext<?>, SuggestionsBuilder, CompletableFuture<Suggestions>> fn) {
+            this.fn = fn;
+            this.type = net.minecraft.commands.suggestions.SerializableCustomSuggestion.singletonType(this);
+        }
+
+        @Override
+        public CompletableFuture<Suggestions> generate(
+                CommandContext<? extends net.minecraft.commands.suggestions.SuggestionContext> ctx,
+                SuggestionsBuilder builder) {
+            return fn.apply(ctx, builder);
+        }
+
+        @Override
+        public net.minecraft.commands.suggestions.SerializableCustomSuggestion.Type<ClientSuggestion> type() {
+            return type;
+        }
+    }
+*///?}
+
+//? if neoforge && >=1.21.6 && <26.4 {
     /*/^* The two suggestion lists as providers registered with the game by name, on NeoForge from 1.21.6.
      *  Some NeoForge builds, 21.6.20-beta, 21.7.25-beta and 21.9.16-beta among them, decide whether a
      *  client command's suggestions come from the server by looking its provider up by name and

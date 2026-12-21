@@ -1,5 +1,7 @@
 package net.luminary.mixin;
 
+//? if <26.4 {
+
 import net.irisshaders.iris.gl.program.ProgramSamplers;
 import net.luminary.render.ShaderBuffers;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,3 +24,4 @@ public class IrisSamplersUpdateMixin {
         ShaderBuffers.rebindIfShared();
     }
 }
+//?}

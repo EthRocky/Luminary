@@ -31,13 +31,13 @@ import java.util.Optional;
  */
 public class PresetCommands {
 
-    private static final SuggestionProvider<CommandSourceStack> PRESET_NAMES = (ctx, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> PRESET_NAMES = CommandSupport.suggest((ctx, builder) -> {
         PresetManager pm = PresetManager.get();
         if (pm != null) {
             for (LightPreset p : pm.getAll()) builder.suggest(StringArgumentType.escapeIfRequired(p.name));
         }
         return builder.buildFuture();
-    };
+    });
 
     /** Adds the {@code preset} branch to {@code root}, which already needs permission level 2. */
     public static void register(LiteralArgumentBuilder<CommandSourceStack> root) {

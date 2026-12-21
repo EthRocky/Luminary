@@ -28,8 +28,12 @@ public class PlayerPpCommands {
     private enum Field { EXPOSURE, SATURATION, CONTRAST, BLOOM }
 
     /** Online names plus every name already holding an override (they may be offline). */
-    private static final SuggestionProvider<CommandSourceStack> PP_TARGETS = (ctx, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> PP_TARGETS = CommandSupport.suggest((ctx, builder) -> {
+        //? if >=26.4 {
+        /*for (String name : ctx.getSource().getServer().getPlayerNames()) {
+*///?} else {
         for (String name : ctx.getSource().getOnlinePlayerNames()) {
+//?}
             builder.suggest(name);
         }
         LightManager m = LightManager.get();
@@ -37,7 +41,7 @@ public class PlayerPpCommands {
             for (LightManager.PlayerPp pp : m.getAllPlayerPp().values()) builder.suggest(pp.name());
         }
         return builder.buildFuture();
-    };
+    });
 
     public static void register(LiteralArgumentBuilder<CommandSourceStack> root) {
         root.then(Commands.literal("pp")
@@ -234,3 +238,4 @@ public class PlayerPpCommands {
         return table.size();
     }
 }
+

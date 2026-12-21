@@ -233,8 +233,13 @@ public class LuminaryGizmo {
         right = right.normalize();
         Vec3 up = right.cross(forward).normalize();
 
+//? if >=26.4 {
+        /*double ndcX = (2.0 * client.mouseHandler.getScaledXPos(window) / window.getGuiScaledWidth()) - 1.0;
+        double ndcY = 1.0 - (2.0 * client.mouseHandler.getScaledYPos(window) / window.getGuiScaledHeight());
+*///?} else {
         double ndcX = (2.0 * client.mouseHandler.xpos() / w) - 1.0;
         double ndcY = 1.0 - (2.0 * client.mouseHandler.ypos() / h);
+//?}
         double tanY = Math.tan(Math.toRadians(effectiveFov(client)) * 0.5);
         double tanX = tanY * ((double) fbW / fbH);
         return forward.add(right.scale(ndcX * tanX))
