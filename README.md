@@ -25,7 +25,6 @@ By EthRocky. Project page: https://ethrocky.net/projects/luminary
 | Minecraft | Fabric | NeoForge |
 |---|---|---|
 | 1.21 to 1.21.8 | yes | yes |
-| 1.21.9 | no | yes, no lights in the world |
 | 1.21.10, 1.21.11 | yes | yes |
 | 26.1.2, 26.2, 26.3 | yes | yes |
 
@@ -85,8 +84,6 @@ Spyglass and other editors is in [docs/spyglass](docs/spyglass). The shader pack
   the dimension it is placed in. Lights saved before 0.19.0 are in the Overworld.
 - On 26.2 and 26.3 with Graphics API set to Vulkan, lights and shadows are off. Set it to Default and
   restart the game.
-- NeoForge 1.21.9 has no Iris or Sodium, so there the editor, commands, wireframes and saves work but no
-  light reaches the world.
 - A shader pack patched by another Luminary version shows no Luminary lights until it is patched again.
 
 The full list is at the end of [CHANGELOG.md](CHANGELOG.md).
