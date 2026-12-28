@@ -27,7 +27,7 @@ light scale. A projector showing a picture gives no light here: this way in has 
 // The patch version of Luminary's GLSL, the same in every Luminary file. Luminary reads it from a
 // pack to tell whether this build patched it.
 #ifndef LUMINARY_PATCH_GEN
-#define LUMINARY_PATCH_GEN 37
+#define LUMINARY_PATCH_GEN 38
 #endif
 
 // The programs these patches include this from are all GLSL 4.30 or later.

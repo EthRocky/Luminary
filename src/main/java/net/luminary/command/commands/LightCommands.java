@@ -1868,11 +1868,16 @@ public class LightCommands {
                     : l.getPosition().subtract(target.position()));
             // The captured delta is world-space, so never inherit a stale local flag.
             l.setAttachLocalOffset(false);
+            // In headlamp mode the offset turns with the entity, so take it into the entity's axes.
+            if (l.getAttachRot() == LuminaryLight.AttachRot.HEADLAMP) {
+                net.luminary.light.LightFalloffHandler.setHeadlamp(l, ctx.getSource().getServer());
+            }
         }
         if (otherDimension) {
             l.setDimension(Dimensions.of(target));
             l.setPosition(target.position().add(
-                    net.luminary.light.LightFalloffHandler.attachWorldOffset(l, target.getYRot())));
+                    net.luminary.light.LightFalloffHandler.attachWorldOffset(l,
+                            net.luminary.light.LightFalloffHandler.offsetYaw(target))));
         }
         if (l.getAttachRot() == LuminaryLight.AttachRot.RELATIVE) {
             l.setAttachRelDir(net.luminary.light.LightFalloffHandler.worldToYawLocal(
@@ -1921,6 +1926,8 @@ public class LightCommands {
         }
         LuminaryLight l = opt.get();
         l.setAttachRot(rot);
+        boolean offsetLeft = rot == LuminaryLight.AttachRot.HEADLAMP
+                && !net.luminary.light.LightFalloffHandler.setHeadlamp(l, ctx.getSource().getServer());
         // RELATIVE captures the current aim as the entity-relative aim, using the entity's yaw now.
         if (rot == LuminaryLight.AttachRot.RELATIVE && l.getAttachedEntityId() != null) {
             Entity e = net.luminary.light.LightFalloffHandler.findEntity(
@@ -1932,7 +1939,9 @@ public class LightCommands {
         }
         LightManager.get().markUpdated(l);
         ctx.getSource().sendSuccess(() -> Component.literal(
-                "'" + name + "' attach rotation mode: " + mode + "."), true);
+                "'" + name + "' attach rotation mode: " + mode + "."
+                        + (offsetLeft ? " Its entity isn't loaded, so the offset stays fixed in the world: "
+                                + "run this again once it is." : "")), true);
         return 1;
     }
 

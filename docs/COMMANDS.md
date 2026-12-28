@@ -1,6 +1,6 @@
 # Luminary commands
 
-This page lists every command in Luminary 0.19.0, on Fabric and NeoForge, Minecraft 1.21 to 26.3.
+This page lists every command in Luminary 0.19.1, on Fabric and NeoForge, Minecraft 1.21 to 26.4.1.
 Everything the editor can change on the server can also be done with a command, so a datapack
 function, a command block or the server console can run a whole light show. The editor's own windows and per-player view
 settings have commands too: they change one player's screen and are run as that player.
@@ -161,6 +161,31 @@ already there and were kept.
 Brightness is any number. Below 0 a light is an absorber: it takes light away. That holds
 everywhere a brightness is set: `light setbrightness`, `light fadeto`, `light animate brightness`,
 `group setbrightness` and `preset apply`.
+
+An absorber darkens every surface inside its radius, whatever lights it: the sun and moon, the sky,
+torches, glowing blocks, Ambient Override and other Luminary lights. It needs no other light near it.
+At -1 a surface at its centre keeps a quarter of its sun and sky light, at -2 about a thirtieth, and at
+-4 next to nothing. Ambient Override and other Luminary lights go sooner: at -1 it takes all of one at 1.
+The effect fades out towards the edge of the radius. The light's surface multiplier
+(`light setsurfacemul`) scales it, and its colour picks what it takes: a red absorber takes red and
+leaves green and blue. This needs a patched Photon, Complementary, BSL, Super Duper Vanilla, Solas,
+Bliss, MakeUp or Mellow.
+
+Flames and other particles go dark with the surfaces around them, and so do end portals. The sky itself,
+clouds, rain and snow aren't touched, and neither is the shimmer on enchanted items, except on 26.3 and
+newer with the packs that draw it themselves.
+Lightning goes dark only with Photon and Mellow, and beacon beams and a spider's glowing eyes only with
+Photon. Distant Horizons terrain, water and glass go dark only with Photon and Bliss, and Voxy's only
+with Photon. With MakeUp, absorbers do nothing while your head is in lava or powder snow. With Bliss and MakeUp,
+what they don't reach gets brighter when they darken much of the screen, as those packs set their
+exposure from the view.
+
+An absorber also dims the glow and beams of other Luminary lights in the air around it, by its own fog
+multiplier (`light setfogmul`); 0 leaves them alone. A pack's own fog isn't touched, with these
+exceptions. The fog in Bliss is dimmed the same way, and so is MakeUp's in front of a surface the absorber
+darkens, as their auto exposure would make it glow. So are Complementary's light shafts, coloured
+light fog and Nether storm. In Photon, the haze
+its light volume lights up, from torches and lava too, goes darker by the surface multiplier instead.
 
 - `light setbrightness`, `group setbrightness`, `preset apply` and the editor's Brightness set the
   light's base level (see Base settings below). A flicker, pulse or timeline keeps playing on top.
@@ -410,9 +435,9 @@ tick 20 that the `addkey` example makes.
 | `light syncpartner <light>` | Copies this light's shared settings onto its linked partner, as an editor edit would (see Linked lights). Refused when the light has no partner or the partner is locked. | 1; 0 if refused. | `/luminary light syncpartner lamp1` |
 | `light trackentity <light> <entity>` | Aims at a player or entity every tick, while the entity is in the light's dimension. Tracking is not saved. | 1; 0 if refused. | `/luminary light trackentity lamp1 @p` |
 | `light trackstop <light>` | Stops tracking. | 1; 0 if refused. | `/luminary light trackstop lamp1` |
-| `light attach <light> <entity> [ox oy oz]` | The light rides the entity, at the offset given. Without an offset a light placed in the world keeps its distance from the entity, and a camera relative light gets an offset of 0, so it moves onto the entity's position. An entity in another dimension takes the light there at once, and without an offset the light moves onto the entity. From then on the light goes wherever the entity goes, through portals and teleports. Attaching turns camera relative off. Saved. | 1; 0 if refused. | `/luminary light attach lamp1 @p 0 2 0` |
-| `light attachoffset <light> <ox> <oy> <oz> [local or world]` | A new offset. `local` turns it with the entity (+Z forward); `world` keeps it fixed. Left out, the light keeps the setting it had. | 1; 0 if refused. | `/luminary light attachoffset lamp1 0 1.5 0.5 local` |
-| `light attachmode <light> <mode>` | `fixed` leaves the aim alone, `relative` turns it with the entity, `headlamp` follows where the entity looks. | 1; 0 if refused. | `/luminary light attachmode lamp1 headlamp` |
+| `light attach <light> <entity> [ox oy oz]` | The light rides the entity, at the offset given. Without an offset a light placed in the world keeps its distance from the entity, and a camera relative light gets an offset of 0, so it moves onto the entity's position. An entity in another dimension takes the light there at once, and without an offset the light moves onto the entity. From then on the light goes wherever the entity goes, through portals and teleports. On a light already in `headlamp` mode an offset left out turns with the entity, and one typed here keeps the light's current setting: `light attachmode <light> headlamp` makes it turn with the entity, and `light attachoffset ... world` keeps it fixed in the world. Attaching turns camera relative off. Saved. | 1; 0 if refused. | `/luminary light attach lamp1 @p 0 2 0` |
+| `light attachoffset <light> <ox> <oy> <oz> [local or world]` | A new offset. `local` turns it with the entity (+Z forward); `world` keeps it fixed, in `headlamp` mode as well. Left out, the light keeps the setting it had. | 1; 0 if refused. | `/luminary light attachoffset lamp1 0 1.5 0.5 local` |
+| `light attachmode <light> <mode>` | `fixed` leaves the aim alone, `relative` turns it with the entity, `headlamp` follows where the entity looks, and makes the offset turn with the entity too. The light stays where it is as the mode changes, and rides round from there. To keep the offset fixed in the world, run `light attachoffset <light> <ox> <oy> <oz> world` afterwards. `fixed` and `relative` leave the offset as it is. | 1; 0 if refused. | `/luminary light attachmode lamp1 headlamp` |
 | `light attachangles <light> <yaw> <pitch>` | Extra aim on top of relative or headlamp: yaw -180 to 180, pitch -90 to 90. | 1; 0 if refused. | `/luminary light attachangles lamp1 0 20` |
 | `light detach <light>` | Ends the attachment; the light stays where it is. | 1; 0 if refused. | `/luminary light detach lamp1` |
 
@@ -607,9 +632,9 @@ Operators, on the server.
 | Command | What it does | Returns | Example |
 |---|---|---|---|
 | `ambient` | Says what the ambient light is now. Changes nothing. | 1 | `/luminary ambient` |
-| `ambient <value>` | The ambient light on surfaces, 0 to 4; 0 changes nothing. It needs no light in the world and never touches the sky or fog. A light below 0 takes it away inside its radius. Needs a patched Photon. Far glass and ice drawn by Distant Horizons or Voxy don't take it. | 1 | `/luminary ambient 0.5` |
+| `ambient <value>` | The ambient light on surfaces, 0 to 4; 0 changes nothing. It needs no light in the world and never touches the sky or fog. A light below 0 takes it away inside its radius. Needs a patched Photon, Complementary, BSL, Super Duper Vanilla, Solas, Bliss, MakeUp or Mellow. Distant Horizons terrain takes it only with Photon and Bliss, and Voxy's terrain only with Photon. Far glass and ice drawn by Voxy don't take it. | 1 | `/luminary ambient 0.5` |
 | `postprocess` | Says what the global post-processing is now. Changes nothing. | 1 | `/luminary postprocess` |
-| `postprocess set <exposure> <saturation> <contrast> <bloom>` | The Global tab's Post-Processing (Photon), all four at once. Exposure -10 to 10, the others 0 to 10. | 1 | `/luminary postprocess set 0.5 1.1 1 1.2` |
+| `postprocess set <exposure> <saturation> <contrast> <bloom>` | The Global tab's Post-Processing, all four at once. Exposure -10 to 10, the others 0 to 10. Needs a patched Photon, Complementary, BSL, Super Duper Vanilla, Solas, Bliss, MakeUp or Mellow. | 1 | `/luminary postprocess set 0.5 1.1 1 1.2` |
 | `postprocess exposure <value>` | Exposure only, -10 to 10; the rest kept. | 1 | `/luminary postprocess exposure -1` |
 | `postprocess saturation <value>` | Saturation only, 0 to 10; the rest kept. | 1 | `/luminary postprocess saturation 0.8` |
 | `postprocess contrast <value>` | Contrast only, 0 to 10; the rest kept. | 1 | `/luminary postprocess contrast 1.2` |

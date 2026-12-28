@@ -45,9 +45,8 @@ this licence as `photon_shaders_license.txt`:
 
 The online patch list has patches for MakeUp - Ultra Fast, Mellow, Complementary Reimagined and
 Unbound, BSL, Solas, Bliss, Rethinking Voxels and Super Duper Vanilla. The lines quoted from each belong
-to its authors, under that pack's own terms. None of them are in the jars. In this release only the
-Photon patches are offered to players; the others are in testing until they are checked against
-Photon.
+to its authors, under that pack's own terms. None of them are in the jars. The list says which of the
+patches are offered to players and which are still in testing.
 
 ### MakeUp - Ultra Fast
 

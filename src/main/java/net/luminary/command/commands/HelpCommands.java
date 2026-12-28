@@ -36,7 +36,7 @@ public final class HelpCommands {
         SUMMARY.put("preset", "saved light looks shared by everyone: list, info, save, apply, rename, delete");
         SUMMARY.put("palette", "named colour palettes, and putting one of their colours on a light");
         SUMMARY.put("ambient", "the world's ambient light, 0 to 4");
-        SUMMARY.put("postprocess", "the world's exposure bias, saturation, contrast and bloom (Photon)");
+        SUMMARY.put("postprocess", "the world's exposure bias, saturation, contrast and bloom");
         SUMMARY.put("pp", "post-processing for one player, over the world's");
         SUMMARY.put("plight", "how one light looks to one player only");
         SUMMARY.put("export", "write the lights and scenes to a file or to your clipboard, or list and delete export files");

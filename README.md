@@ -35,9 +35,9 @@ Fabric needs Fabric API. Every version needs Pane 0.5.3+, the GUI library the ed
 
 1. Install Fabric (with Fabric API) or NeoForge for your Minecraft version.
 2. Put the Luminary jar and the Pane 0.5.3+ jar for the same version and loader in your `mods` folder.
-3. For lights in the world, add Sodium and Iris, and a shader pack Luminary can patch. Photon v1.2 or
-   v1.4 gives the full look, with shadows from lights, and is supported at launch. The live list of
-   supported shader packs is shown in-game inside the Shader Pack Patcher.
+3. For lights in the world, add Sodium and Iris, and a shader pack Luminary can patch. Luminary carries
+   the patches for Photon v1.2 and v1.4 itself, and gets those for other packs from its online list.
+   The Shader Pack Patcher in the game shows every pack it supports.
 4. Put the shader pack zip in your `shaderpacks` folder. In a world, open the editor (I, or U from
    1.21.11 on), go to the Global tab, press Patch Shader Pack..., pick your pack in the list and press
    Patch. Luminary makes a "<pack> + Luminary" copy next to your download, leaves the download as it was,
@@ -45,8 +45,8 @@ Fabric needs Fabric API. Every version needs Pane 0.5.3+, the GUI library the ed
 5. Lights tab, + Add.
 
 Without Sodium and Iris, Luminary still runs: the editor, commands, wireframes and saves all work, but
-no light reaches the world. On a server, the server and every player who should see the lights need the
-same Luminary version.
+no light reaches the world. On a server, the server and every player who should see the lights need
+Luminary versions that work together, such as 0.19.0 and 0.19.1.
 
 ## Commands
 
@@ -72,19 +72,21 @@ Spyglass and other editors is in [docs/spyglass](docs/spyglass). The shader pack
 
 ## Known limits
 
-- Shadows from lights are only full with a patched Photon. With the other packs Luminary patches, its
-  lights light surfaces but cast no shadows, and without shaders there are none.
+- Lights cast shadows with a patched Photon, Complementary, BSL, Super Duper Vanilla, Solas, Bliss, MakeUp
+  or Mellow. Without shaders there are none.
 - A light's shadows take colour from stained glass at Shadow Quality Fancy or higher (Fancy is the
   default), with the light's shadows on (Blocks or Both).
-- Only so many lights cast shadows at once. Point lights have 1 shadow slot at Fast and 2 at Fancy, Ultra
-  and Extreme, and directional and area lights have 2 at Fast, 4 at Fancy and 8 at Ultra and Extreme.
+- Only so many lights cast shadows at once. Point lights have 2 shadow slots at Fast, 4 at Fancy, 8 at Ultra
+  and 16 at Extreme, and directional and area lights have 4, 12, 24 and 48.
   The projector showing its picture and the light selected in the editor, while the editor or the
   wireframes are up, come first, then the lights nearest to you.
 - Lights belong to a dimension: each one shows, casts shadows and draws its flare and dust only in
   the dimension it is placed in. Lights saved before 0.19.0 are in the Overworld.
 - On 26.2 and newer with Graphics API set to Vulkan, lights and shadows are off. Set it to Default and
   restart the game.
-- A shader pack patched by another Luminary version shows no Luminary lights until it is patched again.
+- A shader pack patched by a Luminary with another patch version shows no Luminary lights until it is
+  patched again. 0.19.0 has version 37 and 0.19.1 has 38. The pack you have on is patched again by itself
+  when its download is beside it in the shaderpacks folder.
 
 The full list is at the end of [CHANGELOG.md](CHANGELOG.md).
 

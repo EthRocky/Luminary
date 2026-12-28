@@ -1,5 +1,5 @@
 {
- "about": "Source for the online patch list and for the jar's built-in packs besides Photon (photon_patch/built_in_packs.json, empty now: Photon is the only pack in the jar). Edit this, run tools/generate_pack_patch.py for a new release, then tools/build_patch_list.py, then sign the list with tools/SignPatchList.java. builtIn: the jar carries the release, so it patches with no online list; it must be live. A pack other than Photon stays testing until the tester confirms it matches Photon. Format: docs/SHADERPACK-MANIFEST.md",
+ "about": "Source for the online patch list and for the jar's built-in packs besides Photon (photon_patch/built_in_packs.json, empty now: Photon is the only pack in the jar). Edit this, run tools/generate_pack_patch.py for a new release, then tools/build_patch_list.py, then sign the list with tools/SignPatchList.java. builtIn: the jar carries the release, so it patches with no online list; it must be live. A pack other than Photon stays testing until the tester confirms it matches Photon; Complementary, BSL, Solas, Bliss, MakeUp, Mellow and Super Duper Vanilla 1.3.9 went live ahead of that in 0.19.1, with their smokeTest pending. Format: docs/SHADERPACK-MANIFEST.md",
  "packs": [
   {
    "id": "photon",
@@ -34,7 +34,7 @@
      "smokeTest": {
       "result": "pass",
       "luminary": "0.19.0",
-      "notes": "Built into Luminary 0.19.0 and played on every Fabric target."
+      "notes": "Built into Luminary 0.19.0 and played on every Fabric target. Patch version 38's changes for lights below 0 haven't been played yet."
      },
      "covers": [
       "surfaces",
@@ -57,7 +57,7 @@
      "smokeTest": {
       "result": "pass",
       "luminary": "0.19.0",
-      "notes": "Built into Luminary 0.19.0 and played on every Fabric target."
+      "notes": "Built into Luminary 0.19.0 and played on every Fabric target. Patch version 38's changes for lights below 0 haven't been played yet."
      },
      "covers": [
       "surfaces",
@@ -91,7 +91,7 @@
     {
      "id": "complementary-reimagined_r5.10.1",
      "name": "Complementary Reimagined r5.10.1",
-     "status": "testing",
+     "status": "live",
      "library": 1,
      "release": {
       "modrinthVersion": "fokAwHpM",
@@ -111,20 +111,30 @@
       "projector images",
       "subsurface",
       "ambient override",
+      "absorbers",
+      "post-processing",
       "terrain",
       "entities",
       "block entities",
-      "translucent entities and blocks",
+      "translucent entities",
       "hand",
       "water and stained glass",
       "particles",
       "Distant Horizons far glass"
      ],
-     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves, plants and vines (the pack's own subsurface mode, kept before it is cleared with shadows off) and the ambient override, after the pack's own light mix. composite1 adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. Terrain, entities, block entities, their translucent forms, the hand, water and stained glass, particles and composite1 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Create's Colorwheel programs, Distant Horizons terrain and Voxy are left out. Reimagined and Unbound differ only in their default style, so the two patches are the same.",
+     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light with its shadow, glass colour and projector picture, light through leaves and plants, and the ambient override, inside the pack's square root. Absorbers (lights below 0) take from that and the block light there, then dim the whole surface: at the end of DoLighting, on reflections in gbuffers_water and composite1, and on the glow added later in gbuffers_terrain, gbuffers_entities and gbuffers_hand. Glowing entities and boats are lit from where they really are, and the text of signs by the way the board faces, as the pack points its normal up. composite1 adds the glow and beams in the air, up to the far terrain of Distant Horizons and Voxy, and lets absorbers dim the light shafts, light fog and Nether storm. composite5 takes the post-processing: DoCompTonemap and DoBloom. Terrain, entities, block entities, hand, water, particles, composite1, composite5 and dh_water move to #version 430 compatibility in every dimension. Distant Horizons far glass takes the ambient override only, in dh_water; far water takes none. Bloom does nothing with the pack's bloom off. Left out: the Nether bloom fog and border fog, the Colorwheel programs, Distant Horizons terrain and Voxy. Reimagined and Unbound share one patch.",
      "requires": [
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "#define ENTITY_LIGHT_SHAFT_BLENDING"
+      },
       {
        "file": "shaders/lib/lighting/smoothLighting.glsl",
        "text": "float GetTweakedSmoothLightmap(float light) {"
+      },
+      {
+       "file": "shaders/lib/common.glsl",
+       "text": "#define SHADER_STYLE 1 //[1 4]"
       },
       {
        "file": "shaders/lib/lighting/mainLighting.glsl",
@@ -159,12 +169,202 @@
        "text": "uniform int frameCounter;"
       },
       {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform float maxBlindnessDarkness;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform sampler2D colortex4;"
+      },
+      {
        "file": "shaders/lib/util/spaceConversion.glsl",
        "text": "vec3 ViewToPlayer(vec3 pos) {"
       },
       {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "vec3 ScreenToView(vec3 pos) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "if (glColor.a > 0.99) gl_Position.z *= 0.01;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "vec3 viewPos = ScreenToView(screenPos);"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "vec4 reflection = GetReflection(normalM, viewPos.xyz, nViewPos, playerPos, lViewPos, -1.0,"
+      },
+      {
        "file": "shaders/program/composite1.glsl",
        "text": "vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "float lViewPos = length(viewPos.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "vec3 nViewPos = normalize(viewPos.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "float lViewPos1 = length(viewPos1.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "color = pow(color, vec3(2.2));"
+      },
+      {
+       "file": "shaders/program/dh_terrain.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/program/voxy_opaque.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/world0/clrwl_gbuffers_translucent.fsh",
+       "text": "#define GBUFFERS_COLORWHEEL_TRANSLUCENT"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "flat in int mat;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "#include \"/lib/lighting/mainLighting.glsl\""
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "if (mat == DH_BLOCK_WATER) {"
+      }
+     ]
+    },
+    {
+     "id": "complementary-reimagined_r5.10",
+     "name": "Complementary Reimagined r5.10",
+     "status": "live",
+     "library": 1,
+     "release": {
+      "modrinthVersion": "RKfUB9VC",
+      "versionNumber": "r5.10",
+      "file": "ComplementaryReimagined_r5.10.zip",
+      "sha1": "ce5f303920c12f858c6b4c27a521fe7a1ba70aea"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
+      "terrain",
+      "entities",
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
+     ],
+     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light with its shadow, glass colour and projector picture, light through leaves and plants, and the ambient override, inside the pack's square root. Absorbers (lights below 0) take from that and the block light there, then dim the whole surface: at the end of DoLighting, on reflections in gbuffers_water and composite1, and on the glow added later in gbuffers_terrain, gbuffers_entities and gbuffers_hand. Glowing entities and boats are lit from where they really are, and the text of signs by the way the board faces, as the pack points its normal up. composite1 adds the glow and beams in the air, up to the far terrain of Distant Horizons and Voxy, and lets absorbers dim the light shafts, light fog and Nether storm. composite5 takes the post-processing: DoCompTonemap and DoBloom. Terrain, entities, block entities, hand, water, particles, composite1, composite5 and dh_water move to #version 430 compatibility in every dimension. Distant Horizons far glass takes the ambient override only, in dh_water; far water takes none. Bloom does nothing with the pack's bloom off. Left out: the Nether bloom fog and border fog, the Colorwheel programs, Distant Horizons terrain and Voxy. Reimagined and Unbound share one patch.",
+     "requires": [
+      {
+       "file": "shaders/lib/common.glsl",
+       "text": "const float snowTexOpacity = 0.5;"
+      },
+      {
+       "file": "shaders/lib/lighting/smoothLighting.glsl",
+       "text": "float GetTweakedSmoothLightmap(float light) {"
+      },
+      {
+       "file": "shaders/lib/common.glsl",
+       "text": "#define SHADER_STYLE 1 //[1 4]"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "void DoLighting(inout vec4 color, inout vec3 shadowMult, vec3 playerPos, vec3 viewPos, float lViewPos, vec3 geoNormal, vec3 normalM, float dither,"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "float vanillaAO = 1.0;"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "color.rgb *= finalDiffuse;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform ivec3 cameraPositionInt;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform vec3 cameraPositionFract;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform float maxBlindnessDarkness;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform sampler2D colortex4;"
+      },
+      {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "vec3 ViewToPlayer(vec3 pos) {"
+      },
+      {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "vec3 ScreenToView(vec3 pos) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "if (glColor.a > 0.99) gl_Position.z *= 0.01;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "vec3 viewPos = ScreenToView(screenPos);"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "vec4 reflection = GetReflection(normalM, viewPos.xyz, nViewPos, playerPos, lViewPos, -1.0,"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "float lViewPos = length(viewPos.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "vec3 nViewPos = normalize(viewPos.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "float lViewPos1 = length(viewPos1.xyz);"
       },
       {
        "file": "shaders/program/composite1.glsl",
@@ -199,7 +399,8 @@
     {
      "id": "complementary-reimagined_r5.9.3",
      "name": "Complementary Reimagined r5.9.3",
-     "status": "testing",
+     "status": "live",
+     "library": 1,
      "release": {
       "modrinthVersion": "Bqen1mJX",
       "versionNumber": "r5.9.3",
@@ -218,17 +419,27 @@
       "projector images",
       "subsurface",
       "ambient override",
+      "absorbers",
+      "post-processing",
       "terrain",
       "entities",
       "block entities",
-      "translucent entities and blocks",
+      "translucent entities",
       "hand",
       "water and stained glass",
       "particles",
       "Distant Horizons far glass"
      ],
-     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves, plants and vines (the pack's own subsurface mode, kept before it is cleared with shadows off) and the ambient override, after the pack's own light mix. composite1 adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. Terrain, entities, block entities, their translucent forms, the hand, water and stained glass, particles and composite1 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Create's Colorwheel programs, Distant Horizons terrain and Voxy are left out. Reimagined and Unbound differ only in their default style, so the two patches are the same.",
+     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light with its shadow, glass colour and projector picture, light through leaves and plants, and the ambient override, inside the pack's square root. Absorbers (lights below 0) take from that and the block light there, then dim the whole surface: at the end of DoLighting, on reflections in gbuffers_water and composite1, and on the glow added later in gbuffers_terrain, gbuffers_entities and gbuffers_hand. Glowing entities and boats are lit from where they really are, and the text of signs by the way the board faces, as the pack points its normal up. composite1 adds the glow and beams in the air, up to the far terrain of Distant Horizons and Voxy, and lets absorbers dim the light shafts, light fog and Nether storm. composite5 takes the post-processing: DoCompTonemap and DoBloom. Terrain, entities, block entities, hand, water, particles, composite1, composite5 and dh_water move to #version 430 compatibility in every dimension. Distant Horizons far glass takes the ambient override only, in dh_water; far water takes none. Bloom does nothing with the pack's bloom off. Left out: the Nether bloom fog and border fog, the Colorwheel programs, Distant Horizons terrain and Voxy. Reimagined and Unbound share one patch.",
      "requires": [
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "lightmapXM = pow(lightmapXMSteep + lightmapXMCalm, 2.25);"
+      },
+      {
+       "file": "shaders/lib/common.glsl",
+       "text": "#define SHADER_STYLE 1 //[1 4]"
+      },
       {
        "file": "shaders/lib/lighting/mainLighting.glsl",
        "text": "void DoLighting(inout vec4 color, inout vec3 shadowMult, vec3 playerPos, vec3 viewPos, float lViewPos, vec3 geoNormal, vec3 normalM, float dither,"
@@ -262,12 +473,48 @@
        "text": "uniform int frameCounter;"
       },
       {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform float maxBlindnessDarkness;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform sampler2D colortex4;"
+      },
+      {
        "file": "shaders/lib/util/spaceConversion.glsl",
        "text": "vec3 ViewToPlayer(vec3 pos) {"
       },
       {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "vec3 ScreenToView(vec3 pos) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "if (glColor.a > 0.99) gl_Position.z *= 0.01;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "vec3 viewPos = ScreenToView(screenPos);"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "vec4 reflection = GetReflection(normalM, viewPos.xyz, nViewPos, playerPos, lViewPos, -1.0,"
+      },
+      {
        "file": "shaders/program/composite1.glsl",
        "text": "vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "float lViewPos = length(viewPos.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "vec3 nViewPos = normalize(viewPos.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "float lViewPos1 = length(viewPos1.xyz);"
       },
       {
        "file": "shaders/program/composite1.glsl",
@@ -297,8 +544,7 @@
        "file": "shaders/program/dh_water.glsl",
        "text": "if (mat == DH_BLOCK_WATER) {"
       }
-     ],
-     "library": 1
+     ]
     }
    ]
   },
@@ -323,7 +569,7 @@
     {
      "id": "complementary-unbound_r5.10.1",
      "name": "Complementary Unbound r5.10.1",
-     "status": "testing",
+     "status": "live",
      "library": 1,
      "release": {
       "modrinthVersion": "6R8q1g3h",
@@ -343,20 +589,30 @@
       "projector images",
       "subsurface",
       "ambient override",
+      "absorbers",
+      "post-processing",
       "terrain",
       "entities",
       "block entities",
-      "translucent entities and blocks",
+      "translucent entities",
       "hand",
       "water and stained glass",
       "particles",
       "Distant Horizons far glass"
      ],
-     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves, plants and vines (the pack's own subsurface mode, kept before it is cleared with shadows off) and the ambient override, after the pack's own light mix. composite1 adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. Terrain, entities, block entities, their translucent forms, the hand, water and stained glass, particles and composite1 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Create's Colorwheel programs, Distant Horizons terrain and Voxy are left out. Reimagined and Unbound differ only in their default style, so the two patches are the same.",
+     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light with its shadow, glass colour and projector picture, light through leaves and plants, and the ambient override, inside the pack's square root. Absorbers (lights below 0) take from that and the block light there, then dim the whole surface: at the end of DoLighting, on reflections in gbuffers_water and composite1, and on the glow added later in gbuffers_terrain, gbuffers_entities and gbuffers_hand. Glowing entities and boats are lit from where they really are, and the text of signs by the way the board faces, as the pack points its normal up. composite1 adds the glow and beams in the air, up to the far terrain of Distant Horizons and Voxy, and lets absorbers dim the light shafts, light fog and Nether storm. composite5 takes the post-processing: DoCompTonemap and DoBloom. Terrain, entities, block entities, hand, water, particles, composite1, composite5 and dh_water move to #version 430 compatibility in every dimension. Distant Horizons far glass takes the ambient override only, in dh_water; far water takes none. Bloom does nothing with the pack's bloom off. Left out: the Nether bloom fog and border fog, the Colorwheel programs, Distant Horizons terrain and Voxy. Reimagined and Unbound share one patch.",
      "requires": [
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "#define ENTITY_LIGHT_SHAFT_BLENDING"
+      },
       {
        "file": "shaders/lib/lighting/smoothLighting.glsl",
        "text": "float GetTweakedSmoothLightmap(float light) {"
+      },
+      {
+       "file": "shaders/lib/common.glsl",
+       "text": "#define SHADER_STYLE 4 //[1 4]"
       },
       {
        "file": "shaders/lib/lighting/mainLighting.glsl",
@@ -391,12 +647,202 @@
        "text": "uniform int frameCounter;"
       },
       {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform float maxBlindnessDarkness;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform sampler2D colortex4;"
+      },
+      {
        "file": "shaders/lib/util/spaceConversion.glsl",
        "text": "vec3 ViewToPlayer(vec3 pos) {"
       },
       {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "vec3 ScreenToView(vec3 pos) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "if (glColor.a > 0.99) gl_Position.z *= 0.01;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "vec3 viewPos = ScreenToView(screenPos);"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "vec4 reflection = GetReflection(normalM, viewPos.xyz, nViewPos, playerPos, lViewPos, -1.0,"
+      },
+      {
        "file": "shaders/program/composite1.glsl",
        "text": "vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "float lViewPos = length(viewPos.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "vec3 nViewPos = normalize(viewPos.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "float lViewPos1 = length(viewPos1.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "color = pow(color, vec3(2.2));"
+      },
+      {
+       "file": "shaders/program/dh_terrain.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/program/voxy_opaque.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/world0/clrwl_gbuffers_translucent.fsh",
+       "text": "#define GBUFFERS_COLORWHEEL_TRANSLUCENT"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "flat in int mat;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "#include \"/lib/lighting/mainLighting.glsl\""
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "if (mat == DH_BLOCK_WATER) {"
+      }
+     ]
+    },
+    {
+     "id": "complementary-unbound_r5.10",
+     "name": "Complementary Unbound r5.10",
+     "status": "live",
+     "library": 1,
+     "release": {
+      "modrinthVersion": "QJiYQisE",
+      "versionNumber": "r5.10",
+      "file": "ComplementaryUnbound_r5.10.zip",
+      "sha1": "7a9a6b667b89d6b442837c5c367cd6cc8356b400"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
+      "terrain",
+      "entities",
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
+     ],
+     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light with its shadow, glass colour and projector picture, light through leaves and plants, and the ambient override, inside the pack's square root. Absorbers (lights below 0) take from that and the block light there, then dim the whole surface: at the end of DoLighting, on reflections in gbuffers_water and composite1, and on the glow added later in gbuffers_terrain, gbuffers_entities and gbuffers_hand. Glowing entities and boats are lit from where they really are, and the text of signs by the way the board faces, as the pack points its normal up. composite1 adds the glow and beams in the air, up to the far terrain of Distant Horizons and Voxy, and lets absorbers dim the light shafts, light fog and Nether storm. composite5 takes the post-processing: DoCompTonemap and DoBloom. Terrain, entities, block entities, hand, water, particles, composite1, composite5 and dh_water move to #version 430 compatibility in every dimension. Distant Horizons far glass takes the ambient override only, in dh_water; far water takes none. Bloom does nothing with the pack's bloom off. Left out: the Nether bloom fog and border fog, the Colorwheel programs, Distant Horizons terrain and Voxy. Reimagined and Unbound share one patch.",
+     "requires": [
+      {
+       "file": "shaders/lib/common.glsl",
+       "text": "const float snowTexOpacity = 0.5;"
+      },
+      {
+       "file": "shaders/lib/lighting/smoothLighting.glsl",
+       "text": "float GetTweakedSmoothLightmap(float light) {"
+      },
+      {
+       "file": "shaders/lib/common.glsl",
+       "text": "#define SHADER_STYLE 4 //[1 4]"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "void DoLighting(inout vec4 color, inout vec3 shadowMult, vec3 playerPos, vec3 viewPos, float lViewPos, vec3 geoNormal, vec3 normalM, float dither,"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "float vanillaAO = 1.0;"
+      },
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "color.rgb *= finalDiffuse;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform ivec3 cameraPositionInt;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform vec3 cameraPositionFract;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform float maxBlindnessDarkness;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform sampler2D colortex4;"
+      },
+      {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "vec3 ViewToPlayer(vec3 pos) {"
+      },
+      {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "vec3 ScreenToView(vec3 pos) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "if (glColor.a > 0.99) gl_Position.z *= 0.01;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "vec3 viewPos = ScreenToView(screenPos);"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "vec4 reflection = GetReflection(normalM, viewPos.xyz, nViewPos, playerPos, lViewPos, -1.0,"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "float lViewPos = length(viewPos.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "vec3 nViewPos = normalize(viewPos.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "float lViewPos1 = length(viewPos1.xyz);"
       },
       {
        "file": "shaders/program/composite1.glsl",
@@ -431,7 +877,8 @@
     {
      "id": "complementary-unbound_r5.9.3",
      "name": "Complementary Unbound r5.9.3",
-     "status": "testing",
+     "status": "live",
+     "library": 1,
      "release": {
       "modrinthVersion": "B1kyfoUZ",
       "versionNumber": "r5.9.3",
@@ -450,17 +897,27 @@
       "projector images",
       "subsurface",
       "ambient override",
+      "absorbers",
+      "post-processing",
       "terrain",
       "entities",
       "block entities",
-      "translucent entities and blocks",
+      "translucent entities",
       "hand",
       "water and stained glass",
       "particles",
       "Distant Horizons far glass"
      ],
-     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves, plants and vines (the pack's own subsurface mode, kept before it is cleared with shadows off) and the ambient override, after the pack's own light mix. composite1 adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. Terrain, entities, block entities, their translucent forms, the hand, water and stained glass, particles and composite1 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Create's Colorwheel programs, Distant Horizons terrain and Voxy are left out. Reimagined and Unbound differ only in their default style, so the two patches are the same.",
+     "notes": "The full set through the shared library. DoLighting (lib/lighting/mainLighting.glsl) adds each light with its shadow, glass colour and projector picture, light through leaves and plants, and the ambient override, inside the pack's square root. Absorbers (lights below 0) take from that and the block light there, then dim the whole surface: at the end of DoLighting, on reflections in gbuffers_water and composite1, and on the glow added later in gbuffers_terrain, gbuffers_entities and gbuffers_hand. Glowing entities and boats are lit from where they really are, and the text of signs by the way the board faces, as the pack points its normal up. composite1 adds the glow and beams in the air, up to the far terrain of Distant Horizons and Voxy, and lets absorbers dim the light shafts, light fog and Nether storm. composite5 takes the post-processing: DoCompTonemap and DoBloom. Terrain, entities, block entities, hand, water, particles, composite1, composite5 and dh_water move to #version 430 compatibility in every dimension. Distant Horizons far glass takes the ambient override only, in dh_water; far water takes none. Bloom does nothing with the pack's bloom off. Left out: the Nether bloom fog and border fog, the Colorwheel programs, Distant Horizons terrain and Voxy. Reimagined and Unbound share one patch.",
      "requires": [
+      {
+       "file": "shaders/lib/lighting/mainLighting.glsl",
+       "text": "lightmapXM = pow(lightmapXMSteep + lightmapXMCalm, 2.25);"
+      },
+      {
+       "file": "shaders/lib/common.glsl",
+       "text": "#define SHADER_STYLE 4 //[1 4]"
+      },
       {
        "file": "shaders/lib/lighting/mainLighting.glsl",
        "text": "void DoLighting(inout vec4 color, inout vec3 shadowMult, vec3 playerPos, vec3 viewPos, float lViewPos, vec3 geoNormal, vec3 normalM, float dither,"
@@ -494,12 +951,48 @@
        "text": "uniform int frameCounter;"
       },
       {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform float maxBlindnessDarkness;"
+      },
+      {
+       "file": "shaders/lib/uniforms.glsl",
+       "text": "uniform sampler2D colortex4;"
+      },
+      {
        "file": "shaders/lib/util/spaceConversion.glsl",
        "text": "vec3 ViewToPlayer(vec3 pos) {"
       },
       {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "vec3 ScreenToView(vec3 pos) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "if (glColor.a > 0.99) gl_Position.z *= 0.01;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "vec3 viewPos = ScreenToView(screenPos);"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "vec4 reflection = GetReflection(normalM, viewPos.xyz, nViewPos, playerPos, lViewPos, -1.0,"
+      },
+      {
        "file": "shaders/program/composite1.glsl",
        "text": "vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "float lViewPos = length(viewPos.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "vec3 nViewPos = normalize(viewPos.xyz);"
+      },
+      {
+       "file": "shaders/program/composite1.glsl",
+       "text": "float lViewPos1 = length(viewPos1.xyz);"
       },
       {
        "file": "shaders/program/composite1.glsl",
@@ -529,8 +1022,7 @@
        "file": "shaders/program/dh_water.glsl",
        "text": "if (mat == DH_BLOCK_WATER) {"
       }
-     ],
-     "library": 1
+     ]
     }
    ]
   },
@@ -551,9 +1043,215 @@
    ],
    "releases": [
     {
+     "id": "bsl_v10.1.10",
+     "name": "BSL v10.1.10",
+     "status": "live",
+     "library": 1,
+     "release": {
+      "modrinthVersion": "7va59jcf",
+      "versionNumber": "10.1.10",
+      "file": "BSL_v10.1.10.zip",
+      "sha1": "c9e4e5a1b3be923201347335a8e3fbd152b4147e"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
+      "terrain",
+      "entities",
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
+     ],
+     "notes": "The full set through the shared library. GetLighting (lib/lighting/forwardLighting.glsl) works out each light's direct light with its shadow, the colour of glass on the way and the projector picture, and light through leaves and plants (the pack's own subsurface values, kept before its settings clear them), just before the pack sums its own lighting. Absorbers (lights below 0) take from that light and the pack's block light together there, by one ratio for both. Then they dim everything on the surface, whatever lights it, down to a quarter at the centre of one at -1 and next to nothing at -4: sun, moon, sky, glow and ambient override at the end of GetLighting, the highlight through the shadow value it hands back, and in gbuffers_water the reflections and the water's own colour. With Advanced Materials on, the share the later pass adds reflections by is dimmed too. End portals and gateways, which skip GetLighting, are dimmed in gbuffers_block, and the enchantment glint Iris hands the pack on 26.3 is dimmed where the pack adds it. The separate glint pass of older versions is left alone. Luminary's light and the ambient override are added after the pack's own lighting. The held item takes the geometry normal, as the pack hands GetLighting none there. composite adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. composite5 takes the post-processing values: BSLTonemap applies exposure, saturation and contrast after the pack's own exposure and auto exposure and before its curve, and skips them at neutral values, and Bloom multiplies the pack's bloom strength, with the mix held at 1. Terrain, entities, block entities, the hand, water and stained glass, particles, composite and composite5 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, less what absorbers take of it, with no shadow, glass or projector maps. Absorbers leave the pack's own light on that glass alone. Far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. The bloom value does nothing while the pack's Disable Bloom is on. Distant Horizons terrain and Voxy are left out.",
+     "requires": [
+      {
+       "file": "shaders/lib/lighting/forwardLighting.glsl",
+       "text": "void GetLighting(inout vec3 albedo, out vec3 shadow, vec3 viewPos, vec3 worldPos, vec3 normal, "
+      },
+      {
+       "file": "shaders/lib/lighting/forwardLighting.glsl",
+       "text": "albedo *= vanillaDiffuse * smoothLighting * smoothLighting;"
+      },
+      {
+       "file": "shaders/lib/lighting/forwardLighting.glsl",
+       "text": "vec3 blockLighting = blocklightCol * newLightmap * newLightmap;"
+      },
+      {
+       "file": "shaders/lib/lighting/forwardLighting.glsl",
+       "text": "albedo *= max(sceneLighting + blockLighting + emissiveLighting + nightVisionLighting + minLighting, vec3(0.0));"
+      },
+      {
+       "file": "shaders/lib/util/spaceConversion.glsl",
+       "text": "return mat3(gbufferModelViewInverse) * pos + gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "uniform float darknessLightFactor;"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);"
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "#include \"/lib/util/spaceConversion.glsl\""
+      },
+      {
+       "file": "shaders/program/composite.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/composite5.glsl",
+       "text": "void BSLTonemap(inout vec3 color) {"
+      },
+      {
+       "file": "shaders/program/composite5.glsl",
+       "text": "BSLTonemap(color);"
+      },
+      {
+       "file": "shaders/program/composite5.glsl",
+       "text": "Bloom(color, newTexCoord);"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "varying vec3 normal, binormal, tangent;"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_glowing.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_glowing.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_translucent.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_translucent.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_block.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_block.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured.glsl",
+       "text": "varying vec3 normal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "varying float mat;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "varying vec3 normal, binormal, tangent;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "uniform vec3 cameraPosition, previousCameraPosition;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "uniform mat4 gbufferModelView, gbufferPreviousModelView, gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/dh_water.glsl",
+       "text": "#include \"/lib/lighting/forwardLighting.glsl\""
+      },
+      {
+       "file": "shaders/lib/atmospherics/clouds.glsl",
+       "text": "noise *= sqrt(max(1.0 - length(planeCoord.xz) * 3.75, 0.0));"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "reflection.rgb = max(mix(skyReflection, reflection.rgb, reflection.a), vec3(0.0));"
+      },
+      {
+       "file": "shaders/program/gbuffers_block.glsl",
+       "text": "albedo.rgb = DrawEndPortal(worldPos, worldNormal, dither);"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "albedo.rgb += glint * glint;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_glowing.glsl",
+       "text": "albedo.rgb += glint * glint;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_translucent.glsl",
+       "text": "albedo.rgb += glint * glint;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.glsl",
+       "text": "albedo.rgb += glint * glint;"
+      }
+     ]
+    },
+    {
      "id": "bsl_v10.1.9",
      "name": "BSL v10.1.9",
-     "status": "testing",
+     "status": "live",
      "library": 1,
      "release": {
       "modrinthVersion": "UOovZBcu",
@@ -573,6 +1271,8 @@
       "projector images",
       "subsurface",
       "ambient override",
+      "absorbers",
+      "post-processing",
       "terrain",
       "entities",
       "block entities",
@@ -582,12 +1282,8 @@
       "particles",
       "Distant Horizons far glass"
      ],
-     "notes": "The full set through the shared library. GetLighting (lib/lighting/forwardLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves and plants (the pack's own subsurface values, kept before its settings clear them) and the ambient override, after the pack's own lighting. The held item takes the geometry normal, as the pack hands GetLighting none there. composite adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. Terrain, entities, block entities, the hand, water and stained glass, particles and composite move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Distant Horizons terrain and Voxy are left out.",
+     "notes": "The full set through the shared library. GetLighting (lib/lighting/forwardLighting.glsl) works out each light's direct light with its shadow, the colour of glass on the way and the projector picture, and light through leaves and plants (the pack's own subsurface values, kept before its settings clear them), just before the pack sums its own lighting. Absorbers (lights below 0) take from that light and the pack's block light together there, by one ratio for both. Then they dim everything on the surface, whatever lights it, down to a quarter at the centre of one at -1 and next to nothing at -4: sun, moon, sky, glow and ambient override at the end of GetLighting, the highlight through the shadow value it hands back, and in gbuffers_water the reflections and the water's own colour. With Advanced Materials on, the share the later pass adds reflections by is dimmed too. End portals and gateways, which skip GetLighting, are dimmed in gbuffers_block, and the enchantment glint Iris hands the pack on 26.3 is dimmed where the pack adds it. The separate glint pass of older versions is left alone. Luminary's light and the ambient override are added after the pack's own lighting. The held item takes the geometry normal, as the pack hands GetLighting none there. composite adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. composite5 takes the post-processing values: BSLTonemap applies exposure, saturation and contrast after the pack's own exposure and auto exposure and before its curve, and skips them at neutral values, and Bloom multiplies the pack's bloom strength, with the mix held at 1. Terrain, entities, block entities, the hand, water and stained glass, particles, composite and composite5 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, less what absorbers take of it, with no shadow, glass or projector maps. Absorbers leave the pack's own light on that glass alone. Far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. The bloom value does nothing while the pack's Disable Bloom is on. Distant Horizons terrain and Voxy are left out.",
      "requires": [
-      {
-       "file": "shaders/lang/en_US.lang",
-       "text": "option.ABOUT=BSL v10.1.9"
-      },
       {
        "file": "shaders/lib/lighting/forwardLighting.glsl",
        "text": "void GetLighting(inout vec3 albedo, out vec3 shadow, vec3 viewPos, vec3 worldPos, vec3 normal, "
@@ -595,6 +1291,14 @@
       {
        "file": "shaders/lib/lighting/forwardLighting.glsl",
        "text": "albedo *= vanillaDiffuse * smoothLighting * smoothLighting;"
+      },
+      {
+       "file": "shaders/lib/lighting/forwardLighting.glsl",
+       "text": "vec3 blockLighting = blocklightCol * newLightmap * newLightmap;"
+      },
+      {
+       "file": "shaders/lib/lighting/forwardLighting.glsl",
+       "text": "albedo *= max(sceneLighting + blockLighting + emissiveLighting + nightVisionLighting + minLighting, vec3(0.0));"
       },
       {
        "file": "shaders/lib/util/spaceConversion.glsl",
@@ -623,6 +1327,18 @@
       {
        "file": "shaders/program/composite.glsl",
        "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/composite5.glsl",
+       "text": "void BSLTonemap(inout vec3 color) {"
+      },
+      {
+       "file": "shaders/program/composite5.glsl",
+       "text": "BSLTonemap(color);"
+      },
+      {
+       "file": "shaders/program/composite5.glsl",
+       "text": "Bloom(color, newTexCoord);"
       },
       {
        "file": "shaders/program/gbuffers_water.glsl",
@@ -707,13 +1423,41 @@
       {
        "file": "shaders/program/dh_water.glsl",
        "text": "#include \"/lib/lighting/forwardLighting.glsl\""
+      },
+      {
+       "file": "shaders/entity.properties",
+       "text": "entity.10105=minecraft:ghast"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "reflection.rgb = max(mix(skyReflection, reflection.rgb, reflection.a), vec3(0.0));"
+      },
+      {
+       "file": "shaders/program/gbuffers_block.glsl",
+       "text": "albedo.rgb = DrawEndPortal(worldPos, worldNormal, dither);"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.glsl",
+       "text": "albedo.rgb += glint * glint;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_glowing.glsl",
+       "text": "albedo.rgb += glint * glint;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities_translucent.glsl",
+       "text": "albedo.rgb += glint * glint;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.glsl",
+       "text": "albedo.rgb += glint * glint;"
       }
      ]
     },
     {
      "id": "bsl_v10.1.8",
      "name": "BSL v10.1.8",
-     "status": "testing",
+     "status": "live",
      "release": {
       "modrinthVersion": "Y68yiql9",
       "versionNumber": "10.1.8",
@@ -732,6 +1476,8 @@
       "projector images",
       "subsurface",
       "ambient override",
+      "absorbers",
+      "post-processing",
       "terrain",
       "entities",
       "block entities",
@@ -741,7 +1487,7 @@
       "particles",
       "Distant Horizons far glass"
      ],
-     "notes": "The full set through the shared library. GetLighting (lib/lighting/forwardLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves and plants (the pack's own subsurface values, kept before its settings clear them) and the ambient override, after the pack's own lighting. The held item takes the geometry normal, as the pack hands GetLighting none there. composite adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. Terrain, entities, block entities, the hand, water and stained glass, particles and composite move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Distant Horizons terrain and Voxy are left out.",
+     "notes": "The full set through the shared library. GetLighting (lib/lighting/forwardLighting.glsl) works out each light's direct light with its shadow, the colour of glass on the way and the projector picture, and light through leaves and plants (the pack's own subsurface values, kept before its settings clear them), just before the pack sums its own lighting. Absorbers (lights below 0) take from that light and the pack's block light together there, by one ratio for both. Then they dim everything on the surface, whatever lights it, down to a quarter at the centre of one at -1 and next to nothing at -4: sun, moon, sky, glow and ambient override at the end of GetLighting, the highlight through the shadow value it hands back, and in gbuffers_water the reflections and the water's own colour. With Advanced Materials on, the share the later pass adds reflections by is dimmed too. End portals and gateways, which skip GetLighting, are dimmed in gbuffers_block. Luminary's light and the ambient override are added after the pack's own lighting. The held item takes the geometry normal, as the pack hands GetLighting none there. composite adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA. composite5 takes the post-processing values: BSLTonemap applies exposure, saturation and contrast after the pack's own exposure and auto exposure and before its curve, and skips them at neutral values, and Bloom multiplies the pack's bloom strength, with the mix held at 1. Terrain, entities, block entities, the hand, water and stained glass, particles, composite and composite5 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, less what absorbers take of it, with no shadow, glass or projector maps. Absorbers leave the pack's own light on that glass alone. Far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. The bloom value does nothing while the pack's Disable Bloom is on. Distant Horizons terrain and Voxy are left out.",
      "requires": [
       {
        "file": "shaders/lang/en_US.lang",
@@ -754,6 +1500,14 @@
       {
        "file": "shaders/lib/lighting/forwardLighting.glsl",
        "text": "albedo *= vanillaDiffuse * smoothLighting * smoothLighting;"
+      },
+      {
+       "file": "shaders/lib/lighting/forwardLighting.glsl",
+       "text": "vec3 blockLighting = blocklightCol * newLightmap * newLightmap;"
+      },
+      {
+       "file": "shaders/lib/lighting/forwardLighting.glsl",
+       "text": "albedo *= max(sceneLighting + blockLighting + emissiveLighting + nightVisionLighting + minLighting, vec3(0.0));"
       },
       {
        "file": "shaders/lib/util/spaceConversion.glsl",
@@ -782,6 +1536,18 @@
       {
        "file": "shaders/program/composite.glsl",
        "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/composite5.glsl",
+       "text": "void BSLTonemap(inout vec3 color) {"
+      },
+      {
+       "file": "shaders/program/composite5.glsl",
+       "text": "BSLTonemap(color);"
+      },
+      {
+       "file": "shaders/program/composite5.glsl",
+       "text": "Bloom(color, newTexCoord);"
       },
       {
        "file": "shaders/program/gbuffers_water.glsl",
@@ -866,6 +1632,14 @@
       {
        "file": "shaders/program/dh_water.glsl",
        "text": "#include \"/lib/lighting/forwardLighting.glsl\""
+      },
+      {
+       "file": "shaders/program/gbuffers_water.glsl",
+       "text": "reflection.rgb = max(mix(skyReflection, reflection.rgb, reflection.a), vec3(0.0));"
+      },
+      {
+       "file": "shaders/program/gbuffers_block.glsl",
+       "text": "albedo.rgb = DrawEndPortal(worldPos, worldNormal, dither);"
       }
      ],
      "library": 1
@@ -889,28 +1663,55 @@
    ],
    "releases": [
     {
-     "id": "solas_v3.9",
-     "name": "Solas v3.9",
-     "status": "testing",
+     "id": "solas_v3.10",
+     "name": "Solas v3.10",
+     "status": "live",
      "release": {
-      "modrinthVersion": "IsqhVpb8",
-      "versionNumber": "3.9",
-      "file": "Solas Shader V3.9.zip",
-      "sha1": "7130b2ef691aa90f117231ba9ab01e7f6fca6fab"
+      "modrinthVersion": "wRYuBRyE",
+      "versionNumber": "3.10",
+      "file": "Solas Shader V3.10.zip",
+      "sha1": "534929871c21c286619e15e3eecc5b6a8ebcd8ce"
      },
      "smokeTest": {
       "result": "pending"
      },
      "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
       "terrain",
       "entities",
-      "block entities"
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
      ],
-     "notes": "Surface light only, in gbuffersLighting() after the floodfill and vanilla diffuse. Terrain, entities and block entity programs move to #version 430 compatibility. Colorwheel left out.",
+     "notes": "The full set through the shared library. gbuffersLighting (lib/lighting/gbuffersLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves and plants (the pack's own subsurface values) and the ambient override, in linear colour next to the pack's own lighting. Absorbers take from that light and the pack's block light together, whether it comes from the lightmap, the pack's coloured light volume or a held light. Then they dim everything on the surface, whatever lights it, down to a quarter at the centre of one at -1 and next to nothing at -4: at the end of gbuffersLighting, in the share deferred1 adds generated reflections by, and for water and stained glass in gbuffers_water right before its fog, once its reflections and highlight are on. End portals and gateways, which skip gbuffersLighting, are dimmed in gbuffers_block. Particles have no normal and are lit from every side. composite1 adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA, whether or not the pack's own fogs are on; past water and stained glass they are tinted as the pack tints its own fog, and they end at an entity drawn over either, as its fog does, but not at a held block. 3.10 leaves composite1 out when those fogs are off, so shaders.properties keeps it on. composite14 applies exposure, saturation and contrast right before the tonemap, and getBloom (lib/post/getBloom.glsl) takes the bloom strength. Terrain, entities, block entities, the hand, water and stained glass, particles, composite1 and composite14 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Nothing is put into the pack's own light volume. Distant Horizons terrain, Voxy, Colorwheel, weather and lines are left out.",
      "requires": [
       {
        "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "void gbuffersLighting(in vec4 color, inout vec4 albedo, in vec3 screenPos, in vec3 viewPos, in vec3 worldPos, in vec3 newNormal, inout vec3 shadow, in vec2 lightmap, "
+      },
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "in float subsurface, in float emission, in float smoothness, in float metalness, in float f0, in float parallaxShadow) {"
+      },
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
        "text": "vec3 worldNormal = normalize(ToWorld(newNormal * 100000000.0));"
+      },
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "vec3 blockLighting = blockLightCol * blockLightMap * (1.0 - emission);"
       },
       {
        "file": "shaders/lib/lighting/gbuffersLighting.glsl",
@@ -921,22 +1722,601 @@
        "text": "vec3 diffuseAlbedo = albedo.rgb * (1.0 - metalness);"
       },
       {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "diffuseAlbedo *= sceneLighting + blockLighting + emission * EMISSION_STRENGTH + lightningFlash;"
+      },
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "albedo.rgb = pow(max(finalColor, vec3(0.0)), vec3(1.0 / 2.2));"
+      },
+      {
        "file": "shaders/lib/util/ToWorld.glsl",
        "text": "return mat3(gbufferModelViewInverse) * viewPos + gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/lib/util/ToView.glsl",
+       "text": "viewPos = gbufferProjectionInverse * viewPos;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_terrain.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/programs/gbuffers_terrain.glsl",
+       "text": "in vec3 normal, binormal, tangent;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_terrain.glsl",
+       "text": "uniform int frameCounter;"
       },
       {
        "file": "shaders/programs/gbuffers_terrain.glsl",
        "text": "uniform vec3 cameraPosition;"
       },
       {
+       "file": "shaders/programs/gbuffers_terrain.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_entities.glsl",
+       "text": "#define GBUFFERS_ENTITIES"
+      },
+      {
+       "file": "shaders/programs/gbuffers_entities.glsl",
+       "text": "in vec3 normal;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_entities.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
        "file": "shaders/programs/gbuffers_entities.glsl",
        "text": "uniform vec3 cameraPosition;"
       },
       {
+       "file": "shaders/programs/gbuffers_entities.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "#define GBUFFERS_BLOCK"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "in vec3 normal;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
        "file": "shaders/programs/gbuffers_block.glsl",
        "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_hand.glsl",
+       "text": "#define GBUFFERS_HAND"
+      },
+      {
+       "file": "shaders/programs/gbuffers_hand.glsl",
+       "text": "in vec3 normal;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_hand.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_hand.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_hand.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_water.glsl",
+       "text": "#define GBUFFERS_WATER"
+      },
+      {
+       "file": "shaders/programs/gbuffers_water.glsl",
+       "text": "in vec3 normal, binormal, tangent;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_water.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_water.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_water.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_textured.glsl",
+       "text": "#define GBUFFERS_TEXTURED"
+      },
+      {
+       "file": "shaders/programs/gbuffers_textured.glsl",
+       "text": "in vec3 normal;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_textured.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_textured.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_textured.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "#define DH_WATER"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "in vec3 normal, binormal, tangent;"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "flat in int mat;"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "mat = 10001;"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "#include \"/lib/lighting/gbuffersLighting.glsl\""
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "#if defined VL || defined LPV_FOG || defined NETHER_SMOKE"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform float blindFactor, nightVision;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform float darknessFactor;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform vec3 skyColor, cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform sampler2D colortex1;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform sampler2D depthtex0, depthtex1;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform sampler2D dhDepthTex0, dhDepthTex1;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform mat4 gbufferProjectionInverse;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "#include \"/lib/util/ToView.glsl\""
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "#include \"/lib/util/ToWorld.glsl\""
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "computeVolumetricLight(color, translucent, blueNoiseDither);"
+      },
+      {
+       "file": "shaders/programs/composite.glsl",
+       "text": "color = pow(color, vec3(2.2));"
+      },
+      {
+       "file": "shaders/programs/composite14.glsl",
+       "text": "getBloom(color, texCoord, z1);"
+      },
+      {
+       "file": "shaders/programs/composite14.glsl",
+       "text": "color = Uncharted2Tonemap(color * TONEMAP_BRIGHTNESS) / Uncharted2Tonemap(vec3(TONEMAP_WHITE_THRESHOLD));"
+      },
+      {
+       "file": "shaders/programs/composite14.glsl",
+       "text": "#include \"/lib/post/getBloom.glsl\""
+      },
+      {
+       "file": "shaders/lib/post/getBloom.glsl",
+       "text": "color = mix(color, blur, 0.25 * bloomStrength);"
+      },
+      {
+       "file": "shaders/lib/post/getBloom.glsl",
+       "text": "vec3 strengthFactor = pow(vec3(0.2 * bloomStrength), bloomContrast);"
+      },
+      {
+       "file": "shaders/clrwl_gbuffers.fsh",
+       "text": "#define GBUFFERS_TERRAIN_COLORWHEEL"
+      },
+      {
+       "file": "shaders/clrwl_gbuffers_translucent.fsh",
+       "text": "#define GBUFFERS_WATER_COLORWHEEL"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "out float averageDepth;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform sampler2D colortex3;"
+      },
+      {
+       "file": "shaders/lib/atmosphere/volumetrics.glsl",
+       "text": "if (mat > 0.24 && mat < 0.26) z1 = z0;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "if (blockEntityId == 9999) {"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "vec3 worldPos = ToWorld(viewPos);"
       }
-     ]
+     ],
+     "library": 1
+    },
+    {
+     "id": "solas_v3.9",
+     "name": "Solas v3.9",
+     "status": "live",
+     "release": {
+      "modrinthVersion": "IsqhVpb8",
+      "versionNumber": "3.9",
+      "file": "Solas Shader V3.9.zip",
+      "sha1": "7130b2ef691aa90f117231ba9ab01e7f6fca6fab"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
+      "terrain",
+      "entities",
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
+     ],
+     "notes": "The full set through the shared library. gbuffersLighting (lib/lighting/gbuffersLighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves and plants (the pack's own subsurface values) and the ambient override, in linear colour next to the pack's own lighting. Absorbers take from that light and the pack's block light together, whether it comes from the lightmap, the pack's coloured light volume or a held light. Then they dim everything on the surface, whatever lights it, down to a quarter at the centre of one at -1 and next to nothing at -4: at the end of gbuffersLighting, in the share deferred1 adds generated reflections by, and for water and stained glass in gbuffers_water right before its fog, once its reflections and highlight are on. End portals and gateways, which skip gbuffersLighting, are dimmed in gbuffers_block. Particles have no normal and are lit from every side. composite1 adds the glow and the beams in the air, in linear colour before bloom, tonemapping and TAA, whether or not the pack's own fogs are on; past water and stained glass they are tinted as the pack tints its own fog. composite14 applies exposure, saturation and contrast right before the tonemap, and getBloom (lib/post/getBloom.glsl) takes the bloom strength. Terrain, entities, block entities, the hand, water and stained glass, particles, composite1 and composite14 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour and at full strength, as Photon's far glass does, with no shadow, glass or projector maps; far water takes none, as in Photon. dh_water moves to #version 430 compatibility in every dimension. Nothing is put into the pack's own light volume. Distant Horizons terrain, Voxy, Colorwheel, weather and lines are left out.",
+     "requires": [
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "void gbuffersLighting(in vec4 color, inout vec4 albedo, in vec3 screenPos, in vec3 viewPos, in vec3 worldPos, in vec3 newNormal, inout vec3 shadow, in vec2 lightmap, "
+      },
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "in float subsurface, in float emission, in float smoothness, in float metalness, in float f0, in float parallaxShadow) {"
+      },
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "vec3 worldNormal = normalize(ToWorld(newNormal * 100000000.0));"
+      },
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "vec3 blockLighting = blockLightCol * blockLightMap * (1.0 - emission);"
+      },
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "albedo.rgb = pow(albedo.rgb, vec3(2.2));"
+      },
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "vec3 diffuseAlbedo = albedo.rgb * (1.0 - metalness);"
+      },
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "diffuseAlbedo *= sceneLighting + blockLighting + emission * EMISSION_STRENGTH + lightningFlash;"
+      },
+      {
+       "file": "shaders/lib/lighting/gbuffersLighting.glsl",
+       "text": "albedo.rgb = pow(max(finalColor, vec3(0.0)), vec3(1.0 / 2.2));"
+      },
+      {
+       "file": "shaders/lib/util/ToWorld.glsl",
+       "text": "return mat3(gbufferModelViewInverse) * viewPos + gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/lib/util/ToView.glsl",
+       "text": "viewPos = gbufferProjectionInverse * viewPos;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_terrain.glsl",
+       "text": "#define GBUFFERS_TERRAIN"
+      },
+      {
+       "file": "shaders/programs/gbuffers_terrain.glsl",
+       "text": "in vec3 normal, binormal, tangent;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_terrain.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_terrain.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_terrain.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_entities.glsl",
+       "text": "#define GBUFFERS_ENTITIES"
+      },
+      {
+       "file": "shaders/programs/gbuffers_entities.glsl",
+       "text": "in vec3 normal;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_entities.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_entities.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_entities.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "#define GBUFFERS_BLOCK"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "in vec3 normal;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_hand.glsl",
+       "text": "#define GBUFFERS_HAND"
+      },
+      {
+       "file": "shaders/programs/gbuffers_hand.glsl",
+       "text": "in vec3 normal;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_hand.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_hand.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_hand.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_water.glsl",
+       "text": "#define GBUFFERS_WATER"
+      },
+      {
+       "file": "shaders/programs/gbuffers_water.glsl",
+       "text": "in vec3 normal, binormal, tangent;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_water.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_water.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_water.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_textured.glsl",
+       "text": "#define GBUFFERS_TEXTURED"
+      },
+      {
+       "file": "shaders/programs/gbuffers_textured.glsl",
+       "text": "in vec3 normal;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_textured.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_textured.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/gbuffers_textured.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "#define DH_WATER"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "in vec3 normal, binormal, tangent;"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "flat in int mat;"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "mat = 10001;"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/dh_water.glsl",
+       "text": "#include \"/lib/lighting/gbuffersLighting.glsl\""
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "#if defined VL || defined LPV_FOG || defined NETHER_SMOKE"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform float blindFactor, nightVision;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform float darknessFactor;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform vec3 skyColor, cameraPosition;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform sampler2D colortex1;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform sampler2D depthtex0, depthtex1;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform sampler2D dhDepthTex0, dhDepthTex1;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform mat4 gbufferProjectionInverse;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "#include \"/lib/util/ToView.glsl\""
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "#include \"/lib/util/ToWorld.glsl\""
+      },
+      {
+       "file": "shaders/programs/composite1.glsl",
+       "text": "computeVolumetricLight(color, translucent, blueNoiseDither);"
+      },
+      {
+       "file": "shaders/programs/composite.glsl",
+       "text": "color = pow(color, vec3(2.2));"
+      },
+      {
+       "file": "shaders/programs/composite14.glsl",
+       "text": "getBloom(color, texCoord, z1);"
+      },
+      {
+       "file": "shaders/programs/composite14.glsl",
+       "text": "color = Uncharted2Tonemap(color * TONEMAP_BRIGHTNESS) / Uncharted2Tonemap(vec3(TONEMAP_WHITE_THRESHOLD));"
+      },
+      {
+       "file": "shaders/programs/composite14.glsl",
+       "text": "#include \"/lib/post/getBloom.glsl\""
+      },
+      {
+       "file": "shaders/lib/post/getBloom.glsl",
+       "text": "color = mix(color, blur, 0.25 * bloomStrength);"
+      },
+      {
+       "file": "shaders/lib/post/getBloom.glsl",
+       "text": "vec3 strengthFactor = pow(vec3(0.2 * bloomStrength), bloomContrast);"
+      },
+      {
+       "file": "shaders/clrwl_gbuffers.fsh",
+       "text": "#define GBUFFERS_TERRAIN_COLORWHEEL"
+      },
+      {
+       "file": "shaders/clrwl_gbuffers_translucent.fsh",
+       "text": "#define GBUFFERS_WATER_COLORWHEEL"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "if (blockEntityId == 9999) {"
+      },
+      {
+       "file": "shaders/programs/gbuffers_block.glsl",
+       "text": "vec3 worldPos = ToWorld(viewPos);"
+      }
+     ],
+     "library": 1
     }
    ]
   },
@@ -959,7 +2339,7 @@
     {
      "id": "bliss_v2.1.2",
      "name": "Bliss v2.1.2",
-     "status": "testing",
+     "status": "live",
      "release": {
       "modrinthVersion": "kC2Y8q1P",
       "versionNumber": "2.1.2",
@@ -970,17 +2350,43 @@
       "result": "pending"
      },
      "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
       "terrain",
       "entities",
       "block entities",
+      "translucent entities",
       "hand",
-      "Distant Horizons terrain"
+      "water and stained glass",
+      "particles",
+      "Distant Horizons terrain",
+      "Distant Horizons far glass"
      ],
-     "notes": "Surface light only, added to blockLightColor in the deferred lighting pass (dimensions/composite1.fsh) with the pack's exposure factor. The three composite2 wrappers move to #version 430 compatibility.",
+     "notes": "The full set through the shared library. luminaryLighting (lib/diffuse_lighting.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, and light through leaves and plants, at the strength of the pack's own block light, autoBrightness included; absorbers take their share of it and of the pack's block light together. Then they dim everything on the surface, whatever lights it, down to a quarter at the centre of one at -1 and next to nothing at -4: the caller multiplies the lit surface by what luminaryLighting hands back, reflections and glow included. The deferred pass (dimensions/composite1.fsh, run by composite2) uses it for terrain, entities, block entities, the hand and Distant Horizons terrain, with the ambient override; grass and flowers take light like the ground under them, as they take the sky's. dimensions/all_translucent.fsh uses it for water, stained glass, the translucent hand and, with the pack's Translucent Entities setting on, translucent entities and block entities; dimensions/all_particles.fsh for particles, which have no normal and are lit from every side. dimensions/composite3.fsh (run by composite4) adds the glow and the beams in the air, in linear colour before bloom, exposure and tonemapping, and composite1.fsh adds the part behind glass and water; neither draws under lava. Both also dim the pack's own fog inside absorbers with light in the air (luminaryFogLeft), as its auto exposure would make that fog, the light in water and the air behind glass glow in the dark. dimensions/composite11.fsh (run by composite12) scales the bloom and the bloomy fog by the bloom value and puts exposure, saturation and contrast on after the pack's exposure and before its tonemap. Distant Horizons far glass takes the ambient override only, in dimensions/DH_translucent.fsh, with no shadow, glass or projector maps; far water takes none, as in Photon. Absorbers dim far water and glass there, as they dim the far terrain. composite2, composite4, composite12, gbuffers_water, gbuffers_hand_water, gbuffers_block_translucent, gbuffers_entities_translucent, gbuffers_textured, gbuffers_textured_lit and dh_water move to #version 430 compatibility in every dimension. Lines, rain, block cracks, beacon beams and glowing eyes are left out. The water surface has no colour of its own in this pack unless Vanilla-like water is on, so light shows on what is under it and not on the surface. In the Overworld, with Distant Horizons, the coloured light volume, coloured translucent shadows and specular reflections all on, the deferred pass leaves the glass maps out, so there are no coloured glass shadows on solids there.",
      "requires": [
       {
        "file": "shaders/dimensions/composite1.fsh",
-       "text": "Indirect_lighting += blockLightColor;"
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "flat varying float exposure;"
       },
       {
        "file": "shaders/dimensions/composite1.fsh",
@@ -992,11 +2398,43 @@
       },
       {
        "file": "shaders/dimensions/composite1.fsh",
-       "text": "flat varying float exposure;"
+       "text": "vec3 FlatNormals = normalAndAO.rgb * 2.0 - 1.0;"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "float LabSSS = clamp((-65.0 + SpecularTex.z * 255.0) / 190.0 ,0.0,1.0);"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "bool isLeaf = abs(opaqueMasks-0.55) <0.01;"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "bool isGrass = abs(opaqueMasks-0.60) < 0.01;"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "vec3 AO = vec3(1.0);"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "vec3 Absorbtion = vec3(1.0);"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "float DH_depth0 = texture2D(dhDepthTex,texcoord).x;"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "Indirect_lighting += blockLightColor;"
       },
       {
        "file": "shaders/dimensions/composite1.fsh",
        "text": "gl_FragData[0].rgb = (Indirect_lighting + Direct_lighting) * albedo;"
+      },
+      {
+       "file": "shaders/dimensions/composite1.vsh",
+       "text": "exposure = texelFetch2D(colortex4,ivec2(10,37),0).r;"
       },
       {
        "file": "shaders/lib/diffuse_lighting.glsl",
@@ -1005,8 +2443,121 @@
       {
        "file": "shaders/dimensions/all_solid.fsh",
        "text": "vec4 data1 = clamp( encode(viewToWorld(normal), PackLightmaps), 0.0, 1.0);"
+      },
+      {
+       "file": "shaders/dimensions/all_solid.fsh",
+       "text": "gl_FragData[2] = vec4(FlatNormals * 0.5 + 0.5, VanillaAO);"
+      },
+      {
+       "file": "shaders/dimensions/all_translucent.fsh",
+       "text": "vec3 feetPlayerPos = mat3(gbufferModelViewInverse) * viewPos;"
+      },
+      {
+       "file": "shaders/dimensions/all_translucent.fsh",
+       "text": "varying vec3 flatnormal;"
+      },
+      {
+       "file": "shaders/dimensions/all_translucent.fsh",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/dimensions/all_translucent.fsh",
+       "text": "flat varying float exposure;"
+      },
+      {
+       "file": "shaders/dimensions/all_translucent.fsh",
+       "text": "vec3 FinalColor = (Indirect_lighting + Direct_lighting) * Albedo;"
+      },
+      {
+       "file": "shaders/dimensions/all_particles.fsh",
+       "text": "vec3 feetPlayerPos = mat3(gbufferModelViewInverse) * viewPos;"
+      },
+      {
+       "file": "shaders/dimensions/all_particles.fsh",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/dimensions/all_particles.fsh",
+       "text": "flat varying float exposure;"
+      },
+      {
+       "file": "shaders/dimensions/all_particles.fsh",
+       "text": "gl_FragData[0].rgb = (Indirect_lighting + Direct_lighting) * Albedo;"
+      },
+      {
+       "file": "shaders/dimensions/composite3.fsh",
+       "text": "vec3 p3 = mat3(gbufferModelViewInverse) * fragpos + gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/dimensions/composite3.fsh",
+       "text": "uniform sampler2D colortex4;"
+      },
+      {
+       "file": "shaders/dimensions/composite3.fsh",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/dimensions/composite3.fsh",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/dimensions/composite3.fsh",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/dimensions/composite3.fsh",
+       "text": "uniform float darknessLightFactor;"
+      },
+      {
+       "file": "shaders/dimensions/composite11.fsh",
+       "text": "col = (mix(col, bloom, VL_abs) + bloom * lightScat) * exposure.rgb;"
+      },
+      {
+       "file": "shaders/dimensions/composite11.fsh",
+       "text": "col = LinearTosRGB(TONEMAP(col));"
+      },
+      {
+       "file": "shaders/dimensions/DH_translucent.fsh",
+       "text": "varying vec4 normals_and_materials;"
+      },
+      {
+       "file": "shaders/dimensions/DH_translucent.fsh",
+       "text": "uniform sampler2D colortex4;"
+      },
+      {
+       "file": "shaders/dimensions/DH_translucent.fsh",
+       "text": "vec3 playerPos = mat3(gbufferModelViewInverse) * viewPos + gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/dimensions/DH_translucent.fsh",
+       "text": "bool iswater = isWater > 0;"
+      },
+      {
+       "file": "shaders/dimensions/DH_translucent.vsh",
+       "text": "normals_and_materials = vec4(normalize(gl_Normal), 1.0);"
+      },
+      {
+       "file": "shaders/lib/projections.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/dimensions/deferred.fsh",
+       "text": "gl_FragData[0] = vec4(exposure, avgBrightness, avgL2,1.0);"
+      },
+      {
+       "file": "shaders/dimensions/composite1.fsh",
+       "text": "float z0 = texture2D(depthtex0,texcoord).x;"
+      },
+      {
+       "file": "shaders/dimensions/DH_translucent.fsh",
+       "text": "vec3 FinalColor = (Indirect_lighting + Direct_lighting) * Albedo;"
+      },
+      {
+       "file": "shaders/dimensions/composite3.fsh",
+       "text": "color.rgb = mix(vec3(1.0) * clamp(WsunVec.y,0,1) * pow(normalize(np3).y*0.3+0.7,1.5) * maxAbsorb, color.rgb * thresholdAbsorbedColor, clamp(fogfade,0.0,1.0));"
       }
-     ]
+     ],
+     "library": 1
     }
    ]
   },
@@ -1029,7 +2580,8 @@
     {
      "id": "makeup_9.6b",
      "name": "MakeUp 9.6b",
-     "status": "testing",
+     "status": "live",
+     "library": 1,
      "release": {
       "modrinthVersion": "lmC9ppNR",
       "versionNumber": "9.6b",
@@ -1037,29 +2589,30 @@
       "sha1": "a9c8a6e6282baa102002a59a848430346ea81996"
      },
      "smokeTest": {
-      "result": "pending",
-      "luminary": "0.19.0",
-      "notes": "The same edits as makeup_9.6. Told apart from 9.6 by its version line."
+      "result": "pending"
      },
      "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
       "terrain",
       "entities",
-      "block entities"
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
      ],
-     "notes": "Surface light only, added to realLight in common/solid_blocks_fragment.glsl, with the position rebuilt from the fragment's depth. Terrain, entities and block entity programs move to #version 430 compatibility.",
+     "notes": "The full set through the shared library. luminaryLight (end of lib/basic_utils.glsl) works out each light's direct light with its shadow, glass colour and projector picture, light through leaves and the ambient override, and adds them to realLight in common/solid_blocks_fragment.glsl and water_blocks_fragment.glsl. Absorbers take from that and the pack's block light there, then dim the whole surface, the reflections in lib/water.glsl and the pack's haze in front (src/finalcolor.glsl, composite), which its auto exposure would make glow. With the camera in lava or powder snow they do nothing, as that exposure would brighten the pack's fixed colour. composite adds the glow and beams in the air, against the pack's exposure so they show the same by day and by night, composite1 takes the bloom strength, final exposure, saturation and contrast. gbuffers_terrain, entities, entities_glowing, block, hand, hand_water, textured, water, composite, composite1 and final move to #version 430 compatibility in the root and world folders, dh_water in the world folders. Glowing entities are dimmed but take no light. Far glass takes the ambient override only. Left out: Distant Horizons terrain, far water, Voxy, clouds, weather, beams and the separate glint pass. Told from 9.6a and 9.6 by its version line.",
      "requires": [
-      {
-       "file": "shaders/common/solid_blocks_fragment.glsl",
-       "text": "uniform float viewWidth;"
-      },
-      {
-       "file": "shaders/common/solid_blocks_fragment.glsl",
-       "text": "uniform float viewHeight;"
-      },
-      {
-       "file": "shaders/common/solid_blocks_fragment.glsl",
-       "text": "uniform mat4 gbufferProjectionInverse;"
-      },
       {
        "file": "shaders/common/solid_blocks_fragment.glsl",
        "text": "uniform mat4 gbufferModelViewInverse;"
@@ -1070,7 +2623,63 @@
       },
       {
        "file": "shaders/common/solid_blocks_fragment.glsl",
-       "text": "blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * 0.125);"
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "varying vec3 candleColor;"
+      },
+      {
+       "file": "shaders/src/position_vertex.glsl",
+       "text": "vec4 viewPosition = gl_ModelViewMatrix * gl_Vertex;"
+      },
+      {
+       "file": "shaders/src/light_vertex.glsl",
+       "text": "vec3 normal = gl_NormalMatrix * gl_Normal;"
+      },
+      {
+       "file": "shaders/common/water_blocks_fragment.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/common/water_blocks_fragment.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/common/water_blocks_fragment.glsl",
+       "text": "varying vec3 fragposition;"
+      },
+      {
+       "file": "shaders/common/water_blocks_fragment.glsl",
+       "text": "varying vec3 waterNormal;"
+      },
+      {
+       "file": "shaders/common/solid_dh_water_fragment.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/common/solid_dh_water_fragment.glsl",
+       "text": "varying vec3 fragposition;"
+      },
+      {
+       "file": "shaders/common/composite_fragment.glsl",
+       "text": "varying float exposure;"
+      },
+      {
+       "file": "shaders/common/composite_fragment.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/common/composite_fragment.glsl",
+       "text": "float linearDepth = ld(d);"
+      },
+      {
+       "file": "shaders/common/final_fragment.glsl",
+       "text": "varying float exposure;"
       },
       {
        "file": "shaders/lang/en_US.lang",
@@ -1081,7 +2690,8 @@
     {
      "id": "makeup_9.6a",
      "name": "MakeUp 9.6a",
-     "status": "testing",
+     "status": "live",
+     "library": 1,
      "release": {
       "modrinthVersion": "vXV151ey",
       "versionNumber": "9.6a",
@@ -1089,29 +2699,30 @@
       "sha1": "15a581d5aa92cad742c079dd768aae59e0cd379a"
      },
      "smokeTest": {
-      "result": "pending",
-      "luminary": "0.19.0",
-      "notes": "The same edits as makeup_9.6. Told apart from 9.6 by its version line."
+      "result": "pending"
      },
      "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
       "terrain",
       "entities",
-      "block entities"
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
      ],
-     "notes": "Surface light only, added to realLight in common/solid_blocks_fragment.glsl, with the position rebuilt from the fragment's depth. Terrain, entities and block entity programs move to #version 430 compatibility.",
+     "notes": "The full set through the shared library. luminaryLight (end of lib/basic_utils.glsl) works out each light's direct light with its shadow, glass colour and projector picture, light through leaves and the ambient override, and adds them to realLight in common/solid_blocks_fragment.glsl and water_blocks_fragment.glsl. Absorbers take from that and the pack's block light there, then dim the whole surface, the reflections in lib/water.glsl and the pack's haze in front (src/finalcolor.glsl, composite), which its auto exposure would make glow. With the camera in lava or powder snow they do nothing, as that exposure would brighten the pack's fixed colour. composite adds the glow and beams in the air, against the pack's exposure so they show the same by day and by night, composite1 takes the bloom strength, final exposure, saturation and contrast. gbuffers_terrain, entities, entities_glowing, block, hand, hand_water, textured, water, composite, composite1 and final move to #version 430 compatibility in the root and world folders, dh_water in the world folders. Glowing entities are dimmed but take no light. Far glass takes the ambient override only. Left out: Distant Horizons terrain, far water, Voxy, clouds, weather, beams and the separate glint pass. The same edits as 9.6b. Told from 9.6b and 9.6 by its version line.",
      "requires": [
-      {
-       "file": "shaders/common/solid_blocks_fragment.glsl",
-       "text": "uniform float viewWidth;"
-      },
-      {
-       "file": "shaders/common/solid_blocks_fragment.glsl",
-       "text": "uniform float viewHeight;"
-      },
-      {
-       "file": "shaders/common/solid_blocks_fragment.glsl",
-       "text": "uniform mat4 gbufferProjectionInverse;"
-      },
       {
        "file": "shaders/common/solid_blocks_fragment.glsl",
        "text": "uniform mat4 gbufferModelViewInverse;"
@@ -1122,7 +2733,63 @@
       },
       {
        "file": "shaders/common/solid_blocks_fragment.glsl",
-       "text": "blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * 0.125);"
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "varying vec3 candleColor;"
+      },
+      {
+       "file": "shaders/src/position_vertex.glsl",
+       "text": "vec4 viewPosition = gl_ModelViewMatrix * gl_Vertex;"
+      },
+      {
+       "file": "shaders/src/light_vertex.glsl",
+       "text": "vec3 normal = gl_NormalMatrix * gl_Normal;"
+      },
+      {
+       "file": "shaders/common/water_blocks_fragment.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/common/water_blocks_fragment.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/common/water_blocks_fragment.glsl",
+       "text": "varying vec3 fragposition;"
+      },
+      {
+       "file": "shaders/common/water_blocks_fragment.glsl",
+       "text": "varying vec3 waterNormal;"
+      },
+      {
+       "file": "shaders/common/solid_dh_water_fragment.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/common/solid_dh_water_fragment.glsl",
+       "text": "varying vec3 fragposition;"
+      },
+      {
+       "file": "shaders/common/composite_fragment.glsl",
+       "text": "varying float exposure;"
+      },
+      {
+       "file": "shaders/common/composite_fragment.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/common/composite_fragment.glsl",
+       "text": "float linearDepth = ld(d);"
+      },
+      {
+       "file": "shaders/common/final_fragment.glsl",
+       "text": "varying float exposure;"
       },
       {
        "file": "shaders/lang/en_US.lang",
@@ -1132,8 +2799,9 @@
     },
     {
      "id": "makeup_9.6",
-     "name": "MakeUp 9.6 or 9.6b",
-     "status": "testing",
+     "name": "MakeUp 9.6",
+     "status": "live",
+     "library": 1,
      "release": {
       "modrinthVersion": "t4YRxQug",
       "versionNumber": "9.6",
@@ -1141,29 +2809,30 @@
       "sha1": "e2a930f1ffb7ca6a56cf466c13c9e36193425a38"
      },
      "smokeTest": {
-      "result": "pending",
-      "luminary": "0.19.0",
-      "notes": "Was built into the 0.19.0 test jars. Now in the online list only, in testing until the tester confirms it matches Photon. Patches MakeUp - Ultra Fast 9.6b too."
+      "result": "pending"
      },
      "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
       "terrain",
       "entities",
-      "block entities"
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
      ],
-     "notes": "Surface light only, added to realLight in common/solid_blocks_fragment.glsl, with the position rebuilt from the fragment's depth. Terrain, entities and block entity programs move to #version 430 compatibility.",
+     "notes": "The full set through the shared library. luminaryLight (end of lib/basic_utils.glsl) works out each light's direct light with its shadow, glass colour and projector picture, light through leaves and the ambient override, and adds them to realLight in common/solid_blocks_fragment.glsl and water_blocks_fragment.glsl. Absorbers take from that and the pack's block light there, then dim the whole surface, the reflections in lib/water.glsl and the pack's haze in front (src/finalcolor.glsl, composite), which its auto exposure would make glow. With the camera in lava or powder snow they do nothing, as that exposure would brighten the pack's fixed colour. composite adds the glow and beams in the air, against the pack's exposure so they show the same by day and by night, composite1 takes the bloom strength, final exposure, saturation and contrast. gbuffers_terrain, entities, entities_glowing, block, hand, hand_water, textured, water, composite, composite1 and final move to #version 430 compatibility in the root and world folders, dh_water in the world folders. Glowing entities are dimmed but take no light. Far glass takes the ambient override only. Left out: Distant Horizons terrain, far water, Voxy, clouds, weather, beams and the separate glint pass. The same edits as 9.6b. 9.6a and 9.6b hold its version line too, so a line of lib/blur.glsl they changed tells it apart.",
      "requires": [
-      {
-       "file": "shaders/common/solid_blocks_fragment.glsl",
-       "text": "uniform float viewWidth;"
-      },
-      {
-       "file": "shaders/common/solid_blocks_fragment.glsl",
-       "text": "uniform float viewHeight;"
-      },
-      {
-       "file": "shaders/common/solid_blocks_fragment.glsl",
-       "text": "uniform mat4 gbufferProjectionInverse;"
-      },
       {
        "file": "shaders/common/solid_blocks_fragment.glsl",
        "text": "uniform mat4 gbufferModelViewInverse;"
@@ -1174,7 +2843,71 @@
       },
       {
        "file": "shaders/common/solid_blocks_fragment.glsl",
-       "text": "blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * 0.125);"
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/common/solid_blocks_fragment.glsl",
+       "text": "varying vec3 candleColor;"
+      },
+      {
+       "file": "shaders/src/position_vertex.glsl",
+       "text": "vec4 viewPosition = gl_ModelViewMatrix * gl_Vertex;"
+      },
+      {
+       "file": "shaders/src/light_vertex.glsl",
+       "text": "vec3 normal = gl_NormalMatrix * gl_Normal;"
+      },
+      {
+       "file": "shaders/common/water_blocks_fragment.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/common/water_blocks_fragment.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/common/water_blocks_fragment.glsl",
+       "text": "varying vec3 fragposition;"
+      },
+      {
+       "file": "shaders/common/water_blocks_fragment.glsl",
+       "text": "varying vec3 waterNormal;"
+      },
+      {
+       "file": "shaders/common/solid_dh_water_fragment.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/common/solid_dh_water_fragment.glsl",
+       "text": "varying vec3 fragposition;"
+      },
+      {
+       "file": "shaders/common/composite_fragment.glsl",
+       "text": "varying float exposure;"
+      },
+      {
+       "file": "shaders/common/composite_fragment.glsl",
+       "text": "uniform int isEyeInWater;"
+      },
+      {
+       "file": "shaders/common/composite_fragment.glsl",
+       "text": "float linearDepth = ld(d);"
+      },
+      {
+       "file": "shaders/common/final_fragment.glsl",
+       "text": "varying float exposure;"
+      },
+      {
+       "file": "shaders/lang/en_US.lang",
+       "text": "value.ACERCADE.0=v.9.6"
+      },
+      {
+       "file": "shaders/lib/blur.glsl",
+       "text": "blurSample += texture2D(image, coords + offset, -2.0).rgb;"
       }
      ]
     }
@@ -1270,6 +3003,334 @@
    ],
    "releases": [
     {
+     "id": "sdv_1.3.9.h2",
+     "name": "Super Duper Vanilla 1.3.9.h2",
+     "status": "live",
+     "release": {
+      "modrinthVersion": "m7R51bAE",
+      "versionNumber": "1.3.9.h2",
+      "file": "superDuperVanilla.zip",
+      "sha1": "fbe234a362bdfad799fb0a2f40e3cf968964f032"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
+      "terrain",
+      "entities",
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
+     ],
+     "notes": "The full set through the shared library. complexShadingForward (lib/lighting/complexShadingForward.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves and plants (the pack's own material.ss) and the ambient override, right after the pack's block light and baked ambient occlusion. Lights below 0 take from that light and from the pack's block light there. Then they dim everything on the surface, whatever lights it, down to a quarter at the centre of one at -1 and next to nothing at -4: at the end of complexShadingForward and basicShadingForward, and in deferred1 and composite for the reflections and bounced light complexShadingDeferred adds. basicShadingForward (lib/lighting/basicShadingForward.glsl) does the same for particles, lit from every side, with their position taken from the depth. Flames and other particles the pack draws at full glow, and end portals, skip that lighting, so gbuffers_particles and gbuffers_block dim them there. So does the enchantment glint Iris hands the pack on 26.3, where the pack adds it. composite adds the glow and the beams in the air after fog and clouds, in linear colour before TAA, bloom and tonemapping, hidden by blindness and darkness as the scene is and left out under lava. composite12 multiplies the pack's bloom strength by Luminary's, leaving the lens flare as it is with bloom off, and composite14 puts exposure, saturation and contrast on right before the tonemap, after auto exposure and vignette. A colour past the pack's white point stays at full brightness, as the pack's tonemap turns a strong red, green or blue black, and very bright light is held at 15.5, where its gamma curve peaks. Terrain, entities, block entities, the hand, water and stained glass, particles, deferred1, composite, composite12 and composite14 move to #version 430 compatibility in every dimension folder, including the Dimensional Doors and wildcard ones (world-2, world-3, world-4, world999). Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour, with no shadow, glass or projector maps; far water takes none. dh_water moves to #version 430 compatibility in every dimension folder. Voxy's passes, Distant Horizons terrain, Colorwheel's programs, the Physics Mod ocean, leads, weather and clouds are left out. Particles the pack draws as glowing take no light from Luminary; only lights below 0 change them.",
+     "requires": [
+      {
+       "file": "shaders/lib/lighting/complexShadingForward.glsl",
+       "text": "vec4 complexShadingForward(in dataPBR material, in vec2 lmCoord, in vec3 feetPlayerPos){"
+      },
+      {
+       "file": "shaders/lib/lighting/complexShadingForward.glsl",
+       "text": "vec4 totalLighting = vec4(material.albedo.rgb * totalIllumination, material.albedo.a);"
+      },
+      {
+       "file": "shaders/lib/lighting/complexShadingForward.glsl",
+       "text": "totalIllumination *= material.ambient;"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_terrain.glsl",
+       "text": "complexShadingForward(material, vertexLightMap, vertexFeetPlayerPos)"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_water.glsl",
+       "text": "complexShadingForward(material, vertexLightMap, vertexFeetPlayerPos)"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_entities.glsl",
+       "text": "complexShadingForward(material, vertexLightMap, vertexFeetPlayerPos)"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_block.glsl",
+       "text": "complexShadingForward(material, vertexLightMap, vertexFeetPlayerPos)"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_hand.glsl",
+       "text": "complexShadingForward(material, vertexLightMap, vertexFeetPlayerPos)"
+      },
+      {
+       "file": "shaders/lib/PBR/integratedPBR.glsl",
+       "text": "material.normal = TBN[2];"
+      },
+      {
+       "file": "shaders/lib/PBR/labPBR.glsl",
+       "text": "material.normal = TBN[2];"
+      },
+      {
+       "file": "shaders/world0/gbuffers_terrain.fsh",
+       "text": "#define TERRAIN"
+      },
+      {
+       "file": "shaders/world0/gbuffers_water.fsh",
+       "text": "#define WATER"
+      },
+      {
+       "file": "shaders/world0/gbuffers_entities.fsh",
+       "text": "#define ENTITIES"
+      },
+      {
+       "file": "shaders/world0/gbuffers_block.fsh",
+       "text": "#define BLOCK"
+      },
+      {
+       "file": "shaders/world0/gbuffers_hand.fsh",
+       "text": "#define HAND"
+      },
+      {
+       "file": "shaders/world0/gbuffers_particles.fsh",
+       "text": "#define PARTICLES"
+      },
+      {
+       "file": "shaders/main/composite.glsl",
+       "text": "vec3 feetPlayerPos = eyePlayerPos + gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/main/composite.glsl",
+       "text": "uniform float darknessLightFactor;"
+      },
+      {
+       "file": "shaders/lib/lighting/basicShadingForward.glsl",
+       "text": "vec3 basicShadingForward(in vec3 albedo, in vec2 lmCoord){"
+      },
+      {
+       "file": "shaders/lib/lighting/basicShadingForward.glsl",
+       "text": "return albedo.rgb * totalDiffuse;"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_particles.glsl",
+       "text": "basicShadingForward(albedo.rgb, vertexLightMap)"
+      },
+      {
+       "file": "shaders/main/composite.glsl",
+       "text": "uniform float darkEffectFactor;"
+      },
+      {
+       "file": "shaders/main/composite.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/main/composite14.glsl",
+       "text": "(postColOut * exposureTint);"
+      },
+      {
+       "file": "shaders/main/modded/dh_water.glsl",
+       "text": "flat in int blockId;"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_basic.glsl",
+       "text": "if(renderStage == MC_RENDER_STAGE_HAND_SOLID || renderStage == MC_RENDER_STAGE_HAND_TRANSLUCENT){"
+      },
+      {
+       "file": "shaders/lib/lighting/complexShadingDeferred.glsl",
+       "text": "vec3 complexShadingDeferred(in vec3 sceneCol, in vec3 screenPos, in vec3 viewPos, in vec3 feetPlayerPos, in vec3 normal, in vec3 albedo, in ivec2 screenTexelCoord, in float viewDotInvSqrt, in float metallic, in float smoothness, in bool realSky){"
+      },
+      {
+       "file": "shaders/main/deferred1.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/main/deferred1.glsl",
+       "text": "vec3 feetPlayerPos = eyePlayerPos + gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_block.glsl",
+       "text": "sceneColOut = vec4(toLinear(finalCol), 1);"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_particles.glsl",
+       "text": "sceneColOut = vec4(toLinear(albedo.rgb * vertexColor) * EMISSIVE_INTENSITY, albedo.a);"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_entities.glsl",
+       "text": "sceneColOut.rgb += glint * glint * EMISSIVE_INTENSITY; // this is the specific blending glint uses"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_hand.glsl",
+       "text": "sceneColOut.rgb += glint * glint * EMISSIVE_INTENSITY; // this is the specific blending glint uses"
+      }
+     ],
+     "library": 1
+    },
+    {
+     "id": "sdv_1.3.9.h",
+     "name": "Super Duper Vanilla 1.3.9.h",
+     "status": "live",
+     "release": {
+      "modrinthVersion": "xtFVL0eI",
+      "versionNumber": "1.3.9.h",
+      "file": "superDuperVanilla.zip",
+      "sha1": "9452e9c1d1fd51ee832b277d6b65223180754cc1"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
+      "terrain",
+      "entities",
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
+     ],
+     "notes": "The full set through the shared library. complexShadingForward (lib/lighting/complexShadingForward.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves and plants (the pack's own material.ss) and the ambient override, right after the pack's block light and baked ambient occlusion. Lights below 0 take from that light and from the pack's block light there. Then they dim everything on the surface, whatever lights it, down to a quarter at the centre of one at -1 and next to nothing at -4: at the end of complexShadingForward and basicShadingForward, and in deferred1 and composite for the reflections and bounced light complexShadingDeferred adds. basicShadingForward (lib/lighting/basicShadingForward.glsl) does the same for particles, lit from every side, with their position taken from the depth. Flames and other particles the pack draws at full glow, and end portals, skip that lighting, so gbuffers_particles and gbuffers_block dim them there. composite adds the glow and the beams in the air after fog and clouds, in linear colour before TAA, bloom and tonemapping, hidden by blindness and darkness as the scene is and left out under lava. composite12 multiplies the pack's bloom strength by Luminary's, leaving the lens flare as it is with bloom off, and composite14 puts exposure, saturation and contrast on right before the tonemap, after auto exposure and vignette. A colour past the pack's white point stays at full brightness, as the pack's tonemap turns a strong red, green or blue black, and very bright light is held at 15.5, where its gamma curve peaks. Terrain, entities, block entities, the hand, water and stained glass, particles, deferred1, composite, composite12 and composite14 move to #version 430 compatibility in every dimension folder, including the Dimensional Doors and wildcard ones (world-2, world-3, world-4, world999). Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour, with no shadow, glass or projector maps; far water takes none. dh_water moves to #version 430 compatibility in every dimension folder. Voxy's passes, Distant Horizons terrain, Colorwheel's programs, the Physics Mod ocean, leads, weather and clouds are left out. Particles the pack draws as glowing take no light from Luminary; only lights below 0 change them.",
+     "requires": [
+      {
+       "file": "shaders/lib/lighting/complexShadingForward.glsl",
+       "text": "vec4 complexShadingForward(in dataPBR material, in vec2 lmCoord, in vec3 feetPlayerPos){"
+      },
+      {
+       "file": "shaders/lib/lighting/complexShadingForward.glsl",
+       "text": "vec4 totalLighting = vec4(material.albedo.rgb * totalIllumination, material.albedo.a);"
+      },
+      {
+       "file": "shaders/lib/lighting/complexShadingForward.glsl",
+       "text": "totalIllumination *= material.ambient;"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_terrain.glsl",
+       "text": "complexShadingForward(material, vertexLightMap, vertexFeetPlayerPos)"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_water.glsl",
+       "text": "complexShadingForward(material, vertexLightMap, vertexFeetPlayerPos)"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_entities.glsl",
+       "text": "complexShadingForward(material, vertexLightMap, vertexFeetPlayerPos)"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_block.glsl",
+       "text": "complexShadingForward(material, vertexLightMap, vertexFeetPlayerPos)"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_hand.glsl",
+       "text": "complexShadingForward(material, vertexLightMap, vertexFeetPlayerPos)"
+      },
+      {
+       "file": "shaders/lib/PBR/integratedPBR.glsl",
+       "text": "material.normal = TBN[2];"
+      },
+      {
+       "file": "shaders/lib/PBR/labPBR.glsl",
+       "text": "material.normal = TBN[2];"
+      },
+      {
+       "file": "shaders/world0/gbuffers_terrain.fsh",
+       "text": "#define TERRAIN"
+      },
+      {
+       "file": "shaders/world0/gbuffers_water.fsh",
+       "text": "#define WATER"
+      },
+      {
+       "file": "shaders/world0/gbuffers_entities.fsh",
+       "text": "#define ENTITIES"
+      },
+      {
+       "file": "shaders/world0/gbuffers_block.fsh",
+       "text": "#define BLOCK"
+      },
+      {
+       "file": "shaders/world0/gbuffers_hand.fsh",
+       "text": "#define HAND"
+      },
+      {
+       "file": "shaders/world0/gbuffers_particles.fsh",
+       "text": "#define PARTICLES"
+      },
+      {
+       "file": "shaders/main/composite.glsl",
+       "text": "vec3 feetPlayerPos = eyePlayerPos + gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/main/composite.glsl",
+       "text": "uniform float darknessLightFactor;"
+      },
+      {
+       "file": "shaders/lib/lighting/basicShadingForward.glsl",
+       "text": "vec3 basicShadingForward(in vec3 albedo, in vec2 lmCoord){"
+      },
+      {
+       "file": "shaders/lib/lighting/basicShadingForward.glsl",
+       "text": "return albedo.rgb * totalDiffuse;"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_particles.glsl",
+       "text": "basicShadingForward(albedo.rgb, vertexLightMap)"
+      },
+      {
+       "file": "shaders/main/composite.glsl",
+       "text": "uniform float darkEffectFactor;"
+      },
+      {
+       "file": "shaders/main/composite.glsl",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/main/composite14.glsl",
+       "text": "(postColOut * exposureTint);"
+      },
+      {
+       "file": "shaders/main/modded/dh_water.glsl",
+       "text": "flat in int blockId;"
+      },
+      {
+       "file": "shaders/lib/lighting/complexShadingDeferred.glsl",
+       "text": "vec3 complexShadingDeferred(in vec3 sceneCol, in vec3 screenPos, in vec3 viewPos, in vec3 feetPlayerPos, in vec3 normal, in vec3 albedo, in ivec2 screenTexelCoord, in float viewDotInvSqrt, in float metallic, in float smoothness, in bool realSky){"
+      },
+      {
+       "file": "shaders/main/deferred1.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/main/deferred1.glsl",
+       "text": "vec3 feetPlayerPos = eyePlayerPos + gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_block.glsl",
+       "text": "sceneColOut = vec4(toLinear(finalCol), 1);"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_particles.glsl",
+       "text": "sceneColOut = vec4(toLinear(albedo.rgb * vertexColor) * EMISSIVE_INTENSITY, albedo.a);"
+      }
+     ],
+     "library": 1
+    },
+    {
      "id": "sdv_1.3.8",
      "name": "Super Duper Vanilla 1.3.8",
      "status": "testing",
@@ -1283,11 +3344,26 @@
       "result": "pending"
      },
      "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
       "terrain",
       "entities",
-      "block entities"
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
      ],
-     "notes": "Surface light only, added to totalIllumination after block light in lib/lighting/complexShadingForward.glsl. Terrain, entities and block entity programs move to #version 430 compatibility.",
+     "notes": "The full set through the shared library. complexShadingForward (lib/lighting/complexShadingForward.glsl) adds each light's direct light with its shadow, the colour of glass on the way and the projector picture, light through leaves and plants (the pack's own material.ss) and the ambient override, right after the pack's block light and baked ambient occlusion. Lights below 0 take from that light and from the pack's block light there. Then they dim everything on the surface, whatever lights it, down to a quarter at the centre of one at -1 and next to nothing at -4: at the end of complexShadingForward and basicShadingForward, and in deferred1 and composite for the reflections and bounced light complexShadingDeferred adds. basicShadingForward (lib/lighting/basicShadingForward.glsl) does the same for particles, lit from every side, with their position taken from the depth. Flames and other particles the pack draws at full glow, and end portals, skip that lighting, so gbuffers_particles and gbuffers_block dim them there. composite adds the glow and the beams in the air after fog and clouds, in linear colour before TAA, bloom and tonemapping, hidden by blindness and darkness as the scene is and left out under lava. composite6 multiplies the pack's bloom strength by Luminary's and puts exposure, saturation and contrast on right before the tonemap, after auto exposure and vignette. Very bright light is held at 15.5 after the tonemap, where the pack's gamma curve peaks, as it comes back down to black past that. Terrain, entities, block entities, the hand, water and stained glass, particles, deferred1, composite and composite6 move to #version 430 compatibility in every dimension. Distant Horizons far glass and ice take the ambient override in dh_water, in the glass's own colour, with no shadow, glass or projector maps; far water takes none. dh_water moves to #version 430 compatibility in every dimension. Distant Horizons terrain, the Physics Mod ocean, leads, weather and clouds are left out. Particles the pack draws as glowing take no light from Luminary; only lights below 0 change them.",
      "requires": [
       {
        "file": "shaders/lib/lighting/complexShadingForward.glsl",
@@ -1295,14 +3371,18 @@
       },
       {
        "file": "shaders/lib/lighting/complexShadingForward.glsl",
-       "text": "totalIllumination *= material.ambient;"
-      },
-      {
-       "file": "shaders/lib/lighting/complexShadingForward.glsl",
        "text": "vec3 totalLighting = material.albedo.rgb * totalIllumination;"
       },
       {
+       "file": "shaders/lib/lighting/complexShadingForward.glsl",
+       "text": "totalIllumination *= material.ambient;"
+      },
+      {
        "file": "shaders/main/gbuffers/gbuffers_terrain.glsl",
+       "text": "in vec3 vertexFeetPlayerPos;"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_water.glsl",
        "text": "in vec3 vertexFeetPlayerPos;"
       },
       {
@@ -1314,14 +3394,95 @@
        "text": "in vec3 vertexFeetPlayerPos;"
       },
       {
+       "file": "shaders/main/gbuffers/gbuffers_hand.glsl",
+       "text": "in vec3 vertexFeetPlayerPos;"
+      },
+      {
        "file": "shaders/lib/PBR/integratedPBR.glsl",
        "text": "material.normal = TBN[2];"
       },
       {
        "file": "shaders/lib/PBR/labPBR.glsl",
        "text": "material.normal = TBN[2];"
+      },
+      {
+       "file": "shaders/world0/gbuffers_terrain.fsh",
+       "text": "#define TERRAIN"
+      },
+      {
+       "file": "shaders/world0/gbuffers_water.fsh",
+       "text": "#define WATER"
+      },
+      {
+       "file": "shaders/world0/gbuffers_entities.fsh",
+       "text": "#define ENTITIES"
+      },
+      {
+       "file": "shaders/world0/gbuffers_block.fsh",
+       "text": "#define BLOCK"
+      },
+      {
+       "file": "shaders/world0/gbuffers_hand.fsh",
+       "text": "#define HAND"
+      },
+      {
+       "file": "shaders/world0/gbuffers_particles.fsh",
+       "text": "#define PARTICLES"
+      },
+      {
+       "file": "shaders/main/composite.glsl",
+       "text": "vec3 feetPlayerPos = eyePlayerPos + gbufferModelViewInverse[3].xyz;"
+      },
+      {
+       "file": "shaders/main/composite.glsl",
+       "text": "uniform float darknessLightFactor;"
+      },
+      {
+       "file": "shaders/lib/lighting/basicShadingForward.glsl",
+       "text": "vec3 basicShadingForward(in vec3 albedo){"
+      },
+      {
+       "file": "shaders/lib/lighting/basicShadingForward.glsl",
+       "text": "return albedo.rgb * totalDiffuse;"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_particles.glsl",
+       "text": "basicShadingForward(albedo.rgb)"
+      },
+      {
+       "file": "shaders/main/composite.glsl",
+       "text": "uniform float effectFactor;"
+      },
+      {
+       "file": "shaders/main/composite6.glsl",
+       "text": "(postColOut * exposureTint);"
+      },
+      {
+       "file": "shaders/main/modded/dh_water.glsl",
+       "text": "flat in int blockId;"
+      },
+      {
+       "file": "shaders/lib/lighting/complexShadingDeferred.glsl",
+       "text": "vec3 complexShadingDeferred(in vec3 sceneCol, in vec3 screenPos, in vec3 viewPos, in vec3 normal, in vec3 albedo, in vec3 dither, in float viewDotInvSqrt, in float metallic, in float smoothness, in bool realSky){"
+      },
+      {
+       "file": "shaders/main/deferred1.glsl",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/main/deferred1.glsl",
+       "text": "vec3 eyePlayerPos = mat3(gbufferModelViewInverse) * viewPos;"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_block.glsl",
+       "text": "sceneColOut = vec4(toLinear(finalCol), 1);"
+      },
+      {
+       "file": "shaders/main/gbuffers/gbuffers_particles.glsl",
+       "text": "sceneColOut = vec4(toLinear(albedo.rgb * vertexColor) * EMISSIVE_INTENSITY, albedo.a);"
       }
-     ]
+     ],
+     "library": 1
     }
    ]
   },
@@ -1342,9 +3503,176 @@
    ],
    "releases": [
     {
+     "id": "mellow_v3.5.1",
+     "name": "Mellow v3.5.1",
+     "status": "live",
+     "library": 1,
+     "release": {
+      "modrinthVersion": "PBhzx8fG",
+      "versionNumber": "3.5.1",
+      "file": "Mellow v3.5.1.zip",
+      "sha1": "3a0aa9c5b03115ac16d84422151a9353c5c7f198"
+     },
+     "smokeTest": {
+      "result": "pending"
+     },
+     "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
+      "terrain",
+      "entities",
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
+     ],
+     "notes": "The full set through the shared library. tweak_lightmap in program/gbuffers_terrain (terrain and block entities), gbuffers_entities, gbuffers_hand, gbuffers_textured_lit (particles) and gbuffers_water adds each light with its shadow, glass colour and projector picture, light through plants, and the ambient override beside the pack's block light. Grass, flowers and crops take it on the side that is seen, as the pack turns their normals up. Absorbers (lights below 0) take from that light and the block light by one ratio, then dim the whole surface, and the end portal, puddles and water reflections added after it. Particles have no normal, so their shadow plane faces the light. composite now covers the screen and always runs: it adds glow and beams before bloom and tonemapping, and keeps the pack's 256 by 256 corner for COLORED_LIGHTS 2 and 3. shaders.properties no longer switches it off and composite.vsh no longer shrinks its quad. composite7 takes the bloom value, its share held at 1; composite8 takes exposure, saturation and contrast after the pack's exposure. dh_water gives far glass the ambient override only. The fragment wrappers of these programs move to #version 430 compatibility in all four dimension folders. Left out: rain and snow, unlit programs, Distant Horizons terrain, Voxy and Colorwheel. The bloom value does nothing with BLOOM off.",
+     "requires": [
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "if(LightmapCoords.x > 1e-3) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.fsh",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.fsh",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.fsh",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.fsh",
+       "text": "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.fsh",
+       "text": "if(LightmapCoords.x > 1e-3) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.fsh",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.fsh",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.fsh",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.fsh",
+       "text": "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.fsh",
+       "text": "if(LightmapCoords.x > 1e-3) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured_lit.fsh",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured_lit.fsh",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured_lit.fsh",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured_lit.fsh",
+       "text": "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured_lit.fsh",
+       "text": "if(LightmapCoords.x > 1e-3) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.fsh",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.fsh",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.fsh",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.fsh",
+       "text": "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.fsh",
+       "text": "if(LightmapCoords.x > 1e-3) {"
+      },
+      {
+       "file": "shaders/program/dh_water.fsh",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/dh_water.fsh",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/dh_water.fsh",
+       "text": "vec4 get_translucent_basic(vec3 ScreenPos, vec3 PlayerPos, mat3 TBN, float Dither) {"
+      },
+      {
+       "file": "shaders/program/composite.fsh",
+       "text": "float get_depth(vec2 ScreenPos, out bool IsDH) {"
+      },
+      {
+       "file": "shaders/program/composite7.fsh",
+       "text": "float BloomFactor"
+      },
+      {
+       "file": "shaders/program/composite8.fsh",
+       "text": "Color.rgb *= EXPOSURE;"
+      },
+      {
+       "file": "shaders/shaders.properties",
+       "text": "program.world_modded/composite1.enabled=false"
+      }
+     ]
+    },
+    {
      "id": "mellow_v3.5",
      "name": "Mellow v3.5",
-     "status": "testing",
+     "status": "live",
+     "library": 1,
      "release": {
       "modrinthVersion": "DmXr7SxM",
       "versionNumber": "3.5",
@@ -1352,24 +3680,33 @@
       "sha1": "9c309a5170ae555990cf2adfde71c7ac755f560c"
      },
      "smokeTest": {
-      "result": "pending",
-      "luminary": "0.19.0",
-      "notes": "Was built into the 0.19.0 test jars. Now in the online list only, in testing until the tester confirms it matches Photon."
+      "result": "pending"
      },
      "covers": [
+      "surface light",
+      "shadows",
+      "coloured glass shadows",
+      "glow in the air",
+      "fog beams",
+      "projector images",
+      "subsurface",
+      "ambient override",
+      "absorbers",
+      "post-processing",
       "terrain",
       "entities",
-      "block entities"
+      "block entities",
+      "translucent entities",
+      "hand",
+      "water and stained glass",
+      "particles",
+      "Distant Horizons far glass"
      ],
-     "notes": "Surface light only, added in tweak_lightmap() of program/gbuffers_terrain.fsh and program/gbuffers_entities.fsh. Their wrappers in world0, world-1, world1 and world_modded move to #version 430 compatibility.",
+     "notes": "The full set through the shared library. tweak_lightmap in program/gbuffers_terrain (terrain and block entities), gbuffers_entities, gbuffers_hand, gbuffers_textured_lit (particles) and gbuffers_water adds each light with its shadow, glass colour and projector picture, light through plants, and the ambient override beside the pack's block light. Grass, flowers and crops take it on the side that is seen, as the pack turns their normals up. Absorbers (lights below 0) take from that light and the block light by one ratio, then dim the whole surface, and the end portal, puddles and water reflections added after it. Particles have no normal, so their shadow plane faces the light. composite now covers the screen and always runs: it adds glow and beams before bloom and tonemapping, and keeps the pack's 256 by 256 corner for COLORED_LIGHTS 2 and 3. shaders.properties no longer switches it off and composite.vsh no longer shrinks its quad. composite7 takes the bloom value, its share held at 1; composite8 takes exposure, saturation and contrast after the pack's exposure. dh_water gives far glass the ambient override only. The fragment wrappers of these programs move to #version 430 compatibility in all four dimension folders. Left out: rain and snow, unlit programs, Distant Horizons terrain, Voxy and Colorwheel. The bloom value does nothing with BLOOM off.",
      "requires": [
       {
        "file": "shaders/program/gbuffers_terrain.fsh",
-       "text": "LightColorFinal *= Albedo;"
-      },
-      {
-       "file": "shaders/program/gbuffers_terrain.fsh",
-       "text": "uniform vec3 cameraPositionFract;"
+       "text": "uniform vec3 cameraPosition;"
       },
       {
        "file": "shaders/program/gbuffers_terrain.fsh",
@@ -1377,15 +3714,27 @@
       },
       {
        "file": "shaders/program/gbuffers_terrain.fsh",
-       "text": "vec3 PlayerPos = view_player(ViewPos, false);"
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "float TorchPow = LightmapCoords.x;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "LightColorFinal = TorchColor * TorchPow + mix(get_min_light(), LightColorFinal, LightmapCoords.y);"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "return LightColorFinal;"
       },
       {
        "file": "shaders/program/gbuffers_entities.fsh",
-       "text": "LightColorFinal *= Albedo;"
-      },
-      {
-       "file": "shaders/program/gbuffers_entities.fsh",
-       "text": "uniform vec3 cameraPositionFract;"
+       "text": "uniform vec3 cameraPosition;"
       },
       {
        "file": "shaders/program/gbuffers_entities.fsh",
@@ -1393,7 +3742,151 @@
       },
       {
        "file": "shaders/program/gbuffers_entities.fsh",
-       "text": "vec3 PlayerPos = view_player(ViewPos, false);"
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.fsh",
+       "text": "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.fsh",
+       "text": "float TorchPow = LightmapCoords.x;"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.fsh",
+       "text": "LightColorFinal = TorchColor * TorchPow + mix(get_min_light(), LightColorFinal, LightmapCoords.y);"
+      },
+      {
+       "file": "shaders/program/gbuffers_entities.fsh",
+       "text": "return LightColorFinal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.fsh",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.fsh",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.fsh",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.fsh",
+       "text": "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.fsh",
+       "text": "float TorchPow = LightmapCoords.x;"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.fsh",
+       "text": "LightColorFinal = TorchColor * TorchPow + mix(get_min_light(), LightColorFinal, LightmapCoords.y);"
+      },
+      {
+       "file": "shaders/program/gbuffers_hand.fsh",
+       "text": "return LightColorFinal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured_lit.fsh",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured_lit.fsh",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured_lit.fsh",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured_lit.fsh",
+       "text": "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured_lit.fsh",
+       "text": "float TorchPow = LightmapCoords.x;"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured_lit.fsh",
+       "text": "LightColorFinal = TorchColor * TorchPow + mix(get_min_light(), LightColorFinal, LightmapCoords.y);"
+      },
+      {
+       "file": "shaders/program/gbuffers_textured_lit.fsh",
+       "text": "return LightColorFinal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.fsh",
+       "text": "uniform vec3 cameraPosition;"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.fsh",
+       "text": "uniform mat4 gbufferModelViewInverse;"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.fsh",
+       "text": "uniform int frameCounter;"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.fsh",
+       "text": "vec3 tweak_lightmap(vec3 Albedo, vec3 PlayerPos, vec2 LightmapCoords, vec2 texcoord, vec3 ScreenPos, mat3 TBN, float Dither, float PomShadow) {"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.fsh",
+       "text": "float TorchPow = LightmapCoords.x;"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.fsh",
+       "text": "LightColorFinal = TorchColor * TorchPow + mix(get_min_light(), LightColorFinal, LightmapCoords.y);"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.fsh",
+       "text": "return LightColorFinal;"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "Color.rgb = end_portal_shader(PlayerPos + cameraPosition, normalize(PlayerPos), view_player(TBN[2], false));"
+      },
+      {
+       "file": "shaders/program/gbuffers_terrain.fsh",
+       "text": "vec4 WaterPuddles = get_puddles(ScreenPos, ViewPos, PlayerPos, TBN, Dither);"
+      },
+      {
+       "file": "shaders/program/gbuffers_water.fsh",
+       "text": "BaseColor.rgb += Reflection * Fresnel;"
+      },
+      {
+       "file": "shaders/program/dh_water.fsh",
+       "text": "vec3 TweakedLM = tweak_lightmap(Color.rgb, PlayerPos, LightmapCoords, texcoord, ScreenPos, TBN, Dither, 1);"
+      },
+      {
+       "file": "shaders/program/composite.fsh",
+       "text": "/* DRAWBUFFERS:8 */"
+      },
+      {
+       "file": "shaders/program/composite.fsh",
+       "text": "float get_depth(vec2 ScreenPos, out bool IsDH) {"
+      },
+      {
+       "file": "shaders/program/composite.vsh",
+       "text": "gl_Position.xy *= gl_Position.xy * 256 * resolutionInv;"
+      },
+      {
+       "file": "shaders/program/composite7.fsh",
+       "text": "Color.rgb = mix(Color.rgb, FinalBloom, BloomFactor * BLOOM_STRENGTH);"
+      },
+      {
+       "file": "shaders/program/composite8.fsh",
+       "text": "Color.rgb = apply_tonemap(Color.rgb);"
+      },
+      {
+       "file": "shaders/shaders.properties",
+       "text": "program.world0/composite.enabled=false"
+      },
+      {
+       "file": "shaders/shaders.properties",
+       "text": "program.world_modded/composite1.enabled=false"
       }
      ]
     }

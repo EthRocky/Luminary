@@ -340,7 +340,7 @@ public class LightFalloffHandler {
         }
 
         float yaw = target.getYRot();
-        Vec3 pos = target.position().add(attachWorldOffset(light, yaw));
+        Vec3 pos = target.position().add(attachWorldOffset(light, offsetYaw(target)));
         if (!pos.equals(light.getPosition())) {
             light.setPosition(pos);
             changed = true;
@@ -375,10 +375,35 @@ public class LightFalloffHandler {
         return true;
     }
 
+    /** The yaw an offset turns by: the way the entity looks, which is what the clients draw with. A mob
+     *  that looks round turns its head and leaves its own yaw as it was. A player's head follows their own
+     *  yaw on their next tick, so that yaw is the newer one. */
+    public static float offsetYaw(Entity entity) {
+        return entity instanceof net.minecraft.world.entity.player.Player ? entity.getYRot() : entity.getViewYRot(1.0f);
+    }
+
     /** The attach offset in world space: local offsets rotate with the entity's yaw (+Z = forward). */
     public static Vec3 attachWorldOffset(LuminaryLight light, float yawDeg) {
         Vec3 off = light.getAttachOffset();
         return light.isAttachLocalOffset() ? yawToWorld(off, yawDeg) : off;
+    }
+
+    /**
+     * Puts the light in headlamp mode, with an offset that turns with the entity. An offset fixed in the
+     * world becomes the same place seen from the way the entity faces now, so the light doesn't move until
+     * the entity turns. False when the light is attached to an entity that isn't loaded: the mode is set,
+     * but with no facing to go by the offset stays as it was.
+     */
+    public static boolean setHeadlamp(LuminaryLight light, MinecraftServer server) {
+        light.setAttachRot(LuminaryLight.AttachRot.HEADLAMP);
+        if (light.isAttachLocalOffset()) return true;
+        if (light.getAttachedEntityId() != null) {
+            Entity target = findEntity(server, light.getAttachedEntityId());
+            if (target == null) return false;
+            light.setAttachOffset(worldToYawLocal(light.getAttachOffset(), offsetYaw(target)));
+        }
+        light.setAttachLocalOffset(true);
+        return true;
     }
 
     /** Rotate an entity-local vector (+Z = the way the entity faces) into world space. */

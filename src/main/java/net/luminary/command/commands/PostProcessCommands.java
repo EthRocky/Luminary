@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import java.util.Locale;
 
 /**
- * /luminary postprocess - the Global tab's Post-Processing (Photon): exposure, saturation,
+ * /luminary postprocess - the Global tab's Post-Processing: exposure, saturation,
  * contrast and bloom for everyone without a per-player override (/luminary pp). It has its own
  * name rather than living under /luminary pp, where a word like "global" would hide a player of
  * that name. Ranges match /luminary pp.

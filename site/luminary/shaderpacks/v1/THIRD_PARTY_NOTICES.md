@@ -51,13 +51,17 @@ are beside this file in full:
 - `THIRD_PARTY_GPL-3.0.txt`: the GNU General Public License, version 3, as the Free Software Foundation
   publishes it at <https://www.gnu.org/licenses/gpl-3.0.txt>.
 
+The patches for 9.6, 9.6a and 9.6b change MakeUp. Luminary made these changes in December 2026. Each hunk
+in the list names the file it changes and gives the pack's lines and Luminary's side by side. The changed
+MakeUp files are under the LGPL, version 3, too.
+
 ## Mellow
 
 Copyright (c) 2026 TheCMK. MIT licence. <https://codeberg.org/TheCMK/mellow-shader>
 
-None of the lines the Mellow patch quotes come from the parts of Mellow under other notices (functions by
-Luracasmus, Advanced Micro Devices and Damien Seguin under MIT, and one by the Khronos Group under the
-Apache License 2.0). Its notice, word for word:
+None of the lines the Mellow v3.5 and v3.5.1 patches quote come from the parts of Mellow under other
+notices (functions by Luracasmus, Advanced Micro Devices and Damien Seguin under MIT, and one by the
+Khronos Group under the Apache License 2.0). Its notice, word for word:
 
 > MIT License
 >
@@ -72,8 +76,8 @@ Apache License 2.0). Its notice, word for word:
 ## Complementary Reimagined and Complementary Unbound
 
 By Complementary Development. The r5.9.3 downloads the patches were made from carry the Complementary
-License Agreement 1.7, and the r5.10.1 downloads version 1.8 (`License.txt` in each pack). The lines each
-patch quotes stay under the licence of the download it was made from.
+License Agreement 1.7, and the r5.10 and r5.10.1 downloads version 1.8 (`License.txt` in each pack). The
+lines each patch quotes stay under the licence of the download it was made from.
 <https://modrinth.com/shader/complementary-reimagined>, <https://modrinth.com/shader/complementary-unbound>
 
 ## Rethinking Voxels
@@ -84,13 +88,13 @@ Complementary License Agreement 1.5 (`License.txt` in the pack). The lines the p
 
 ## BSL Shaders
 
-By Capt Tatsu. <https://modrinth.com/shader/bsl-shaders> The v10.1.8 and v10.1.9 downloads the patches were made
-from carry no licence file; the lines the patches quote belong to its author.
+By Capt Tatsu. <https://modrinth.com/shader/bsl-shaders> The v10.1.8, v10.1.9 and v10.1.10 downloads the
+patches were made from carry no licence file; the lines the patches quote belong to its author.
 
 ## Solas Shader
 
-By Septonious. <https://modrinth.com/shader/solas-shader> The v3.9 download the patch was made from
-carries no licence file; the lines the patch quotes belong to its author.
+By Septonious. <https://modrinth.com/shader/solas-shader> The v3.9 and v3.10 downloads the patches
+were made from carry no licence file; the lines the patches quote belong to its author.
 
 ## Bliss
 
@@ -100,5 +104,6 @@ and the other authors it names in `CREDITS.txt`. The lines the patch quotes stay
 
 ## Super Duper Vanilla
 
-Copyright (C) 2023 Eldeston. FlameRender (C) Studios License, version 1.6 (`LICENSE` in the pack).
-<https://modrinth.com/shader/super-duper-vanilla> The lines the patch quotes stay under it.
+Copyright (C) 2023 Eldeston. <https://modrinth.com/shader/super-duper-vanilla> 1.3.8 is under the
+FlameRender (C) Studios License, version 1.6, and 1.3.9.h and 1.3.9.h2 under the FlameRender Studios
+TM License, version 1.8 (`LICENSE` in each pack). The lines the patches quote stay under them.

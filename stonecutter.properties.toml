@@ -2,7 +2,7 @@
 mod.id = "luminary"
 mod.name = "Luminary"
 mod.group = "net.luminary"
-mod.version = "0.19.0"
+mod.version = "0.19.1"
 # mod.fabric_api_range, in each Fabric block below, is the declared fabric-api requirement in
 # fabric.mod.json: the first build for that Minecraft version that Luminary compiles against. On most
 # versions that is the first one there is. Compile against it again before lowering one.

@@ -884,27 +884,30 @@ public final class LuminaryPanePatcher {
 //? if >=26.2 {
         /*if (!net.luminary.compat.Backend.isOpenGl()) return "Needs OpenGL. Set Graphics API to Default.";
 *///?}
-        if (!net.luminary.util.Env.isModLoaded("iris")) return "Needs Iris with a patched Photon.";
+        if (!net.luminary.util.Env.isModLoaded("iris")) return "Needs Iris with a patched shader pack.";
         try {
-            if (!net.irisshaders.iris.api.v0.IrisApi.getInstance().isShaderPackInUse()) return "Turn on a patched Photon to see this.";
+            if (!net.irisshaders.iris.api.v0.IrisApi.getInstance().isShaderPackInUse()) return "Turn on a patched pack to see this.";
             String pack = net.irisshaders.iris.Iris.getCurrentPackName();
-            if (pack == null || pack.isEmpty()) return "Turn on a patched Photon to see this.";
+            if (pack == null || pack.isEmpty()) return "Turn on a patched pack to see this.";
             return switch (ShaderPackPatcher.subsurfaceOf(net.irisshaders.iris.Iris.getShaderpacksDirectory().resolve(pack))) {
                 case READY -> "";
                 case OLD_PATCH -> "Old patch. Patch it again on the Global tab.";
-                case NOT_PATCHED -> "Needs a patched Photon. See the Global tab.";
+                case NOT_PATCHED -> "Needs a patched pack that supports this.";
+                case NOT_LISTED -> "Can't tell: the patch list lacks this patch.";
                 case UNREADABLE -> "Couldn't read this pack to check it.";
             };
         } catch (Throwable t) {
-            return "Needs Iris with a patched Photon.";
+            return "Needs Iris with a patched shader pack.";
         }
     }
 
-    /** Changes when the active pack does, so the status is only worked out again when it could differ. */
+    /** Changes when the active pack or the patch list does, so the status is only worked out again when it
+     *  could differ. */
     public static String activePackKey() {
         if (!net.luminary.util.Env.isModLoaded("iris")) return "";
         try {
-            return net.irisshaders.iris.api.v0.IrisApi.getInstance().isShaderPackInUse() + ":" + net.irisshaders.iris.Iris.getCurrentPackName();
+            return RemotePatchList.generation() + ":" + net.irisshaders.iris.api.v0.IrisApi.getInstance().isShaderPackInUse()
+                    + ":" + net.irisshaders.iris.Iris.getCurrentPackName();
         } catch (Throwable t) {
             return "";
         }

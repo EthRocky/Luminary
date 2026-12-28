@@ -801,6 +801,7 @@ public final class LuminaryPaneEditor {
         flushUndo();
         rearmGizmoEdit(gizmoLight);
         sendThrottled();   // the last value of a drag still waiting to go out
+        offsetWait = null;   // the boxes are filled again when the editor opens
         persistGlassTint();
         // A press still held on a slider, a window's title bar or a gizmo handle would lose its
         // release once the mouse goes back to the game, and the drag would carry on. End it here,
@@ -847,6 +848,7 @@ public final class LuminaryPaneEditor {
         selectedGroup.set("");
         loading = false;
         throttled.clear();
+        offsetWait = null;
         resyncNextTick = false;
         globalsResyncNextTick = false;
         followHoldTicks = 0;
@@ -1249,9 +1251,9 @@ public final class LuminaryPaneEditor {
         p.add(sliderRow("Dust Density", dustDensity, net.luminary.light.LightFx.DENSITY_MIN, net.luminary.light.LightFx.DENSITY_MAX));
         p.add(sliderRow("Dust Size", dustSize, net.luminary.light.LightFx.SIZE_MIN, net.luminary.light.LightFx.SIZE_MAX));
         p.add(Checkbox.of("Subsurface Scattering", sssOn)
-                .tooltip(Tooltips.wrap("This light shines through what Photon marks as thin, such as leaves, plants, vines and packed "
-                        + "or blue ice, and wool faintly. Glass, honey, slime and clear ice don't respond. Needs a patched Photon with its "
-                        + "Hardcoded SSS option on. A wall between the light and the surface only stops it with block shadows on for this light.")));
+                .tooltip(Tooltips.wrap("This light shines through what the shader pack marks as thin, such as leaves and plants. With Photon "
+                        + "that is also vines, packed and blue ice, and wool faintly, and its Hardcoded SSS option has to be on. Works with a patched "
+                        + "Photon, Complementary, BSL, Super Duper Vanilla, Solas, Bliss, MakeUp or Mellow. A wall between the light and the surface only stops it with block shadows on for this light.")));
         p.add(sliderRow("Subsurface Amount", sssAmount, 0f, net.luminary.light.LightFx.AMOUNT_MAX));
         p.add(Label.of(sssStatus).dim(true));
         return p;
@@ -1325,7 +1327,7 @@ public final class LuminaryPaneEditor {
                         + "Off: world-aligned, as in 'always two blocks above'.")));
         Dropdown attachModeDrop = Dropdown.of(attachModeState, ATTACH_MODES);
         attachModeDrop.tooltip(Tooltips.wrap("Fixed: aim untouched. Relative: aim turns with the entity. "
-                + "Headlamp: aim follows their exact look direction."));
+                + "Headlamp: aim follows their exact look direction, and the offset turns with them."));
         p.add(labeled("Attach aim", attachModeDrop));
         Panel attachAng = Panel.row();
         attachAng.style(Style.empty().padding(0).gap(4));
@@ -1854,7 +1856,7 @@ public final class LuminaryPaneEditor {
         refreshKeyNames();
         p.add(visualiserBox);
         p.add(Label.of(freeMouseHint).dim(true));
-        p.add(Label.of("Post-Processing (Photon)").dim(true));
+        p.add(Label.of("Post-Processing").dim(true));
         p.add(sliderRow("Exposure Bias (EV)", ppExposure, -3f, 3f, false));
         p.add(sliderRow("Saturation", ppSaturation, 0f, 2f, false));
         p.add(sliderRow("Contrast", ppContrast, 0f, 2f, false));
@@ -2067,6 +2069,7 @@ public final class LuminaryPaneEditor {
         if (loading) return;
         LuminaryLight light = selected();
         if (light == null || light.getAttachedEntityId() == null || refuseIfLocked(light)) return;
+        if (light.getId().equals(offsetWait)) return;   // the boxes still show the offset from before
         if (!allFinite(attachOffX.get(), attachOffY.get(), attachOffZ.get())) {
             resyncNextTick = true;
             return;
@@ -2087,7 +2090,10 @@ public final class LuminaryPaneEditor {
         UndoSteps.RigPart part = action.equals("attachangles") ? UndoSteps.RigPart.ANGLES : UndoSteps.RigPart.OFFSET;
         openLightBurst("rig-" + action + ":" + id, List.of(id), false, rig, false, false, false,
                 java.util.EnumSet.of(part),
-                () -> withName(id, n -> sendCommand("luminary light " + action + " " + n + " " + values)));
+                () -> withName(id, n -> {
+                    sendCommand("luminary light " + action + " " + n + " " + values);
+                    if (part == UndoSteps.RigPart.OFFSET) awaitOffset(id, values.endsWith(" local"));
+                }));
     }
 
     private static void pushAttachAngles() {
@@ -2879,8 +2885,43 @@ public final class LuminaryPaneEditor {
             case "attachmode" -> UndoSteps.RigPart.MODE;
             default -> UndoSteps.RigPart.ATTACH;   // attach, detach
         };
-        pushLightStep(before, RIG_POS_AIM, false, false, false, java.util.EnumSet.of(part),
-                () -> withName(id, n -> sendCommand("luminary light " + action + " " + n + tail)));
+        java.util.Set<UndoSteps.RigPart> parts = java.util.EnumSet.of(part);
+        // Headlamp also makes the offset turn with the entity.
+        boolean headlamp = part == UndoSteps.RigPart.MODE && tail.trim().equals("headlamp");
+        if (headlamp) {
+            parts.add(UndoSteps.RigPart.OFFSET);
+            awaitHeadlamp(id);
+        }
+        pushLightStep(before, RIG_POS_AIM, false, false, false, parts, () -> withName(id, n -> {
+            sendCommand("luminary light " + action + " " + n + tail);
+            if (headlamp) awaitHeadlamp(id);
+        }));
+    }
+
+    /** {@link #awaitOffset} for a light just sent headlamp mode. With its entity not loaded the server
+     *  leaves the offset as it is, so there is nothing to wait for. */
+    private static void awaitHeadlamp(UUID id) {
+        LuminaryLight light = LuminaryModClient.getLight(id);
+        if (light != null && light.getAttachedEntityNetId() != -1) awaitOffset(id, true);
+    }
+
+    /** Holds the offset boxes of a light whose offset the server was just told to make {@code local} or
+     *  not, until that shows here. The boxes hold the offset from before until then, and touching one would
+     *  send it back. */
+    private static void awaitOffset(UUID id, boolean local) {
+        LuminaryLight light = LuminaryModClient.getLight(id);
+        if (light == null || !id.equals(selectedId) || light.getAttachedEntityId() == null) return;
+        if (light.isAttachLocalOffset() == local) {
+            // The step before this one hasn't shown here yet and this one takes it back: nothing to wait for.
+            if (id.equals(offsetWait)) {
+                offsetWait = null;
+                resyncNextTick = true;
+            }
+            return;
+        }
+        offsetWait = id;
+        offsetWaitLocal = local;
+        offsetWaitTicks = 40;
     }
 
     /** Linking or unlinking also clears the link of the light's current partner, so a locked
@@ -3120,6 +3161,15 @@ public final class LuminaryPaneEditor {
         updateTabButtons();   // the light picked for + Sel. light, and the player override for Reset
         updateSlotHint();   // the caster pick runs every frame, so follow it closely and cheaply
         updateServerNote();
+        // Not under a held button: a box dragged from before the answer would carry on from its old number.
+        if (offsetWait != null && !buttonHeldInPane()) {
+            LuminaryLight waiting = LuminaryModClient.getLight(offsetWait);
+            if (waiting == null || waiting.isAttachLocalOffset() == offsetWaitLocal || !offsetWait.equals(selectedId)
+                    || --offsetWaitTicks <= 0) {
+                offsetWait = null;
+                resyncNextTick = true;
+            }
+        }
         if (resyncNextTick) {
             resyncNextTick = false;
             // A refused value goes back in its box even while the box still has the keyboard.
@@ -3721,6 +3771,10 @@ public final class LuminaryPaneEditor {
     /** While set, history entries only report what they would do. */
     private static boolean probingHistory;
     private static boolean resyncNextTick;
+    /** The light whose new offset is on its way from the server, for two seconds at most (see awaitOffset). */
+    private static UUID offsetWait;
+    private static boolean offsetWaitLocal;
+    private static int offsetWaitTicks;
     /** True while a resync puts the light's own values back over refused ones, or follows an undo,
      *  redo or paste: syncStates then sets the brightness and colour even while the user is
      *  dragging or typing in their controls. A number box that has the keyboard keeps its text until
@@ -4205,8 +4259,13 @@ public final class LuminaryPaneEditor {
         java.util.Set<UndoSteps.Facet> kept = java.util.EnumSet.copyOf(facets);
         java.util.Set<UndoSteps.RigPart> parts = java.util.EnumSet.noneOf(UndoSteps.RigPart.class);
         parts.addAll(rigParts);
-        return () -> UndoSteps.restore(states, kept, brightness, color, mirror, parts, LuminaryPaneEditor::sendCommand,
-                LuminaryPaneEditor::resyncSelection);
+        return () -> {
+            UndoSteps.restore(states, kept, brightness, color, mirror, parts, LuminaryPaneEditor::sendCommand,
+                    LuminaryPaneEditor::resyncSelection);
+            for (UndoSteps.LightState s : states) {
+                if (s.rig() != null && s.rig().attached() != null) awaitOffset(s.id(), s.rig().local());
+            }
+        };
     }
 
     /** Runs {@code withName} with the light's name as it is now, for a redo that runs a command on

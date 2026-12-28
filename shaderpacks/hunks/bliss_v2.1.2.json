@@ -1,26 +1,325 @@
 {
  "newFiles": [
   {
-   "path": "shaders/lib/luminary_lights.glsl",
-   "file": "luminary_lights.glsl"
+   "path": "shaders/luminary/luminary_core.glsl",
+   "file": "luminary_core.glsl"
   }
  ],
  "hunks": [
   {
-   "file": "shaders/dimensions/composite1.fsh",
+   "file": "shaders/dimensions/DH_translucent.fsh",
    "find": [
-    "#include \"/lib/diffuse_lighting.glsl\"",
+    "",
+    "/* RENDERTARGETS:2,7 */"
+   ],
+   "replace": [
+    "",
+    "// Luminary lights: Distant Horizons far glass takes the ambient override only, with no maps. Absorbers dim",
+    "// far water and glass, as they dim the far ground under them.",
+    "#define LUMINARY_BUFFERS",
+    "#define LUMINARY_READONLY readonly",
+    "#include \"/luminary/luminary_core.glsl\"",
+    "",
+    "// What absorbers (lights below 0) leave of the light on a surface. lit is its block light and Luminary",
+    "// light: each absorber takes its energy off that inside its radius, on the same brightness curve lights",
+    "// use, so one at -1 takes all of a light of 1 at its centre. kept is what they leave of all the light",
+    "// there, the sun's and the sky's too, to multiply the lit surface by: a quarter at the centre of one at",
+    "// -1, next to nothing at -4. With no absorber near, lit comes back as it was and kept is 1.",
+    "vec3 luminaryAbsorb(vec3 lit, vec3 worldPos, vec3 normal, out vec3 kept) {",
+    "    kept = vec3(1.0);",
+    "    vec3 facePos, faceNormal;",
+    "    luminary_on_face(worldPos, normal, normal, facePos, faceNormal);",
+    "    vec3 taken = vec3(0.0), dark = vec3(0.0);",
+    "    vec3 shift = luminary_world_shift(cameraPosition);",
+    "    // Luminary says where the lights below 0 end, so this can stop there: 1 is none, and 0 is an older Luminary, which doesn't say",
+    "    float told = luminary_count > 0 ? luminary_lights[0].lpad2 : 0.0;",
+    "    int   end  = told > 0.0 ? min(int(told) - 1, luminary_count) : luminary_count;",
+    "    for (int i = 0; i < end; i++) {",
+    "        if (luminary_lights[i].brightness >= 0.0 || luminary_lights[i].surfaceMul <= 0.0) continue;",
+    "        vec3  fromLight = facePos - luminary_light_pos(i, shift);",
+    "        float reach     = luminary_reach(i);",
+    "        if (dot(fromLight, fromLight) > reach * reach) continue;",
+    "        LuminaryLight absorber = luminary_light(i, shift);",
+    "        vec3  energy = -luminary_energy(vec3(absorber.cx, absorber.cy, absorber.cz), absorber.brightness);",
+    "        float share  = absorber.surfaceMul * luminary_shape(absorber, fromLight, 1e-4);",
+    "        taken += energy * share;",
+    "        dark  += luminary_curve(energy / (LUMINARY_ENERGY_SCALE * LUMINARY_ENERGY_SCALE)) * share;",
+    "    }",
+    "    if (!any(greaterThan(taken, vec3(0.0)))) return lit;",
+    "    kept = exp2(-2.0 * dark);",
+    "    return luminary_curve(max(pow(max(lit, vec3(0.0)), vec3(1.6)) - taken, vec3(0.0)));",
+    "}",
+    "",
+    "/* RENDERTARGETS:2,7 */"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/DH_translucent.fsh",
+   "find": [
+    "",
+    "\tvec3 FinalColor = (Indirect_lighting + Direct_lighting) * Albedo;",
     ""
    ],
    "replace": [
-    "#include \"/lib/diffuse_lighting.glsl\"",
+    "",
+    "    // Luminary lights: the ambient override in the glass's own colour, at the strength near glass has it",
+    "    // (see lib/diffuse_lighting.glsl). Far water takes none, as in Photon.",
+    "    if (!iswater) {",
+    "        float luminaryExposure = texelFetch2D(colortex4,ivec2(10,37),0).r;",
+    "        vec3 luminaryNormal = normalize(normals_and_materials.xyz);",
+    "        Indirect_lighting += luminary_ambient(playerPos + cameraPosition, cameraPosition, luminaryNormal, luminaryNormal, 1.0)",
+    "                           * 1.6 * mix(1.0, 30.0, clamp(exp(-10.0*luminaryExposure),0.0,1.0));",
+    "    }",
+    "",
+    "\tvec3 luminaryBare = (Indirect_lighting + Direct_lighting) * Albedo;",
+    "\tvec3 luminaryKept, luminaryUp = normalize(normals_and_materials.xyz);",
+    "\tluminaryAbsorb(vec3(0.0), playerPos + cameraPosition, luminaryUp, luminaryKept);",
+    "\tvec3 FinalColor = luminaryBare * luminaryKept;",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/dimensions/DH_translucent.fsh",
+   "find": [
+    "\t\tvec4 Reflections = vec4(0.0);",
+    "\t\tvec3 BackgroundReflection = FinalColor; ",
+    "\t\tvec3 SunReflection = vec3(0.0);"
+   ],
+   "replace": [
+    "\t\tvec4 Reflections = vec4(0.0);",
+    "\t\tvec3 BackgroundReflection = luminaryBare; ",
+    "\t\tvec3 SunReflection = vec3(0.0);"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/DH_translucent.fsh",
+   "find": [
+    "\t\tReflections_Final += SunReflection;",
+    ""
+   ],
+   "replace": [
+    "\t\tReflections_Final += SunReflection;",
+    "\t\tReflections_Final *= luminaryKept;",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/dimensions/all_particles.fsh",
+   "find": [
+    "",
+    "#include \"/lib/diffuse_lighting.glsl\""
+   ],
+   "replace": [
+    "",
+    "// Luminary lights, on particles. Lines, rain and block cracks are left as they are.",
+    "#if !defined LINES && !defined WEATHER && !defined DAMAGE_BLOCK_EFFECT",
+    "\t#define LUMINARY_LIGHTS",
+    "\t#define LUMINARY_NO_NORMAL",
+    "#endif",
+    "#include \"/lib/diffuse_lighting.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/dimensions/all_particles.fsh",
+   "find": [
+    "",
+    "\t\tIndirect_lighting += doBlockLightLighting( vec3(TORCH_R,TORCH_G,TORCH_B), lightmap.x, exposure, feetPlayerPos, lpvPos);",
+    ""
+   ],
+   "replace": [
+    "",
+    "\t\tvec3 blockLightColor = doBlockLightLighting( vec3(TORCH_R,TORCH_G,TORCH_B), lightmap.x, exposure, feetPlayerPos, lpvPos);",
+    "",
+    "\t\t// Luminary lights and the ambient override",
+    "\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\t\tvec3 luminaryPos = feetPlayerPos + gbufferModelViewInverse[3].xyz + cameraPosition;",
+    "\t\t\tvec3 luminaryKept;",
+    "\t\t\tIndirect_lighting += luminaryLighting(luminaryPos, vec3(0.0), vec3(0.0), feetPlayerPos, 0.0, exposure, blockLightColor, luminaryKept);",
+    "\t\t\tIndirect_lighting += luminary_ambient(luminaryPos, cameraPosition, vec3(0.0,1.0,0.0), vec3(0.0,1.0,0.0), 1.0) * luminaryScale(exposure);",
+    "\t\t#endif",
+    "",
+    "\t\tIndirect_lighting += blockLightColor;",
+    "",
+    "\t\t// Absorbers dim all of it, sun and sky included",
+    "\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\t\tIndirect_lighting *= luminaryKept;",
+    "\t\t\tDirect_lighting *= luminaryKept;",
+    "\t\t#endif",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/dimensions/all_translucent.fsh",
+   "find": [
+    "",
+    "#include \"/lib/diffuse_lighting.glsl\""
+   ],
+   "replace": [
     "",
     "// Luminary lights",
-    "#ifndef LUMINARY_SURFACE_SCALE",
-    "#define LUMINARY_SURFACE_SCALE 1.0",
-    "#endif",
-    "#include \"/lib/luminary_lights.glsl\"",
+    "#define LUMINARY_LIGHTS",
+    "#include \"/lib/diffuse_lighting.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/dimensions/all_translucent.fsh",
+   "find": [
+    "",
+    "\tIndirect_lighting += doBlockLightLighting( vec3(TORCH_R,TORCH_G,TORCH_B), lightmap.x, exposure, feetPlayerPos, lpvPos);",
+    "\t"
+   ],
+   "replace": [
+    "",
+    "\tvec3 blockLightColor = doBlockLightLighting( vec3(TORCH_R,TORCH_G,TORCH_B), lightmap.x, exposure, feetPlayerPos, lpvPos);",
+    "",
+    "\t// Luminary lights and the ambient override",
+    "\tvec3 luminaryPos = feetPlayerPos + gbufferModelViewInverse[3].xyz + cameraPosition;",
+    "\tvec3 luminaryNormal = normalize(viewToWorld(normal) + 1e-6);",
+    "\tvec3 luminaryGeoNormal = normalize(viewToWorld(flatnormal) + 1e-6);",
+    "\tvec3 luminaryKept;",
+    "\tIndirect_lighting += luminaryLighting(luminaryPos, luminaryNormal, luminaryGeoNormal, feetPlayerPos, 0.0, exposure, blockLightColor, luminaryKept);",
+    "\tIndirect_lighting += luminary_ambient(luminaryPos, cameraPosition, luminaryNormal, luminaryGeoNormal, 1.0) * luminaryScale(exposure);",
+    "",
+    "\tIndirect_lighting += blockLightColor;",
+    "\t"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/all_translucent.fsh",
+   "find": [
+    "\t",
+    "\tvec3 FinalColor = (Indirect_lighting + Direct_lighting) * Albedo;",
     ""
+   ],
+   "replace": [
+    "\t",
+    "\t// Absorbers dim the whole surface: here its light, and its reflections and glow further down",
+    "\tvec3 luminaryBare = (Indirect_lighting + Direct_lighting) * Albedo;",
+    "\tvec3 FinalColor = luminaryBare * luminaryKept;",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/dimensions/all_translucent.fsh",
+   "find": [
+    "\t\t\tvec4 Reflections = vec4(0.0);",
+    "\t\t\tvec3 BackgroundReflection = FinalColor; ",
+    "\t\t\tvec3 SunReflection = vec3(0.0);"
+   ],
+   "replace": [
+    "\t\t\tvec4 Reflections = vec4(0.0);",
+    "\t\t\tvec3 BackgroundReflection = luminaryBare; ",
+    "\t\t\tvec3 SunReflection = vec3(0.0);"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/all_translucent.fsh",
+   "find": [
+    "",
+    "\t\t\tReflections_Final = mix(mix(FinalColor, BackgroundReflection, indoors), Reflections.rgb, Reflections.a) * fresnel * visibilityFactor;",
+    "\t\t\tReflections_Final += SunReflection;"
+   ],
+   "replace": [
+    "",
+    "\t\t\tReflections_Final = mix(mix(luminaryBare, BackgroundReflection, indoors), Reflections.rgb, Reflections.a) * fresnel * visibilityFactor;",
+    "\t\t\tReflections_Final += SunReflection;"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/all_translucent.fsh",
+   "find": [
+    "\t\t\tReflections_Final += SunReflection;",
+    ""
+   ],
+   "replace": [
+    "\t\t\tReflections_Final += SunReflection;",
+    "\t\t\tReflections_Final *= luminaryKept;",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/dimensions/all_translucent.fsh",
+   "find": [
+    "\t#if EMISSIVE_TYPE == 2 || EMISSIVE_TYPE == 3",
+    "\t\tEmission(gl_FragData[0].rgb, Albedo, SpecularTex.b, exposure);",
+    "\t#endif"
+   ],
+   "replace": [
+    "\t#if EMISSIVE_TYPE == 2 || EMISSIVE_TYPE == 3",
+    "\t\tEmission(gl_FragData[0].rgb, Albedo * luminaryKept, SpecularTex.b, exposure);",
+    "\t#endif"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite1.fsh",
+   "find": [
+    "",
+    "#include \"/lib/diffuse_lighting.glsl\""
+   ],
+   "replace": [
+    "",
+    "// Luminary lights",
+    "#define LUMINARY_LIGHTS",
+    "#define LUMINARY_VOL_SHADOWS",
+    "// All of these settings together leave too few texture units for the glass maps",
+    "#if defined OVERWORLD_SHADER && defined DISTANT_HORIZONS && defined IS_LPV_ENABLED && defined TRANSLUCENT_COLORED_SHADOWS && defined Specular_Reflections",
+    "\t#define LUMINARY_NO_GLASS",
+    "#endif",
+    "#include \"/lib/diffuse_lighting.glsl\""
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite1.fsh",
+   "find": [
+    "",
+    "void main() {"
+   ],
+   "replace": [
+    "",
+    "// Luminary lights: what absorbers (lights below 0) leave of the pack's own fog between two points in the world,",
+    "// for those with light in the air. Auto exposure would otherwise make that fog glow in the dark they leave.",
+    "// Looks at a few places along the part of the way inside them. 1 with none near.",
+    "vec3 luminaryFogLeft(vec3 from, vec3 to, float dither) {",
+    "\tvec3  shift = luminary_world_shift(cameraPosition);",
+    "\tfloat len   = max(distance(from, to), 1e-4);",
+    "\tvec3  dir   = (to - from) / len;",
+    "\tfloat enter = len, leave = 0.0;",
+    "\t// Luminary says where the lights below 0 end, so this can stop there: 1 is none, and 0 is an older Luminary, which doesn't say",
+    "\tfloat told = luminary_count > 0 ? luminary_lights[0].lpad2 : 0.0;",
+    "\tint   end  = told > 0.0 ? min(int(told) - 1, luminary_count) : luminary_count;",
+    "\tfor (int i = 0; i < end; i++) {",
+    "\t\tif (luminary_lights[i].brightness >= 0.0 || luminary_lights[i].fogMul <= 0.0) continue;",
+    "\t\tvec3  middle = luminary_light_pos(i, shift) - from;",
+    "\t\tfloat along  = dot(middle, dir);",
+    "\t\tfloat inside = luminary_reach(i) * luminary_reach(i) - dot(middle, middle) + along * along;",
+    "\t\tif (inside <= 0.0) continue;",
+    "\t\tinside = sqrt(inside);",
+    "\t\tif (along + inside <= 0.0 || along - inside >= len) continue;",
+    "\t\tenter = min(enter, max(along - inside, 0.0));",
+    "\t\tleave = max(leave, min(along + inside, len));",
+    "\t}",
+    "\tif (leave <= enter) return vec3(1.0);",
+    "",
+    "\tconst int places = 8;",
+    "\tvec3 left = vec3(0.0);",
+    "\tfor (int s = 0; s < places; s++) {",
+    "\t\tvec3 place = from + dir * mix(enter, leave, (float(s) + dither) / float(places));",
+    "\t\tvec3 dark  = vec3(0.0);",
+    "\t\tfor (int i = 0; i < end; i++) {",
+    "\t\t\tif (luminary_lights[i].brightness >= 0.0 || luminary_lights[i].fogMul <= 0.0) continue;",
+    "\t\t\tvec3  fromLight = place - luminary_light_pos(i, shift);",
+    "\t\t\tfloat reach     = luminary_reach(i);",
+    "\t\t\tif (dot(fromLight, fromLight) > reach * reach) continue;",
+    "\t\t\tLuminaryLight absorber = luminary_light(i, shift);",
+    "\t\t\tvec3 energy = -luminary_energy(vec3(absorber.cx, absorber.cy, absorber.cz), absorber.brightness);",
+    "\t\t\tdark += luminary_curve(energy / (LUMINARY_ENERGY_SCALE * LUMINARY_ENERGY_SCALE)) * absorber.fogMul * luminary_shape(absorber, fromLight, 0.0);",
+    "\t\t}",
+    "\t\tleft += exp2(-2.0 * dark) / float(places);",
+    "\t}",
+    "\treturn mix(vec3(1.0), left, (leave - enter) / len);",
+    "}",
+    "",
+    "void main() {"
    ]
   },
   {
@@ -31,13 +330,444 @@
    ],
    "replace": [
     "\t\tvec3 blockLightColor = doBlockLightLighting( vec3(TORCH_R,TORCH_G,TORCH_B), lightmap.x, exposure, feetPlayerPos, lpvPos);",
-    "\t\t// Luminary lights",
-    "\t\tblockLightColor += luminary_surface_light(feetPlayerPos + cameraPosition, cameraPosition, slopednormal) * LUMINARY_SURFACE_SCALE * mix(1.0, 30.0, clamp(exp(-10.0*exposure),0.0,1.0));",
+    "",
+    "\t\t// Luminary lights. Grass and flowers take light like the ground under them, as they take the sky's.",
+    "\t\tvec3 luminaryPos = feetPlayerPos + cameraPosition;",
+    "\t\tvec3 luminaryNormal = isGrass ? vec3(0.0,1.0,0.0) : slopednormal;",
+    "\t\tvec3 luminaryGeoNormal = normalize(viewToWorld(FlatNormals) + 1e-6);",
+    "\t\tfloat luminaryThin = max(LabSSS, float(isLeaf || isGrass));",
+    "\t\tvec3 luminaryKept;",
+    "\t\tvec3 luminaryLight = luminaryLighting(luminaryPos, luminaryNormal, luminaryGeoNormal, feetPlayerPos, luminaryThin, exposure, blockLightColor, luminaryKept);",
+    "",
     "\t\tIndirect_lighting += blockLightColor;"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite1.fsh",
+   "find": [
+    "",
+    "\t\t#ifdef Specular_Reflections\t"
+   ],
+   "replace": [
+    "",
+    "\t\t// Luminary lights: the light worked out above, and the ambient override",
+    "\t\tluminaryLight += luminary_ambient(luminaryPos, cameraPosition, luminaryNormal, luminaryGeoNormal, AO.x) * luminaryScale(exposure);",
+    "\t\tgl_FragData[0].rgb += luminaryLight * albedo;",
+    "",
+    "\t\t#ifdef Specular_Reflections\t"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite1.fsh",
+   "find": [
+    "\t\tEmission(gl_FragData[0].rgb, albedo, SpecularTex.a, exposure);",
+    "\t\t"
+   ],
+   "replace": [
+    "\t\tEmission(gl_FragData[0].rgb, albedo, SpecularTex.a, exposure);",
+    "",
+    "\t\t// Absorbers dim the whole surface: sun, sky, reflections and glow included",
+    "\t\tgl_FragData[0].rgb *= luminaryKept;",
+    "\t\t"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite1.fsh",
+   "find": [
+    "",
+    "    \tgl_FragData[0].rgb = gl_FragData[0].rgb * vlBehingTranslucents.a + vlBehingTranslucents.rgb;"
+   ],
+   "replace": [
+    "",
+    "\t\t// Luminary lights: absorbers dim the light in the water or in the air behind glass",
+    "\t\t#ifdef DISTANT_HORIZONS",
+    "\t\t\tvec3 luminarySurface = toScreenSpace_DH(texcoord/RENDER_SCALE - TAA_Offset*texelSize*0.5, z0, DH_depth0);",
+    "\t\t#else",
+    "\t\t\tvec3 luminarySurface = toScreenSpace(vec3(texcoord/RENDER_SCALE - TAA_Offset*texelSize*0.5,z0));",
+    "\t\t#endif",
+    "\t\tvec3 luminaryOrigin = gbufferModelViewInverse[3].xyz + cameraPosition;",
+    "\t\tvlBehingTranslucents.rgb *= luminaryFogLeft(mat3(gbufferModelViewInverse) * luminarySurface + luminaryOrigin, mat3(gbufferModelViewInverse) * viewPos + luminaryOrigin,",
+    "\t\t                                            luminary_ign(gl_FragCoord.xy, LUMINARY_FRAME));",
+    "",
+    "    \tgl_FragData[0].rgb = gl_FragData[0].rgb * vlBehingTranslucents.a + vlBehingTranslucents.rgb;"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite1.fsh",
+   "find": [
+    "    \tgl_FragData[0].rgb = gl_FragData[0].rgb * vlBehingTranslucents.a + vlBehingTranslucents.rgb;",
+    "\t}"
+   ],
+   "replace": [
+    "    \tgl_FragData[0].rgb = gl_FragData[0].rgb * vlBehingTranslucents.a + vlBehingTranslucents.rgb;",
+    "\t}",
+    "",
+    "\t// Luminary lights in the air or water behind a translucent surface. composite3 adds what is in front.",
+    "\t// Kept out of the check above: the pack's mask has no tinted glass, held glass or glass from other mods.",
+    "\tif (isEyeInWater != 2) {",
+    "\t\t#ifdef DISTANT_HORIZONS",
+    "\t\t\tvec3 luminaryFront = toScreenSpace_DH(texcoord/RENDER_SCALE - TAA_Offset*texelSize*0.5, z0, DH_depth0);",
+    "\t\t#else",
+    "\t\t\tvec3 luminaryFront = toScreenSpace(vec3(texcoord/RENDER_SCALE - TAA_Offset*texelSize*0.5,z0));",
+    "\t\t#endif",
+    "",
+    "\t\tvec3 luminaryEye = gbufferModelViewInverse[3].xyz + cameraPosition;",
+    "\t\tgl_FragData[0].rgb += luminary_volume(mat3(gbufferModelViewInverse) * luminaryFront + luminaryEye, mat3(gbufferModelViewInverse) * viewPos + luminaryEye,",
+    "\t\t                                      cameraPosition, luminary_ign(gl_FragCoord.xy, LUMINARY_FRAME)) * Absorbtion * luminaryScale(exposure);",
+    "\t}"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite11.fsh",
+   "find": [
+    "",
+    "void main() {"
+   ],
+   "replace": [
+    "",
+    "// Luminary post-processing",
+    "#define LUMINARY_BUFFERS",
+    "#define LUMINARY_READONLY readonly",
+    "#define LUMINARY_POST",
+    "#include \"/luminary/luminary_core.glsl\"",
+    "",
+    "void main() {"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite11.fsh",
+   "find": [
+    "  \tVL_abs = clamp((1.0-VL_abs)*BLOOMY_FOG*0.75*(1.0+rainStrength) * (1.0-purkinje*0.3),0.0,1.0)*clamp(1.0-pow(cdist(texcoord.xy),15.0),0.0,1.0);",
+    "\t"
+   ],
+   "replace": [
+    "  \tVL_abs = clamp((1.0-VL_abs)*BLOOMY_FOG*0.75*(1.0+rainStrength) * (1.0-purkinje*0.3),0.0,1.0)*clamp(1.0-pow(cdist(texcoord.xy),15.0),0.0,1.0);",
+    "",
+    "\t// Luminary post-processing: the bloom value, on the bloom and the bloomy fog",
+    "\tlightScat *= luminary_bloom;",
+    "\tVL_abs = clamp(VL_abs * luminary_bloom, 0.0, 1.0);",
+    "\t"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite11.fsh",
+   "find": [
+    "\tcol = mix(lum * vec3(Purkinje_R, Purkinje_G, Purkinje_B) * Purkinje_Multiplier, col, rodCurve);",
+    ""
+   ],
+   "replace": [
+    "\tcol = mix(lum * vec3(Purkinje_R, Purkinje_G, Purkinje_B) * Purkinje_Multiplier, col, rodCurve);",
+    "",
+    "\t// Luminary post-processing: exposure, saturation and contrast, after the pack's exposure and before its tonemap",
+    "\tif (luminary_exposure_bias != 0.0 || luminary_saturation != 1.0 || luminary_contrast != 1.0) col = min(luminary_grade(col), vec3(1e6));",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite3.fsh",
+   "find": [
+    "",
+    "void main() {"
+   ],
+   "replace": [
+    "",
+    "// Luminary lights in the air",
+    "#define LUMINARY_BUFFERS",
+    "#define LUMINARY_READONLY readonly",
+    "#define LUMINARY_MAPS",
+    "#define LUMINARY_VOL_SHADOWS",
+    "#ifdef TAA",
+    "#define LUMINARY_FRAME frameCounter",
+    "#endif",
+    "#include \"/luminary/luminary_core.glsl\"",
+    "",
+    "// Luminary lights: what absorbers (lights below 0) leave of the pack's own fog between two points in the world,",
+    "// for those with light in the air. Auto exposure would otherwise make that fog glow in the dark they leave.",
+    "// Looks at a few places along the part of the way inside them. 1 with none near.",
+    "vec3 luminaryFogLeft(vec3 from, vec3 to, float dither) {",
+    "\tvec3  shift = luminary_world_shift(cameraPosition);",
+    "\tfloat len   = max(distance(from, to), 1e-4);",
+    "\tvec3  dir   = (to - from) / len;",
+    "\tfloat enter = len, leave = 0.0;",
+    "\t// Luminary says where the lights below 0 end, so this can stop there: 1 is none, and 0 is an older Luminary, which doesn't say",
+    "\tfloat told = luminary_count > 0 ? luminary_lights[0].lpad2 : 0.0;",
+    "\tint   end  = told > 0.0 ? min(int(told) - 1, luminary_count) : luminary_count;",
+    "\tfor (int i = 0; i < end; i++) {",
+    "\t\tif (luminary_lights[i].brightness >= 0.0 || luminary_lights[i].fogMul <= 0.0) continue;",
+    "\t\tvec3  middle = luminary_light_pos(i, shift) - from;",
+    "\t\tfloat along  = dot(middle, dir);",
+    "\t\tfloat inside = luminary_reach(i) * luminary_reach(i) - dot(middle, middle) + along * along;",
+    "\t\tif (inside <= 0.0) continue;",
+    "\t\tinside = sqrt(inside);",
+    "\t\tif (along + inside <= 0.0 || along - inside >= len) continue;",
+    "\t\tenter = min(enter, max(along - inside, 0.0));",
+    "\t\tleave = max(leave, min(along + inside, len));",
+    "\t}",
+    "\tif (leave <= enter) return vec3(1.0);",
+    "",
+    "\tconst int places = 8;",
+    "\tvec3 left = vec3(0.0);",
+    "\tfor (int s = 0; s < places; s++) {",
+    "\t\tvec3 place = from + dir * mix(enter, leave, (float(s) + dither) / float(places));",
+    "\t\tvec3 dark  = vec3(0.0);",
+    "\t\tfor (int i = 0; i < end; i++) {",
+    "\t\t\tif (luminary_lights[i].brightness >= 0.0 || luminary_lights[i].fogMul <= 0.0) continue;",
+    "\t\t\tvec3  fromLight = place - luminary_light_pos(i, shift);",
+    "\t\t\tfloat reach     = luminary_reach(i);",
+    "\t\t\tif (dot(fromLight, fromLight) > reach * reach) continue;",
+    "\t\t\tLuminaryLight absorber = luminary_light(i, shift);",
+    "\t\t\tvec3 energy = -luminary_energy(vec3(absorber.cx, absorber.cy, absorber.cz), absorber.brightness);",
+    "\t\t\tdark += luminary_curve(energy / (LUMINARY_ENERGY_SCALE * LUMINARY_ENERGY_SCALE)) * absorber.fogMul * luminary_shape(absorber, fromLight, 0.0);",
+    "\t\t}",
+    "\t\tleft += exp2(-2.0 * dark) / float(places);",
+    "\t}",
+    "\treturn mix(vec3(1.0), left, (leave - enter) / len);",
+    "}",
+    "",
+    "void main() {"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite3.fsh",
+   "find": [
+    "      vec3 thresholdAbsorbedColor = mix(maxAbsorb, absorbColor, clamp(dot(absorbColor,vec3(0.33333)),0.0,1.0));",
+    "      color.rgb = mix(vec3(1.0) * clamp(WsunVec.y,0,1) * pow(normalize(np3).y*0.3+0.7,1.5) * maxAbsorb, color.rgb * thresholdAbsorbedColor, clamp(fogfade,0.0,1.0));",
+    "    "
+   ],
+   "replace": [
+    "      vec3 thresholdAbsorbedColor = mix(maxAbsorb, absorbColor, clamp(dot(absorbColor,vec3(0.33333)),0.0,1.0));",
+    "      // Luminary lights: absorbers dim the light scattered in the water in front of what they darken",
+    "      color.rgb = mix(luminaryFogLeft(gbufferModelViewInverse[3].xyz + cameraPosition, p3 + cameraPosition, luminary_ign(gl_FragCoord.xy, LUMINARY_FRAME)) * clamp(WsunVec.y,0,1) * pow(normalize(np3).y*0.3+0.7,1.5) * maxAbsorb, color.rgb * thresholdAbsorbedColor, clamp(fogfade,0.0,1.0));",
+    "    "
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite3.fsh",
+   "find": [
+    "  color *= vl.a*cloudAlpha ;",
+    "  color += vl.rgb;"
+   ],
+   "replace": [
+    "  color *= vl.a*cloudAlpha ;",
+    "  // Luminary lights: absorbers dim the fog in front of what they darken",
+    "  vl.rgb *= luminaryFogLeft(gbufferModelViewInverse[3].xyz + cameraPosition, p3 + cameraPosition, luminary_ign(gl_FragCoord.xy, LUMINARY_FRAME));",
+    "  color += vl.rgb;"
+   ]
+  },
+  {
+   "file": "shaders/dimensions/composite3.fsh",
+   "find": [
+    "  bloomyFogMult *= mix(vl.a,vl.a*0.5 + 0.5, rainStrength);",
+    "  "
+   ],
+   "replace": [
+    "  bloomyFogMult *= mix(vl.a,vl.a*0.5 + 0.5, rainStrength);",
+    "",
+    "////// --------------- Luminary lights in the air",
+    "//////////// glow and beams, in linear colour before bloom and tonemapping, at the strength block light has (see lib/diffuse_lighting.glsl)",
+    "  if (isEyeInWater != 2){",
+    "    float luminaryExposure = texelFetch2D(colortex4,ivec2(10,37),0).r;",
+    "    color.rgb += luminary_volume(gbufferModelViewInverse[3].xyz + cameraPosition, p3 + cameraPosition, cameraPosition, luminary_ign(gl_FragCoord.xy, LUMINARY_FRAME))",
+    "               * 1.6 * mix(1.0, 30.0, clamp(exp(-10.0*luminaryExposure),0.0,1.0));",
+    "  }",
+    "  "
+   ]
+  },
+  {
+   "file": "shaders/lib/diffuse_lighting.glsl",
+   "find": [
+    "    return indirectLight;",
+    "}"
+   ],
+   "replace": [
+    "    return indirectLight;",
+    "}",
+    "",
+    "// Luminary lights, for the programs that light surfaces: they define LUMINARY_LIGHTS before this file.",
+    "#ifdef LUMINARY_LIGHTS",
+    "#define LUMINARY_BUFFERS",
+    "#define LUMINARY_READONLY readonly",
+    "#define LUMINARY_MAPS",
+    "// Particles have no frameCounter in their program",
+    "#if defined TAA && !defined LUMINARY_NO_NORMAL",
+    "#define LUMINARY_FRAME frameCounter",
+    "#endif",
+    "#include \"/luminary/luminary_core.glsl\"",
+    "",
+    "// Full block light above is 2.0 times the torch colour, about as bright as 1.6 in white, times",
+    "// autoBrightness. A white light of brightness 1 comes out the same.",
+    "#ifndef LUMINARY_SURFACE_SCALE",
+    "#define LUMINARY_SURFACE_SCALE 1.6",
+    "#endif",
+    "float luminaryScale(float exposureValue) {",
+    "    return LUMINARY_SURFACE_SCALE * mix(1.0, 30.0, clamp(exp(-10.0*exposureValue),0.0,1.0));",
+    "}",
+    "",
+    "// What absorbers (lights below 0) leave of the light on a surface. lit is its block light and Luminary",
+    "// light: each absorber takes its energy off that inside its radius, on the same brightness curve lights",
+    "// use, so one at -1 takes all of a light of 1 at its centre. kept is what they leave of all the light",
+    "// there, the sun's and the sky's too, to multiply the lit surface by: a quarter at the centre of one at",
+    "// -1, next to nothing at -4. With no absorber near, lit comes back as it was and kept is 1.",
+    "vec3 luminaryAbsorb(vec3 lit, vec3 worldPos, vec3 normal, out vec3 kept) {",
+    "    kept = vec3(1.0);",
+    "    vec3 facePos, faceNormal;",
+    "    luminary_on_face(worldPos, normal, normal, facePos, faceNormal);",
+    "    vec3 taken = vec3(0.0), dark = vec3(0.0);",
+    "    vec3 shift = luminary_world_shift(cameraPosition);",
+    "    // Luminary says where the lights below 0 end, so this can stop there: 1 is none, and 0 is an older Luminary, which doesn't say",
+    "    float told = luminary_count > 0 ? luminary_lights[0].lpad2 : 0.0;",
+    "    int   end  = told > 0.0 ? min(int(told) - 1, luminary_count) : luminary_count;",
+    "    for (int i = 0; i < end; i++) {",
+    "        if (luminary_lights[i].brightness >= 0.0 || luminary_lights[i].surfaceMul <= 0.0) continue;",
+    "        vec3  fromLight = facePos - luminary_light_pos(i, shift);",
+    "        float reach     = luminary_reach(i);",
+    "        if (dot(fromLight, fromLight) > reach * reach) continue;",
+    "        LuminaryLight absorber = luminary_light(i, shift);",
+    "        vec3  energy = -luminary_energy(vec3(absorber.cx, absorber.cy, absorber.cz), absorber.brightness);",
+    "        float share  = absorber.surfaceMul * luminary_shape(absorber, fromLight, 1e-4);",
+    "        taken += energy * share;",
+    "        dark  += luminary_curve(energy / (LUMINARY_ENERGY_SCALE * LUMINARY_ENERGY_SCALE)) * share;",
+    "    }",
+    "    if (!any(greaterThan(taken, vec3(0.0)))) return lit;",
+    "    kept = exp2(-2.0 * dark);",
+    "    return luminary_curve(max(pow(max(lit, vec3(0.0)), vec3(1.6)) - taken, vec3(0.0)));",
+    "}",
+    "",
+    "// Direct light with shadows, glass colour and the projector picture, and light through leaves and plants.",
+    "// Absorbers take their share of it and of the pack's block light together. kept is what they leave of all",
+    "// the light on the surface, for the caller to multiply the lit surface by.",
+    "vec3 luminaryLighting(",
+    "    vec3 worldPos, vec3 surfaceNormal, vec3 geoNormal, vec3 viewDir,",
+    "    float thin, float exposureValue, inout vec3 blockLight, out vec3 kept",
+    "){",
+    "    vec3 lit = luminary_surface(worldPos, cameraPosition, surfaceNormal, geoNormal);",
+    "    if (thin > 0.0) lit += luminary_sss(worldPos, cameraPosition, surfaceNormal, viewDir, thin);",
+    "",
+    "    float scale = luminaryScale(exposureValue);",
+    "    vec3 total = lit + blockLight / scale;",
+    "    vec3 left = luminaryAbsorb(total, worldPos, geoNormal, kept);",
+    "    if (left != total) {",
+    "        vec3 keep = left / max(total, vec3(1e-6));",
+    "        blockLight *= keep;",
+    "        lit *= keep;",
+    "    }",
+    "    return lit * scale;",
+    "}",
+    "#endif"
+   ]
+  },
+  {
+   "file": "shaders/world-1/composite12.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
    ]
   },
   {
    "file": "shaders/world-1/composite2.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/composite4.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/dh_water.fsh",
+   "find": [
+    "#version 330 compatibility",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_block_translucent.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_entities_translucent.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_hand_water.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_textured.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_textured_lit.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_water.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/composite12.fsh",
    "find": [
     "#version 120",
     ""
@@ -59,7 +789,194 @@
    ]
   },
   {
+   "file": "shaders/world0/composite4.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/dh_water.fsh",
+   "find": [
+    "#version 330 compatibility",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_block_translucent.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_entities_translucent.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_hand_water.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_textured.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_textured_lit.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_water.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/composite12.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
    "file": "shaders/world1/composite2.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/composite4.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/dh_water.fsh",
+   "find": [
+    "#version 330 compatibility",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_block_translucent.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_entities_translucent.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_hand_water.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_textured.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_textured_lit.fsh",
+   "find": [
+    "#version 120",
+    ""
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_water.fsh",
    "find": [
     "#version 120",
     ""

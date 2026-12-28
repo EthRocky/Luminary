@@ -88,7 +88,7 @@ repository says how a pack does.
 // The patch version of Luminary's GLSL, the same in every Luminary file. Luminary reads it from a
 // pack to tell whether this build patched it.
 #ifndef LUMINARY_PATCH_GEN
-#define LUMINARY_PATCH_GEN 37
+#define LUMINARY_PATCH_GEN 38
 #endif
 // The level of the functions and defines above. A patch list release says which level its hunks
 // call, and a Luminary build only applies releases it has the level for.
@@ -271,7 +271,7 @@ struct LuminaryLight {
     float glassTint;               // row 6: this light's Glass Tint (1 = the glass as it is)
     float sssAmount;               // row 6: light through thin surfaces, 0 = off
     float lpvClear;                // row 6: above 0 only for a light that just went away; it has brightness 0
-    float lpad2;                   // row 6: spare
+    float lpad2;                   // row 6: in the first light only, where the lights below 0 end (see luminary_dark_end)
 };
 
 layout(std430, binding = 4) LUMINARY_READONLY buffer LuminaryLightBuffer {
@@ -295,6 +295,15 @@ uniform vec3  cameraPositionFract;
 vec3 luminary_world_shift(vec3 camera_pos) {
     vec3 moved = camera_pos - (vec3(cameraPositionInt) + cameraPositionFract);
     return vec3(round(moved.x / 30000.0) * 30000.0, 0.0, round(moved.z / 30000.0) * 30000.0);
+}
+
+// Where a loop that looks for lights below 0 can stop: one past the last of them, so 0 with none. Luminary
+// puts it, plus 1, in the first light's spare value. An older Luminary leaves 0 there, and every light is
+// looked at.
+int luminary_dark_end() {
+    if (luminary_count <= 0) return 0;
+    int told = int(luminary_lights[0].lpad2);
+    return told > 0 ? min(told - 1, luminary_count) : luminary_count;
 }
 
 vec3 luminary_light_pos(int i, vec3 shift) {
@@ -880,7 +889,8 @@ float luminary_shadowHard(LuminaryLight light, vec3 world_pos) { return 1.0; }
 // ---- Light on surfaces ----
 
 // Direct light from every Luminary light on a surface. Lights with surfaceMul or brightness at 0 or
-// below give none here (absorbers act on the ambient override and on a pack's light volume). With
+// below give none here (absorbers act on the ambient override, on a pack's light volume and, through
+// the pack's own patch, on all the light on a surface, the sun's and the sky's too). With
 // LUMINARY_MAPS a light with maps is shadowed and coloured by glass. The projector whose picture
 // luminary_gobo holds lights the square its picture fills, with the picture in it, when the program
 // has the picture; a program without it leaves that light out, since a plain cone would read as a
@@ -993,7 +1003,8 @@ vec3 luminary_ambient(vec3 world_pos, vec3 camera_pos, vec3 normal, vec3 geom_no
     vec3 face_pos, face_normal;
     luminary_on_face(world_pos, normal, geom_normal, face_pos, face_normal);
     vec3 shift = luminary_world_shift(camera_pos);
-    for (int i = 0; i < luminary_count; i++) {
+    int  end   = luminary_dark_end();
+    for (int i = 0; i < end; i++) {
         if (luminary_lights[i].brightness >= 0.0 || luminary_lights[i].surfaceMul <= 0.0) continue;
         vec3  from_light = face_pos - luminary_light_pos(i, shift);
         float reach      = luminary_reach(i);
@@ -1085,7 +1096,8 @@ vec3 luminary_sss(vec3 world_pos, vec3 camera_pos, vec3 normal, vec3 view_dir, f
 
 // What one light puts into the air at world_pos, before the air's density and the step length:
 // its shape in the air through the same brightness curve as surfaces. factor multiplies its energy
-// first (shadow and glass). Absorbers and lights with no light in the air give none. The projector
+// first (shadow and glass). Absorbers and lights with no light in the air give none (what absorbers
+// take from the others is luminary_volume_kept). The projector
 // keeps LUMINARY_VOL_GOBO of it, a tenth unless the pack sets more, since it reads as a picture
 // rather than a light. Its picture is put in by the callers below, where the program has it.
 vec3 luminary_volume_light(LuminaryLight light, int i, vec3 world_pos, vec3 factor) {
@@ -1095,6 +1107,34 @@ vec3 luminary_volume_light(LuminaryLight light, int i, vec3 world_pos, vec3 fact
     vec3 energy = luminary_energy(vec3(light.cx, light.cy, light.cz), light.brightness) * max(0.0, light.fogMul);
     if (i == luminary_goboOwner) energy *= LUMINARY_VOL_GOBO;
     return luminary_curve(energy * atten * factor);
+}
+
+// Whether light i is an absorber that acts on the air and whose reach touches origin + t * dir, t in
+// [0, ray_length + slack]. One with no light in the air (fogMul 0) leaves the air alone.
+bool luminary_volume_absorbs(int i, vec3 shift, vec3 origin, vec3 dir, float ray_length, float slack) {
+    if (luminary_lights[i].brightness >= 0.0 || luminary_lights[i].fogMul <= 0.0) return false;
+    vec3  c     = luminary_light_pos(i, shift) - origin;
+    vec3  d     = c - dir * clamp(dot(c, dir), 0.0, ray_length);
+    float reach = luminary_reach(i) + slack;
+    return dot(d, d) <= reach * reach;
+}
+
+// What absorbers leave of Luminary's light in the air at world_pos, by the rule the patches use for the
+// light on a surface: a quarter at the centre of one at -1, next to nothing at -4. span is the first and
+// last light to look at, so a ray that passes no absorber never calls this.
+vec3 luminary_volume_kept(ivec2 span, vec3 shift, vec3 world_pos) {
+    vec3 dark = vec3(0.0);
+    for (int i = span.x; i <= span.y; i++) {
+        if (luminary_lights[i].brightness >= 0.0 || luminary_lights[i].fogMul <= 0.0) continue;
+        vec3  from_light = world_pos - luminary_light_pos(i, shift);
+        float reach      = luminary_reach(i);
+        if (dot(from_light, from_light) > reach * reach) continue;
+        LuminaryLight light = luminary_light(i, shift);
+        vec3 energy = -luminary_energy(vec3(light.cx, light.cy, light.cz), light.brightness);
+        dark += luminary_curve(energy / (LUMINARY_ENERGY_SCALE * LUMINARY_ENERGY_SCALE))
+              * (light.fogMul * luminary_shape(light, from_light, 0.0));
+    }
+    return exp2(-2.0 * dark);
 }
 
 // Which lights can reach the current view ray, as a bitmask over the first 128 lights, for a pack
@@ -1107,6 +1147,7 @@ vec3 luminary_volume_light(LuminaryLight light, int i, vec3 world_pos, vec3 fact
 uvec4 luminary_vol_mask   = uvec4(0u);
 bool  luminary_vol_masked = false;
 vec3  luminary_vol_shift  = vec3(0.0);
+ivec2 luminary_vol_dark   = ivec2(0, -1);   // the first and last absorber the ray passes; none to start with
 
 // Called once per view ray before the march. ray_dir is unit length.
 void luminary_volume_begin(vec3 ray_origin, vec3 ray_dir, float ray_length, vec3 camera_pos) {
@@ -1116,6 +1157,12 @@ void luminary_volume_begin(vec3 ray_origin, vec3 ray_dir, float ray_length, vec3
     // A march that adds up world positions step by step can drift a little off the ideal ray far
     // from the origin. The margin grows with the coordinate size to stay safe.
     float slack = 0.05 + 4e-6 * max(max(abs(ray_origin.x), abs(ray_origin.y)), abs(ray_origin.z));
+    luminary_vol_dark = ivec2(0, -1);
+    int end = luminary_dark_end();
+    for (int i = 0; i < end; i++) {
+        if (luminary_volume_absorbs(i, luminary_vol_shift, ray_origin, ray_dir, ray_length, slack))
+            luminary_vol_dark = ivec2(luminary_vol_dark.y < 0 ? i : luminary_vol_dark.x, i);
+    }
     int n = min(luminary_count, LUMINARY_VOL_MASK_LIGHTS);
     for (int i = 0; i < n; i++) {
         if (luminary_lights[i].fogMul <= 0.0 || luminary_lights[i].brightness <= 0.0) continue;
@@ -1152,6 +1199,7 @@ vec3 luminary_volume_at(vec3 world_pos) {
     vec3 shift    = luminary_vol_shift;
     if (!luminary_vol_masked) {
         for (int i = 0; i < luminary_count; i++) emission += luminary_volume_light_at(i, shift, world_pos);
+        if (any(greaterThan(emission, vec3(0.0)))) emission *= luminary_volume_kept(ivec2(0, luminary_dark_end() - 1), shift, world_pos);
         return emission;
     }
     for (int w = 0; w < 4; w++) {
@@ -1165,6 +1213,7 @@ vec3 luminary_volume_at(vec3 world_pos) {
         }
     }
     for (int i = LUMINARY_VOL_MASK_LIGHTS; i < luminary_count; i++) emission += luminary_volume_light_at(i, shift, world_pos);
+    if (luminary_vol_dark.y >= 0 && any(greaterThan(emission, vec3(0.0)))) emission *= luminary_volume_kept(luminary_vol_dark, shift, world_pos);
     return emission;
 }
 
@@ -1263,7 +1312,8 @@ bool luminary_volume_near(int i, vec3 shift, vec3 origin, vec3 dir, float ray_le
 // share of them, at least one. Every light the ray passes is always counted, so none drops out where
 // a ray happens to cross other lights; fewer samples give the same light on average, only grainier.
 // dither (0..1, such as luminary_ign) moves the samples per pixel. With LUMINARY_VOL_SHADOWS and the
-// maps, beams take shadows and glass colour. The projector's beam has its picture in it wherever the
+// maps, beams take shadows and glass colour. An absorber with light in the air of its own (fogMul)
+// dims them inside its radius. The projector's beam has its picture in it wherever the
 // program has the picture (LUMINARY_MAPS or LUMINARY_GOBO).
 vec3 luminary_volume(vec3 ray_start_world, vec3 ray_end_world, vec3 camera_pos, float dither) {
     if (luminary_count <= 0) return vec3(0.0);
@@ -1273,9 +1323,12 @@ vec3 luminary_volume(vec3 ray_start_world, vec3 ray_end_world, vec3 camera_pos, 
     vec3  dir   = ray / ray_length;
     vec3  shift = luminary_world_shift(camera_pos);
 
-    // The lights this ray passes, so the samples can be shared out among them.
-    int passed = 0;
+    // The lights this ray passes, so the samples can be shared out among them, and the absorbers.
+    int   passed = 0;
+    ivec2 dark   = ivec2(0, -1);
+    int   end    = luminary_dark_end();
     for (int i = 0; i < luminary_count; i++) {
+        if (i < end && luminary_volume_absorbs(i, shift, ray_start_world, dir, ray_length, 0.0)) dark = ivec2(dark.y < 0 ? i : dark.x, i);
         if (!luminary_volume_near(i, shift, ray_start_world, dir, ray_length)) continue;
         float t0 = 0.0, t1 = ray_length;
         if (luminary_volume_clip(luminary_light(i, shift), i, ray_start_world, dir, t0, t1)) passed++;
@@ -1307,6 +1360,7 @@ vec3 luminary_volume(vec3 ray_start_world, vec3 ray_end_world, vec3 camera_pos, 
 #ifdef LUMINARY_PICTURE
             if (i == luminary_goboOwner && light.type == 2) v *= luminary_projector_air(light, p);
 #endif
+            if (dark.y >= 0) v *= luminary_volume_kept(dark, shift, p);
             // Light travels out from a point or spot light, and straight out along a panel's normal.
             vec3  travel = light.type == 1 ? vec3(light.dx, light.dy, light.dz) : normalize(p - light_pos + 1e-6);
             float phase  = luminary_hg(-dot(travel, dir), LUMINARY_VOL_ANISO);

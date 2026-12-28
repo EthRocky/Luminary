@@ -1,3 +1,28 @@
+# Luminary 0.19.1
+
+## lights
+
+- a light attached in headlamp mode keeps its place on you as you turn. before, it aimed where you looked but its offset stayed fixed in the world, so a light set 2 blocks in front of you ended up beside or behind you once you turned round. it works from the editor, `/luminary light attachmode <light> headlamp` and the API
+- switching to headlamp doesn't move the light: it stays where it is and rides round with you from there. `/luminary light attachoffset <light> <x> <y> <z> world` afterwards keeps the offset fixed in the world instead
+- lights saved in headlamp mode by 0.19.0 stay as they were. to have the offset turn, run `/luminary light attachmode <light> headlamp`, or in the editor pick Fixed and then Headlamp
+- the API is version 4: `headlamp()` makes the offset turn too
+
+## shader packs
+
+- more packs can be patched, and their patches do what Photon's does: Complementary Reimagined and Unbound r5.9.3, r5.10 and r5.10.1, BSL 10.1.8, 10.1.9 and 10.1.10, Solas 3.9 and 3.10, Bliss 2.1.2, MakeUp - Ultra Fast 9.6, 9.6a and 9.6b, Mellow 3.5 and 3.5.1 and Super Duper Vanilla 1.3.9.h and 1.3.9.h2. their lights cast shadows, stained glass colours the light, projectors show their picture, lights glow in the air and throw beams through fog, and Ambient Override and Post-Processing work. before, only Photon's patches were offered, and the ones in testing for these packs did less
+- a light with a brightness below 0 now darkens everything inside its radius, in Photon and in the packs above: sunlight, the sky's light, torches and their flames, glowing blocks, end portals, reflections and other Luminary lights. it works in broad daylight and needs no other light near it. at its centre -1 leaves a quarter of the sun and sky light and takes all of a Luminary light of 1, and -4 is close to black. before, Photon only took light out of its light volume, so a negative light next to a bright one, or in the sun, did next to nothing
+- a negative light also dims the glow of other Luminary lights in the air around it, by its own Fog Mul
+- with Super Duper Vanilla 1.3.9.h and 1.3.9.h2, a strong pure red, green or blue light stays its colour where it is brightest, instead of turning black
+- packs need patching again after updating, Photon included. the pack you have on is patched again by itself when its download is beside it, and any other pack patched by 0.19.0 shows no Luminary lights until you patch it again. for every pack but Photon, wait for the new patch list
+- the bloom value does nothing while a pack's own bloom is off, except with Bliss, where it scales the bloomy fog too. with MakeUp it only acts on light bright enough for the pack's own bloom
+- with MakeUp, a negative light does nothing while your head is in lava or powder snow. with Bliss and MakeUp, what it doesn't reach gets brighter when it darkens much of the screen, as those packs set their exposure from the view
+- the editor's note under Subsurface Scattering no longer asks for Photon while another pack that shows it is on
+- `[Patch again]` and refusal messages now identify older supported releases that share patches (Complementary r5.9.3 and r5.10, MakeUp 9.6 and 9.6a, BSL 10.1.8 and 10.1.9, Super Duper Vanilla 1.3.9.h) as themselves instead of asking for the newest zip
+
+---
+
+*0.19.1 uses the same network format as 0.19.0 and needs Pane 0.5.3. its patch version is 38, so packs need patching again*
+
 # Luminary 0.19.0
 
 ## scenes

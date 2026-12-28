@@ -38,6 +38,42 @@
     "",
     "// The geometry's own normal as the program has it, which GetLighting's normal argument hides",
     "vec3 luminaryGeoNormal() { return normal; }",
+    "",
+    "#ifndef LUMINARY_FAR_GLASS",
+    "// What absorbers (lights below 0) leave of the light on a surface. lit is its block light and Luminary",
+    "// light: each absorber takes its energy off that inside its radius, on the same brightness curve lights",
+    "// use, so one at -1 takes all of a light of 1 at its centre. kept is what they leave of all the light",
+    "// there, the sun's and the sky's too, to multiply the lit surface by: a quarter at the centre of one at",
+    "// -1, next to nothing at -4. With no absorber near, lit comes back as it was and kept is 1.",
+    "vec3 luminaryAbsorb(vec3 lit, vec3 worldPos, vec3 normal, out vec3 kept) {",
+    "    kept = vec3(1.0);",
+    "    vec3 facePos, faceNormal;",
+    "    luminary_on_face(worldPos, normal, normal, facePos, faceNormal);",
+    "    vec3 taken = vec3(0.0), dark = vec3(0.0);",
+    "    vec3 shift = luminary_world_shift(cameraPosition);",
+    "    // Luminary says where the lights below 0 end, so this can stop there: 1 is none, and 0 is an older Luminary, which doesn't say",
+    "    float told = luminary_count > 0 ? luminary_lights[0].lpad2 : 0.0;",
+    "    int   end  = told > 0.0 ? min(int(told) - 1, luminary_count) : luminary_count;",
+    "    for (int i = 0; i < end; i++) {",
+    "        if (luminary_lights[i].brightness >= 0.0 || luminary_lights[i].surfaceMul <= 0.0) continue;",
+    "        vec3  fromLight = facePos - luminary_light_pos(i, shift);",
+    "        float reach     = luminary_reach(i);",
+    "        if (dot(fromLight, fromLight) > reach * reach) continue;",
+    "        LuminaryLight absorber = luminary_light(i, shift);",
+    "        vec3  energy = -luminary_energy(vec3(absorber.cx, absorber.cy, absorber.cz), absorber.brightness);",
+    "        float share  = absorber.surfaceMul * luminary_shape(absorber, fromLight, 1e-4);",
+    "        taken += energy * share;",
+    "        dark  += luminary_curve(energy / (LUMINARY_ENERGY_SCALE * LUMINARY_ENERGY_SCALE)) * share;",
+    "    }",
+    "    if (!any(greaterThan(taken, vec3(0.0)))) return lit;",
+    "    kept = exp2(-2.0 * dark);",
+    "    return luminary_curve(max(pow(max(lit, vec3(0.0)), vec3(1.6)) - taken, vec3(0.0)));",
+    "}",
+    "#endif",
+    "",
+    "// What absorbers leave of the light on the surface GetLighting has lit, for the reflections a program",
+    "// adds after it",
+    "vec3 luminaryKept = vec3(1.0);",
     "#endif"
    ]
   },
@@ -69,8 +105,25 @@
    ],
    "replace": [
     "",
+    "    // Luminary lights: direct light with shadows, glass colour and the projector picture, and light",
+    "    // through leaves and plants, less what absorbers take of it and the pack's block light together",
     "    #ifdef LUMINARY_LIGHTS",
-    "    vec3 luminaryAlbedo = albedo; // Luminary lights",
+    "    vec3 luminaryAlbedo = albedo;",
+    "    vec3 luminaryPos = worldPos + cameraPosition;",
+    "    vec3 luminaryViewNormal = dot(normal, normal) > 0.01 ? normal : luminaryGeoNormal();",
+    "    vec3 luminaryNormal = normalize(mat3(gbufferModelViewInverse) * luminaryViewNormal + 1e-6);",
+    "    #ifndef LUMINARY_FAR_GLASS",
+    "    vec3 luminaryLight = luminary_surface(luminaryPos, cameraPosition, luminaryNormal, luminaryNormal);",
+    "    if (luminaryThin > 0.0) luminaryLight += luminary_sss(luminaryPos, cameraPosition, luminaryNormal, worldPos, luminaryThin);",
+    "    luminaryLight *= LUMINARY_SURFACE_SCALE;",
+    "    vec3 luminaryLit  = blockLighting + luminaryLight;",
+    "    vec3 luminaryLeft = luminaryAbsorb(luminaryLit, luminaryPos, luminaryNormal, luminaryKept);",
+    "    if (luminaryLeft != luminaryLit) {",
+    "        vec3 luminaryKeep = luminaryLeft / max(luminaryLit, vec3(1e-6));",
+    "        blockLighting *= luminaryKeep;",
+    "        luminaryLight *= luminaryKeep;",
+    "    }",
+    "    #endif",
     "    #endif",
     "",
     "    //albedo = vec3(0.5);"
@@ -85,12 +138,8 @@
    "replace": [
     "    #endif",
     "",
-    "    // Luminary lights: direct light with shadows, glass colour and the projector picture, light",
-    "    // through leaves and plants, and the ambient override",
+    "    // Luminary lights: the light worked out earlier, and the ambient override",
     "    #ifdef LUMINARY_LIGHTS",
-    "    vec3 luminaryPos = worldPos + cameraPosition;",
-    "    vec3 luminaryViewNormal = dot(normal, normal) > 0.01 ? normal : luminaryGeoNormal();",
-    "    vec3 luminaryNormal = normalize(mat3(gbufferModelViewInverse) * luminaryViewNormal + 1e-6);",
     "    #ifdef LUMINARY_FAR_GLASS",
     "    // Distant Horizons far glass: the ambient override in the glass's own colour, at full strength, as",
     "    // Photon's far glass takes it. smoothLighting holds the glass's alpha here, so it isn't used. Far",
@@ -98,10 +147,13 @@
     "    if (mat < 0.98 || mat > 1.02)",
     "        albedo += luminaryAlbedo * luminary_ambient(luminaryPos, cameraPosition, luminaryNormal, luminaryNormal, 1.0);",
     "    #else",
-    "    vec3 luminaryLight = luminary_surface(luminaryPos, cameraPosition, luminaryNormal, luminaryNormal);",
-    "    if (luminaryThin > 0.0) luminaryLight += luminary_sss(luminaryPos, cameraPosition, luminaryNormal, worldPos, luminaryThin);",
-    "    albedo += luminaryAlbedo * (luminaryLight * LUMINARY_SURFACE_SCALE",
+    "    albedo += luminaryAlbedo * (luminaryLight",
     "            + luminary_ambient(luminaryPos, cameraPosition, luminaryNormal, luminaryNormal, smoothLighting * smoothLighting));",
+    "    // Absorbers dim the whole surface, sun, sky and glow included, and its highlight (drawn from shadow)",
+    "    albedo *= luminaryKept;",
+    "    #if defined OVERWORLD || defined END",
+    "    shadow *= luminaryKept;",
+    "    #endif",
     "    #endif",
     "    #endif",
     "}"
@@ -156,7 +208,274 @@
    ]
   },
   {
+   "file": "shaders/program/composite5.glsl",
+   "find": [
+    "float ph = 1.0 / viewHeight;",
+    ""
+   ],
+   "replace": [
+    "float ph = 1.0 / viewHeight;",
+    "",
+    "// Luminary post-processing: exposure, saturation and contrast in BSLTonemap, bloom in Bloom",
+    "#define LUMINARY_BUFFERS",
+    "#define LUMINARY_READONLY readonly",
+    "#define LUMINARY_POST",
+    "#include \"/luminary/luminary_core.glsl\"",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/composite5.glsl",
+   "find": [
+    "\t#if BLOOM_CONTRAST == 0",
+    "\tcolor = mix(color, blur, 0.2 * BLOOM_STRENGTH);",
+    "\t#else"
+   ],
+   "replace": [
+    "\t#if BLOOM_CONTRAST == 0",
+    "\tcolor = mix(color, blur, clamp(0.2 * BLOOM_STRENGTH * luminary_bloom, 0.0, 1.0));",
+    "\t#else"
+   ]
+  },
+  {
+   "file": "shaders/program/composite5.glsl",
+   "find": [
+    "\tblur = pow(blur, bloomContrast);",
+    "\tvec3 bloomStrength = pow(vec3(0.2 * BLOOM_STRENGTH), bloomContrast);",
+    "\tcolor = mix(color, blur, bloomStrength);"
+   ],
+   "replace": [
+    "\tblur = pow(blur, bloomContrast);",
+    "\tvec3 bloomStrength = pow(vec3(clamp(0.2 * BLOOM_STRENGTH * luminary_bloom, 0.0, 1.0)), bloomContrast);",
+    "\tcolor = mix(color, blur, bloomStrength);"
+   ]
+  },
+  {
+   "file": "shaders/program/composite5.glsl",
+   "find": [
+    "\tcolor *= exp2(2.0 + EXPOSURE);",
+    ""
+   ],
+   "replace": [
+    "\tcolor *= exp2(2.0 + EXPOSURE);",
+    "\t// Luminary post-processing, after the pack's own exposure. Capped, as the curve below turns too big a value black",
+    "\tif (luminary_exposure_bias != 0.0 || luminary_saturation != 1.0 || luminary_contrast != 1.0) color = min(luminary_grade(color), vec3(1e6));",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_block.glsl",
+   "find": [
+    "\t\talbedo.rgb = albedo.rgb * (1.0 - fresnel3 * smoothness * smoothness * (1.0 - metalness));",
+    "\t\t#endif"
+   ],
+   "replace": [
+    "\t\talbedo.rgb = albedo.rgb * (1.0 - fresnel3 * smoothness * smoothness * (1.0 - metalness));",
+    "\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\tfresnel3 *= luminaryKept;",
+    "\t\t#endif",
+    "\t\t#endif"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_block.glsl",
+   "find": [
+    "\t\tlightAlbedo = normalize(albedo.rgb * 20.0 + 0.00001);",
+    "\t\t"
+   ],
+   "replace": [
+    "\t\tlightAlbedo = normalize(albedo.rgb * 20.0 + 0.00001);",
+    "\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\t// Luminary lights: absorbers dim the portal too",
+    "\t\tluminaryAbsorb(vec3(0.0), worldPos + cameraPosition, worldNormal, luminaryKept);",
+    "\t\talbedo.rgb *= luminaryKept;",
+    "\t\t#endif",
+    "\t\t"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_entities.glsl",
+   "find": [
+    "\t\talbedo.rgb = albedo.rgb * (1.0 - fresnel3 * smoothness * smoothness * (1.0 - metalness));",
+    "\t\t#endif"
+   ],
+   "replace": [
+    "\t\talbedo.rgb = albedo.rgb * (1.0 - fresnel3 * smoothness * smoothness * (1.0 - metalness));",
+    "\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\tfresnel3 *= luminaryKept;",
+    "\t\t#endif",
+    "\t\t#endif"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_entities.glsl",
+   "find": [
+    "\t\t\tglint *= glint;",
+    "\t\t\talbedo.rgb += glint * glint;"
+   ],
+   "replace": [
+    "\t\t\tglint *= glint;",
+    "\t\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\t\tglint *= sqrt(luminaryKept);",
+    "\t\t\t#endif",
+    "\t\t\talbedo.rgb += glint * glint;"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_entities_glowing.glsl",
+   "find": [
+    "\t\talbedo.rgb = albedo.rgb * (1.0 - fresnel3 * smoothness * smoothness * (1.0 - metalness));",
+    "\t\t#endif"
+   ],
+   "replace": [
+    "\t\talbedo.rgb = albedo.rgb * (1.0 - fresnel3 * smoothness * smoothness * (1.0 - metalness));",
+    "\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\tfresnel3 *= luminaryKept;",
+    "\t\t#endif",
+    "\t\t#endif"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_entities_glowing.glsl",
+   "find": [
+    "\t\t\tglint *= glint;",
+    "\t\t\talbedo.rgb += glint * glint;"
+   ],
+   "replace": [
+    "\t\t\tglint *= glint;",
+    "\t\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\t\tglint *= sqrt(luminaryKept);",
+    "\t\t\t#endif",
+    "\t\t\talbedo.rgb += glint * glint;"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_entities_translucent.glsl",
+   "find": [
+    "\t\t// albedo.rgb = albedo.rgb * (1.0 - fresnel3 * smoothness * smoothness * (1.0 - metalness));",
+    "\t\t#endif"
+   ],
+   "replace": [
+    "\t\t// albedo.rgb = albedo.rgb * (1.0 - fresnel3 * smoothness * smoothness * (1.0 - metalness));",
+    "\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\tfresnel3 *= luminaryKept;",
+    "\t\t#endif",
+    "\t\t#endif"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_entities_translucent.glsl",
+   "find": [
+    "\t\t\tglint *= glint;",
+    "\t\t\talbedo.rgb += glint * glint;"
+   ],
+   "replace": [
+    "\t\t\tglint *= glint;",
+    "\t\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\t\tglint *= sqrt(luminaryKept);",
+    "\t\t\t#endif",
+    "\t\t\talbedo.rgb += glint * glint;"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_hand.glsl",
+   "find": [
+    "\t\talbedo.rgb = albedo.rgb * (1.0 - fresnel3 * smoothness * smoothness * (1.0 - metalness));",
+    "\t\t#endif"
+   ],
+   "replace": [
+    "\t\talbedo.rgb = albedo.rgb * (1.0 - fresnel3 * smoothness * smoothness * (1.0 - metalness));",
+    "\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\tfresnel3 *= luminaryKept;",
+    "\t\t#endif",
+    "\t\t#endif"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_hand.glsl",
+   "find": [
+    "\t\t\tglint *= glint;",
+    "\t\t\talbedo.rgb += glint * glint;"
+   ],
+   "replace": [
+    "\t\t\tglint *= glint;",
+    "\t\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\t\tglint *= sqrt(luminaryKept);",
+    "\t\t\t#endif",
+    "\t\t\talbedo.rgb += glint * glint;"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_terrain.glsl",
+   "find": [
+    "\t\talbedo.rgb = albedo.rgb * (1.0 - fresnel3 * smoothness * smoothness * (1.0 - metalness));",
+    "\t\t#endif"
+   ],
+   "replace": [
+    "\t\talbedo.rgb = albedo.rgb * (1.0 - fresnel3 * smoothness * smoothness * (1.0 - metalness));",
+    "\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\tfresnel3 *= luminaryKept;",
+    "\t\t#endif",
+    "\t\t#endif"
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_water.glsl",
+   "find": [
+    "\t\t\treflection.rgb = max(mix(skyReflection, reflection.rgb, reflection.a), vec3(0.0));",
+    ""
+   ],
+   "replace": [
+    "\t\t\treflection.rgb = max(mix(skyReflection, reflection.rgb, reflection.a), vec3(0.0));",
+    "\t\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\t\treflection.rgb *= luminaryKept;",
+    "\t\t\t#endif",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_water.glsl",
+   "find": [
+    "\t\t\t\treflection.rgb = max(mix(skyReflection, reflection.rgb, reflectionMask), vec3(0.0));",
+    ""
+   ],
+   "replace": [
+    "\t\t\t\treflection.rgb = max(mix(skyReflection, reflection.rgb, reflectionMask), vec3(0.0));",
+    "\t\t\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\t\t\treflection.rgb *= luminaryKept;",
+    "\t\t\t\t#endif",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/program/gbuffers_water.glsl",
+   "find": [
+    "\t\t\twaterFog.rgb *= waterFog.a;",
+    "\t\t\talbedo = mix(waterFog, albedo / max(albedo.a, 0.0001), albedo.a);"
+   ],
+   "replace": [
+    "\t\t\twaterFog.rgb *= waterFog.a;",
+    "\t\t\t#ifdef LUMINARY_LIGHTS",
+    "\t\t\twaterFog.rgb *= luminaryKept;",
+    "\t\t\t#endif",
+    "\t\t\talbedo = mix(waterFog, albedo / max(albedo.a, 0.0001), albedo.a);"
+   ]
+  },
+  {
    "file": "shaders/world-1/composite.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world-1/composite5.fsh",
    "find": [
     "",
     "#version 120 ",
@@ -419,6 +738,19 @@
    ]
   },
   {
+   "file": "shaders/world0/composite5.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
    "file": "shaders/world0/dh_water.fsh",
    "find": [
     "",
@@ -657,6 +989,19 @@
   },
   {
    "file": "shaders/world1/composite.fsh",
+   "find": [
+    "",
+    "#version 120 ",
+    ""
+   ],
+   "replace": [
+    "",
+    "#version 430 compatibility",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/world1/composite5.fsh",
    "find": [
     "",
     "#version 120 ",

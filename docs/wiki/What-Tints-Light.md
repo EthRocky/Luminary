@@ -2,8 +2,8 @@
 
 A Luminary light that casts block shadows (shadow mode `blocks` or `both`) is dimmed, and coloured, by the
 see-through blocks it shines through. This needs shaders: Iris and a pack whose patch reads Luminary's
-shadow maps, which is Photon, and Complementary and BSL from the online patch list while they are in
-testing. With shaders off, nothing tints the light.
+shadow maps, which is Photon, and Complementary, BSL, Super Duper Vanilla, Solas, Bliss, MakeUp and Mellow
+from the online patch list. With shaders off, nothing tints the light.
 
 ## How much light glass lets through
 
@@ -128,10 +128,10 @@ picture. With the light volume on, the beams in the air come from the light volu
 stop, and from Luminary's own glow in the air, which they don't. A projector puts nothing into the light
 volume, since the volume would light the ground round it with a plain glow, so its beam there is that glow
 alone with the picture in it, a little dimmer than a plain light's beam: when the light casts shadows, a
-block in the beam shadows the ground below, but not the beam in the air. As its light on surfaces does, the beam stops at the picture's
-frame: there is none behind the projector, and none past the frame's edge when the cone is set wider than
-about 89 degrees. With Complementary and BSL a projector keeps a dimmer shaft with its picture in it, as
-before.
+block in the beam shadows the ground below, but not the beam in the air. As its light on surfaces does,
+the beam stops at the picture's frame: there is none behind the projector, and none past the frame's edge
+when the cone is set wider than about 89 degrees. With Complementary, BSL, Super Duper Vanilla, Solas,
+Bliss, MakeUp and Mellow a projector has a dimmer shaft with its picture in it.
 
 ## How many lights cast shadows
 

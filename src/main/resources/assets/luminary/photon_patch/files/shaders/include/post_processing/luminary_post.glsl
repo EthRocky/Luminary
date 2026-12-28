@@ -5,7 +5,7 @@
 // luminary_lights.glsl. Luminary reads it from the pack to tell whether this build patched it, and it
 // goes up whenever any of the three files changes.
 #ifndef LUMINARY_PATCH_GEN
-#define LUMINARY_PATCH_GEN 37
+#define LUMINARY_PATCH_GEN 38
 #endif
 
 // Luminary post-process overrides, uploaded each frame via SSBO binding 5.

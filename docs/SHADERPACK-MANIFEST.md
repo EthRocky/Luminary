@@ -138,7 +138,8 @@ the `replace` text.
 
 A release fits a pack when every required line is there and every hunk's `find` occurs exactly once.
 The first fitting release, in list order, is used, so list releases newest first. A release that changes
-nothing the hunks touch is picked up by an older entry with no work.
+nothing the hunks touch is picked up by an older entry with no work, unless every entry of its pack asks
+for a line only its own release has. MakeUp's three do, so a newer MakeUp needs an entry of its own.
 
 ## New files: the bundled library or GLSL in the list
 
@@ -176,8 +177,8 @@ refuse the whole pack.
 ### Hooking a pack into the library
 
 The library's opening comment lists every define and function; this is the short form. A pack needs
-two hooks for the whole set: one where it lights a surface, and one full-screen pass where it adds
-light in the air.
+three hooks for the whole set: one where it lights a surface, one full-screen pass where it adds light
+in the air, and one where it tonemaps.
 
 1. **Surface light, shadows, glass colour, the projector picture, subsurface and ambient.** In the
    function the pack lights a surface with (Complementary's `DoLighting`, BSL's `GetLighting`), include
@@ -211,12 +212,45 @@ light in the air.
    without the maps, so a pass that marches its own fog and calls `luminary_volume_at` at each step can
    have the picture too. With it the projector's light in the air also stops at the picture's frame, as
    on surfaces: none behind the light, and none past the frame's edge for a cone wider than about 89
-   degrees. Photon's patch defines both in its fog pass; Complementary's and BSL's define neither.
+   degrees. Photon's patch defines both in its fog pass; the other packs' patches define neither.
 
-3. **GLSL version.** Every program that ends up including the library moves to `#version 430
+3. **Absorbers.** `luminary_surface` leaves lights below 0 out, as what they take away is the pack's own
+   light. It goes in two steps. First, where the pack still has its block light apart from the sun, moon
+   and sky, add Luminary's light to the block light and take off what the absorbers near the surface
+   hold, so one at -1 cancels a light of 1. Then multiply the whole lit surface by the share they leave:
+   sun, sky, glow, ambient override and highlight, before the pack's own fog. Whatever the pack adds to
+   that surface later, such as reflections, bounced light, the enchantment glint or the light inside water,
+   needs the same share, and so does anything the program draws and returns before its lighting, such as
+   an end portal or a glowing particle. `luminaryAbsorb` in BSL's hunks
+   (`lib/lighting/forwardLighting.glsl`) is the worked example: it returns the first and hands the second
+   back in `kept`. Photon and the other packs that are `live` have the same function. With no absorber
+   near, the light comes back exactly as it was and `kept` is 1, so a pack with no Luminary lights looks
+   the same. A pack with auto exposure needs its own fog dimmed inside an absorber too, or the exposure
+   opens up until that fog glows: `luminaryFogLeft` in Bliss's hunks and `luminaryHazeLeft` in MakeUp's
+   do it. Luminary's own light in the air is dimmed by the library.
+   These loops run at every pixel, so stop them at the last absorber: Luminary writes 2 plus its index in
+   the first light's `lpad2`, or 1 with no absorber. 0.19.0 writes 0 there, so on 0 look at every light, as
+   `luminaryAbsorb` does.
+4. **Post-processing.** In the program that tonemaps, include the library with the post buffer alone,
+   and grade the colour after the pack's own exposure and before its tonemap:
+
+       #define LUMINARY_POST
+       #define LUMINARY_BUFFERS
+       #define LUMINARY_READONLY readonly
+       #include "/luminary/luminary_core.glsl"
+       ...
+       if (luminary_exposure_bias != 0.0 || luminary_saturation != 1.0 || luminary_contrast != 1.0)
+           color = min(luminary_grade(color), vec3(1e6));
+
+   Skip it at neutral values, as here: its contrast isn't exact at 1, and a pack must look as it did.
+   Keep the cap, since a bright light with contrast up reaches values that turn some curves black.
+   Check the pack's gamma curve past white too: one that comes back down there, as Super Duper
+   Vanilla's does above 15.5, needs its input held where the curve peaks, not at white. Multiply the
+   pack's bloom strength by `luminary_bloom`.
+5. **GLSL version.** Every program that ends up including the library moves to `#version 430
    compatibility` (or keeps an older version with the two extensions, see below). The stubs that set
    the version are usually short files per dimension (`world0`, `world-1`, `world1`).
-4. **Distant Horizons far glass (optional).** Distant Horizons draws far glass and ice in the pack's
+6. **Distant Horizons far glass (optional).** Distant Horizons draws far glass and ice in the pack's
    `dh_water` program. Give it Ambient Override only: no maps, as that program has no texture units
    to spare and far glass is past every light's shadows. Define a flag of your own in the `dh_water`
    stubs, include the library under it without `LUMINARY_MAPS`, and add the ambient to the diffuse
@@ -230,8 +264,8 @@ light in the air.
        if (mat != DH_BLOCK_WATER) diffuse += luminary_ambient(wp, cameraPosition, n, n, 1.0);
 
    Leave Voxy's programs out (`VOXY_PATCH` here): Voxy binds its own buffers at 4 and 5 while it
-   draws, so a pack can't read Luminary's there. Complementary's and BSL's releases do this.
-5. **Glass in a light volume (optional).** A pack with its own light volume can carry light through
+   draws, so a pack can't read Luminary's there. Every release with the ambient override does this.
+7. **Glass in a light volume (optional).** A pack with its own light volume can carry light through
    glass by Luminary's rule instead of a fixed colour per glass. Luminary offers a 2D texture,
    `luminary_glassShare`, over the block atlas in cells: read it with `texelFetch` at
    `clamp(ivec2(mc_midTexCoord * vec2(size)), ivec2(0), size - 1)`, where `size` is
@@ -259,9 +293,9 @@ light in the air.
    `floodfill.glsl`, which carries that share in the light volume's unused alpha, and
    `luminary_seed_open` in `luminary.glsl`).
 
-Complementary's releases in `packs.json` are a worked example with both hooks, and their `notes` say
-where each one goes. List what the hooks lean on but don't edit under `requires`, such as the uniforms
-the library needs from the pack (`cameraPositionInt`, `gbufferModelViewInverse`).
+BSL's releases in `packs.json` are a worked example with every hook, and their `notes` say where each
+one goes. List what the hooks lean on but don't edit under `requires`, such as the uniforms the library
+needs from the pack (`cameraPositionInt`, `gbufferModelViewInverse`).
 
 ### GLSL carried in the list
 
@@ -325,7 +359,7 @@ isn't a whole number from 0 to 999999 ("its bridge isn't a whole number").
 ### patchVersion
 
 `"patchVersion"` is the patch version the release was made at, `PATCH_GEN` in `ShaderPackPatcher`
-(37 now). Luminary's GLSL files carry the same number as `#define LUMINARY_PATCH_GEN`, and it goes up
+(38 now). Luminary's GLSL files carry the same number as `#define LUMINARY_PATCH_GEN`, and it goes up
 whenever any of them changes. `tools/generate_photon_patch.py` stops when one changed without a new
 number (it keeps each file's hash in `tools/patch_generations.json`); `tools/build_patch_list.py` only
 checks that every file carries `PATCH_GEN`, so run the Photon tool after any change to Luminary's GLSL,
@@ -338,9 +372,9 @@ it was, because a list release replaces the jar's release of the same id (`photo
 only when its patch version is higher than the jar's. The same, a lower one or none keeps the jar's
 copy, in the list release's place, so an older saved or online list never brings back an older patch.
 Any other release is offered whatever its patch version. The log names each list release set aside,
-for example "the saved patch list's photon/photon_v1.4 is patch version 36, not newer than this build's
-37, so the built-in patch is used", and the line for a finished patch names the patch it used and its
-patch version: "with the built-in patch (patch version 37)".
+for example "the saved patch list's photon/photon_v1.4 is patch version 37, not newer than this build's
+38, so the built-in patch is used", and the line for a finished patch names the patch it used and its
+patch version: "with the built-in patch (patch version 38)".
 
 To push a fix for a built-in release through the list without a new Luminary build, give that release
 `"patchVersion"` in `packs.json`, higher than the jars it is for (the tool refuses one below
@@ -366,8 +400,11 @@ copies and older test lists still patch packs that load.
 | `review` | never: it failed its smoke test |
 | `withdrawn` | never: it was pulled |
 
-Anything else, or no status, is never offered. Every pack but Photon is `testing` now, MakeUp - Ultra
-Fast and Mellow included, until each is checked against Photon.
+Anything else, or no status, is never offered. Rethinking Voxels and Super Duper Vanilla 1.3.8 are
+`testing` until they are checked against Photon. Every other release is `live`.
+
+Complementary, BSL, Solas, Bliss, MakeUp - Ultra Fast, Mellow and Super Duper Vanilla 1.3.9.h and 1.3.9.h2
+are live and smoke-tested for 0.19.1.
 
 ### Going live
 
@@ -534,10 +571,10 @@ and asks for forward slashes, which every launcher passes as they are:
     {
      "id": "bsl_v10.1.8",
      "name": "BSL v10.1.8",
-     "status": "testing",
+     "status": "live",
      "bridge": 3,
      "library": 1,
-     "patchVersion": 37,
+     "patchVersion": 38,
      "minLuminary": "0.19.0",
      "release": {"modrinthVersion": "Y68yiql9", "versionNumber": "10.1.8", "file": "BSL_v10.1.8.zip", "sha1": "e898..."},
      "smokeTest": {"result": "pending"},
@@ -545,8 +582,7 @@ and asks for forward slashes, which every launcher passes as they are:
      "notes": "free text",
      "requires": [{"file": "shaders/lib/lighting/forwardLighting.glsl", "text": "void GetLighting(..."}],
      "newFiles": [
-      {"path": "shaders/luminary/luminary_core.glsl", "bundled": "shaders/luminary/luminary_core.glsl"},
-      {"path": "shaders/lib/lighting/luminary_lights.glsl", "bundled": "shaders/lib/luminary_lights.glsl"}
+      {"path": "shaders/luminary/luminary_core.glsl", "bundled": "shaders/luminary/luminary_core.glsl"}
      ],
      "hunks": [{"file": "shaders/world0/gbuffers_terrain.fsh", "find": ["..."], "replace": ["..."]}],
      "signature": {"key": "ethrocky-1", "payload": "...", "sig": "..."}

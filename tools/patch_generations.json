@@ -37,5 +37,11 @@
   "luminary_core.glsl": "ccedcdf315ca26d69a462367a3af0b81bdab72fdb84a1f9b843bd1f40cb0e9cb",
   "luminary_lights.glsl": "95a815a682e3c2a0d5dcc11b25c8146b09264ea483410d3e3aaa538852d0f808",
   "luminary_post.glsl": "1a422cddf196566b7f3481a8e84fedf96a4f72828e611d86a9aff5e0cd70bc52"
+ },
+ "38": {
+  "luminary.glsl": "2ccf4cc0b2ec8091537146ab459e38806e4f090e9862c9e981b0f8dc1f2bac31",
+  "luminary_core.glsl": "1d046489fea1da853d52f18ab77f05b272d5395abd63dbb6fcdf26c899094a7c",
+  "luminary_lights.glsl": "c6e837bb59cef417d404e0f179feb7ab7cc2a19f53fc619ea08c7733c0bcdea0",
+  "luminary_post.glsl": "4578fd49ce5be6586a5a1a43f37d3e1e2c827afc108b7cadc7db663b7e271e64"
  }
 }

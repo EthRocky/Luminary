@@ -240,12 +240,14 @@ final class UndoSteps {
                 command.accept("luminary light attach " + n + " " + to.attached() + " "
                         + num(to.offset().x) + " " + num(to.offset().y) + " " + num(to.offset().z));
             }
-            if (attach || parts.contains(RigPart.OFFSET) || !to.offset().equals(now.offset()) || to.local() != now.local()) {
+            // The mode goes before the offset, as headlamp makes the offset turn with the entity. One fixed
+            // in the world is sent again after it.
+            boolean mode = attach || parts.contains(RigPart.MODE) || to.rot() != now.rot();
+            if (mode) command.accept("luminary light attachmode " + n + " " + to.rot().name().toLowerCase(Locale.ROOT));
+            boolean undone = mode && to.rot() == LuminaryLight.AttachRot.HEADLAMP && !to.local();
+            if (attach || undone || parts.contains(RigPart.OFFSET) || !to.offset().equals(now.offset()) || to.local() != now.local()) {
                 command.accept("luminary light attachoffset " + n + " " + num(to.offset().x) + " "
                         + num(to.offset().y) + " " + num(to.offset().z) + (to.local() ? " local" : " world"));
-            }
-            if (attach || parts.contains(RigPart.MODE) || to.rot() != now.rot()) {
-                command.accept("luminary light attachmode " + n + " " + to.rot().name().toLowerCase(Locale.ROOT));
             }
             if (attach || parts.contains(RigPart.ANGLES)
                     || Float.compare(to.yawOff(), now.yawOff()) != 0 || Float.compare(to.pitchOff(), now.pitchOff()) != 0) {

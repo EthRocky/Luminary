@@ -155,11 +155,14 @@ public final class LuminaryTestBodies {
         TESTS.put("old_list_releases_get_library", LuminaryTestBodies::oldListReleasesGetLibrary);
         TESTS.put("pack_argument", LuminaryTestBodies::packArgument);
         TESTS.put("auto_repatch_plan", LuminaryTestBodies::autoRepatchPlan);
+        TESTS.put("older_release_patch_again", LuminaryTestBodies::olderReleasePatchAgain);
+        TESTS.put("closest_release_wording", LuminaryTestBodies::closestReleaseWording);
         TESTS.put("light_dimension_from_source", LuminaryTestBodies::lightDimensionFromSource);
         TESTS.put("light_dimension_save_round_trip", LuminaryTestBodies::lightDimensionSaveRoundTrip);
         TESTS.put("light_dimension_sync", LuminaryTestBodies::lightDimensionSync);
         TESTS.put("light_dimension_resync", LuminaryTestBodies::lightDimensionResync);
         TESTS.put("attached_light_follows_entity", LuminaryTestBodies::attachedLightFollowsEntity);
+        TESTS.put("headlamp_offset_turns_with_facing", LuminaryTestBodies::headlampOffsetTurnsWithFacing);
         TESTS.put("import_keeps_dimension", LuminaryTestBodies::importKeepsDimension);
         TESTS.put("scene_template_keeps_dimension", LuminaryTestBodies::sceneTemplateKeepsDimension);
         TESTS.put("light_remove_position_here_and_addnote", LuminaryTestBodies::lightRemovePositionHereAndAddNote);
@@ -1502,6 +1505,14 @@ public final class LuminaryTestBodies {
         for (PatchCatalog.Pack p : packs) {
             for (ShaderPackPatcher.Manifest m : p.versions()) {
                 check(m.generation() == gen, p.id() + "/" + m.id() + " is patch version " + m.generation() + ", not this build's " + gen);
+                // Lights below 0 dim everything on a surface, solid, see-through or far away, not only the light volume.
+                for (String[] place : new String[][] {{"d4_deferred_shading.fsh", "fragment_color *= luminary_kept;"},
+                        {"gbuffers_all_translucent.fsh", "fragment_color.rgb *= luminary_kept;"},
+                        {"dh_water.fsh", "fragment_color.rgb *= luminary_kept;"},
+                        {"c1_blend_layers.fsh", "water_color.rgb *= luminary_kept;"}}) {
+                    check(m.hunks().stream().anyMatch(h -> h.file().endsWith(place[0]) && h.replace().stream().anyMatch(l -> l.contains(place[1]))),
+                            p.id() + "/" + m.id() + " doesn't dim " + place[0] + " for lights below 0");
+                }
             }
         }
         // The file and its loading code stay for a pack built in later, but today it lists none.
@@ -2930,19 +2941,150 @@ public final class LuminaryTestBodies {
     }
 
     /**
-     * Shadows from Luminary's lights come from Photon's patch only. The shadow maps (luminary_spotShadow
-     * and the rest) are declared in Luminary's shader library, luminary_core.glsl, behind
+     * Releases of one pack that share a patch, as Complementary r5.10.1, r5.10 and r5.9.3 do: every hunk
+     * fits each of them, so only their required lines tell them apart. With three made-up ones, newest first
+     * in the list, a fresh patch of each is CURRENT under its own release. Once it is out of date,
+     * [Patch again] finds that release's download under another name, with the other two releases'
+     * downloads beside it, and with that download gone the player is asked for that release, not the
+     * newest. How much of a patch is there still counts first: a release the pack holds whole, or holds more
+     * of, isn't passed over for one that lacks no required line.
+     */
+    public static void olderReleasePatchAgain(GameTestHelper helper) {
+        Path dir = tempFolder("older_release");
+        try {
+            List<ShaderPackPatcher.Manifest> releases = sharedReleases();
+            List<PatchCatalog.Pack> catalog = List.of(testPack(releases.toArray(new ShaderPackPatcher.Manifest[0])));
+            for (ShaderPackPatcher.Manifest release : releases) {
+                String name = release.name();
+                Path packs = Files.createDirectories(dir.resolve(release.id()));
+                Path download = writeSharedPack(packs.resolve(name), release);
+                ShaderPackPatcher.Detection clean = ShaderPackPatcher.detect(download, catalog);
+                check(clean.supported() && clean.manifest() == release, "the download of " + name + " is " + clean.kind() + ": " + clean.detail());
+                check(ShaderPackPatcher.patch(download, release, packs).ok(), "setup: patching " + name + " failed");
+                String patched = name + " + Luminary";
+                ShaderPackPatcher.PatchCheck fresh = ShaderPackPatcher.checkPatch(packs.resolve(patched), catalog);
+                check(fresh.state() == ShaderPackPatcher.PatchState.CURRENT && fresh.release() == release,
+                        "a fresh patch of " + name + " is " + fresh.state() + " as " + releaseName(fresh.release()));
+
+                // Out of date: every hunk is there, but the file the patch adds is another build's.
+                Files.writeString(packs.resolve(patched).resolve("shaders/lib/luminary_gametest.glsl"), "// another build's copy\n");
+                ShaderPackPatcher.PatchCheck old = ShaderPackPatcher.checkPatch(packs.resolve(patched), catalog);
+                check(old.state() == ShaderPackPatcher.PatchState.STALE && old.release() == release,
+                        "an old patch of " + name + " is " + old.state() + " as " + releaseName(old.release()));
+
+                // Its download renamed, so only its contents can pair the two.
+                for (ShaderPackPatcher.Manifest other : releases) {
+                    if (other != release) writeSharedPack(packs.resolve("Another pack " + other.id()), other);
+                }
+                Path renamed = Files.move(download, packs.resolve("Renamed download"));
+                ShaderPackPatcher.PackPlan again = ShaderPackPatcher.planSelected(patched, packs, catalog);
+                check(again.ok() && again.source().path().equals(renamed) && again.source().manifest() == release,
+                        "with the download of " + name + " renamed, [Patch again] plans as " + again);
+
+                // Its download gone, and only the other releases' there.
+                deleteTree(renamed);
+                String ask = "Put the unedited download of " + name + " in your shaderpacks folder, then patch that.";
+                ShaderPackPatcher.PackPlan gone = ShaderPackPatcher.planSelected(patched, packs, catalog);
+                check(gone.verdict() == ShaderPackPatcher.Verdict.NEEDS_DOWNLOAD && gone.refusal().endsWith(" " + ask),
+                        "with no download of " + name + ", [Patch again] gives " + gone.verdict() + ": '" + gone.refusal() + "'");
+                ShaderPackPatcher.PackPlan auto = ShaderPackPatcher.planRepatch(patched, packs, catalog);
+                check(!auto.ok() && ask.equals(auto.note()), "with no download of " + name + " the chat line reads '" + auto.note() + "'");
+            }
+
+            // A patch that changes its own required line, as Photon 1.4's does. Two releases with other hunks
+            // require no line, so none of theirs is missing: one with more hunks that fit but not all, one with fewer.
+            ShaderPackPatcher.Manifest base = testRelease();
+            ShaderPackPatcher.Hunk main = base.hunks().get(1);
+            ShaderPackPatcher.Hunk lost = new ShaderPackPatcher.Hunk("shaders/final.fsh", List.of("void other() {"), List.of("void changed() {"));
+            ShaderPackPatcher.Hunk own = new ShaderPackPatcher.Hunk("shaders/final.fsh", List.of("uniform float frameTime;"),
+                    List.of("uniform float frameTimeCounter;", "#include \"/lib/luminary_gametest.glsl\""));
+            List<ShaderPackPatcher.Required> gone = List.of(new ShaderPackPatcher.Required("shaders/final.fsh", "uniform float frameTime;"));
+            ShaderPackPatcher.Manifest one = new ShaderPackPatcher.Manifest("gametest_one", "One", gone, base.newFiles(), List.of(own), "test");
+            ShaderPackPatcher.Manifest two = new ShaderPackPatcher.Manifest("gametest_two", "Two", gone, base.newFiles(), List.of(own, main), "test");
+            ShaderPackPatcher.Manifest more = new ShaderPackPatcher.Manifest("gametest_more", "More", List.of(), base.newFiles(), List.of(own, main, lost), "test");
+            ShaderPackPatcher.Manifest fewer = new ShaderPackPatcher.Manifest("gametest_fewer", "Fewer", List.of(), base.newFiles(), List.of(own, lost), "test");
+
+            Path whole = Files.createDirectories(dir.resolve("whole"));
+            check(ShaderPackPatcher.patch(writeTestPack(whole.resolve(TEST_PACK_NAME)), one, whole).ok(), "setup: patching with One failed");
+            ShaderPackPatcher.PatchCheck wholeCheck = ShaderPackPatcher.checkPatch(whole.resolve(TEST_PACK_NAME + " + Luminary"), List.of(testPack(more, one)));
+            check(wholeCheck.state() == ShaderPackPatcher.PatchState.CURRENT && wholeCheck.release() == one,
+                    "a pack holding the whole of One's patch is " + wholeCheck.state() + " as " + releaseName(wholeCheck.release()));
+
+            Path part = Files.createDirectories(dir.resolve("part"));
+            check(ShaderPackPatcher.patch(writeTestPack(part.resolve(TEST_PACK_NAME)), two, part).ok(), "setup: patching with Two failed");
+            Path partPack = part.resolve(TEST_PACK_NAME + " + Luminary");
+            Files.writeString(partPack.resolve("shaders/lib/luminary_gametest.glsl"), "// another build's copy\n");
+            ShaderPackPatcher.PatchCheck partCheck = ShaderPackPatcher.checkPatch(partPack, List.of(testPack(fewer, two)));
+            check(partCheck.state() == ShaderPackPatcher.PatchState.STALE && partCheck.release() == two,
+                    "a pack holding more of Two's patch is " + partCheck.state() + " as " + releaseName(partCheck.release()));
+        } catch (IOException e) {
+            throw new IllegalStateException("could not build the test packs in " + dir, e);
+        } finally {
+            deleteTree(dir);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The "Closest:" text for a release no patch fits. Of releases that share a patch it names the one whose
+     * required line is there, with the file a hunk doesn't fit in. When every hunk fits and only a required
+     * line is missing, it says that, rather than that all points fit and a file differs. The release with the
+     * most fitting hunks still comes first.
+     */
+    public static void closestReleaseWording(GameTestHelper helper) {
+        Path dir = tempFolder("closest_release");
+        try {
+            List<ShaderPackPatcher.Manifest> releases = sharedReleases();
+            List<PatchCatalog.Pack> catalog = List.of(testPack(releases.toArray(new ShaderPackPatcher.Manifest[0])));
+            for (ShaderPackPatcher.Manifest release : releases) {
+                Path pack = writeSharedPack(dir.resolve(release.id()), release);
+                Path fsh = pack.resolve("shaders/final.fsh");
+                Files.writeString(fsh, Files.readString(fsh).replace("void main() {\n}", "void main() {\n    // edited\n}"));
+                ShaderPackPatcher.Detection d = ShaderPackPatcher.detect(pack, catalog);
+                String want = release.name() + ", 1 of 2 patch points fit, shaders/final.fsh differs";
+                check(d.kind() == ShaderPackPatcher.Kind.UNSUPPORTED && want.equals(d.detail()),
+                        "an edited " + release.name() + " is " + d.kind() + ": '" + d.detail() + "'");
+            }
+
+            // A release none of the three required lines is in, though both hunks fit it.
+            Path newer = writeTestPack(dir.resolve("newer"));
+            Files.createDirectories(newer.resolve("shaders/lib"));
+            Files.writeString(newer.resolve(RELEASE_FILE), "// release line 4\n");
+            ShaderPackPatcher.Detection d = ShaderPackPatcher.detect(newer, catalog);
+            String line = "2 of 2 patch points fit, but a line the patch needs in " + RELEASE_FILE + " is missing";
+            check(d.kind() == ShaderPackPatcher.Kind.UNSUPPORTED && ("Game Test Pack 3, " + line).equals(d.detail()),
+                    "a release with no required line is " + d.kind() + ": '" + d.detail() + "'");
+            String shown = ShaderPackPatcher.planSelected("newer", dir, catalog).refusal();
+            check(("Can't patch 'newer'. Game Test Pack: this release can't be patched yet. Supported, unedited: Game Test Pack 3, "
+                            + "Game Test Pack 2, Game Test Pack 1. Closest: Game Test Pack 3, " + line + ". You can request it in the patcher.").equals(shown),
+                    "the player reads '" + shown + "'");
+
+            // One release requires no line, so none of its is missing, but fits less: the one that fits more is still named.
+            ShaderPackPatcher.Manifest less = new ShaderPackPatcher.Manifest("gametest_less", "Less", List.of(), List.of(), List.of(
+                    testRelease().hunks().get(0), new ShaderPackPatcher.Hunk("shaders/final.fsh", List.of("void other() {"), List.of("void changed() {"))), "test");
+            ShaderPackPatcher.Detection most = ShaderPackPatcher.detect(newer, List.of(testPack(less, releases.get(0))));
+            check(("Game Test Pack 3, " + line).equals(most.detail()), "beside a release that fits less, the closest is '" + most.detail() + "'");
+        } catch (IOException e) {
+            throw new IllegalStateException("could not build the test packs in " + dir, e);
+        } finally {
+            deleteTree(dir);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A pack draws shadows from Luminary's lights only if its patch defines LUMINARY_MAPS. The shadow maps
+     * (luminary_spotShadow and the rest) are declared in Luminary's shader library, luminary_core.glsl, behind
      * {@code #if defined LUMINARY_MAPS}, and Photon's luminary.glsl defines LUMINARY_MAPS before it
-     * includes the library. The other packs' patches, all in the online list now, get luminary_lights.glsl,
-     * which includes the library without defining LUMINARY_MAPS and declares no map itself, and hunks that
-     * add surface light only, so a light's Shadow Casters setting changes nothing with them. Each of
+     * includes the library. The live patches in the online list define it in their hunks.
+     * luminary_lights.glsl, which only Rethinking Voxels' patch still uses, includes the library without
+     * defining it and declares no map itself, so a light's Shadow Casters setting changes nothing there. Each of
      * Photon's built-in releases adds the library and defines LUMINARY_MAPS. For every built-in release
      * other than Photon's (none today, as Photon is the only pack built in), what its patch adds besides the
      * library (the hunks' replace text and the other files) defines LUMINARY_MAPS exactly when its "covers"
      * list in built_in_packs.json has "shadows".
      */
     public static void nonPhotonPacksHaveNoLightShadows(GameTestHelper helper) {
-        String none = "packs other than Photon draw no shadows from Luminary's lights";
         String core = jarText(PATCH_FILES + PatchCatalog.CORE_FILE);
         Set<String> samplers = shadowSamplers(core);
         check(samplers.containsAll(List.of("luminary_spotShadow", "luminary_pointShadow", "luminary_spotTransDepth",
@@ -2950,15 +3092,15 @@ public final class LuminaryTestBodies {
                 "the shader library no longer declares Luminary's shadow maps: " + samplers);
         for (String s : samplers) {
             check(onlyWithMaps(core, s), "the shader library declares " + s + " outside #if defined LUMINARY_MAPS, so "
-                    + "every pack would get it. The docs say " + none);
+                    + "every pack would get it");
         }
         String photon = jarText(PATCH_FILES + "shaders/include/lighting/lpv/luminary.glsl");
         check(MAPS_DEFINE.matcher(photon).find() && photon.contains("#include \"/luminary/luminary_core.glsl\""),
                 "Photon's luminary.glsl no longer defines LUMINARY_MAPS before it includes the shader library");
         String lights = jarText(PATCH_FILES + "shaders/lib/luminary_lights.glsl");
         check(!MAPS_DEFINE.matcher(lights).find() && shadowSamplers(lights).isEmpty() && !lights.contains("sampler2DArray"),
-                "luminary_lights.glsl, which the other packs' patches use, defines LUMINARY_MAPS or declares a shadow map: "
-                        + shadowSamplers(lights) + ". The docs say " + none);
+                "luminary_lights.glsl, which Rethinking Voxels' patch uses, defines LUMINARY_MAPS or declares a shadow map: "
+                        + shadowSamplers(lights));
         Map<String, List<String>> covers = builtInCovers();
         for (PatchCatalog.Pack p : PatchCatalog.builtIn()) {
             for (ShaderPackPatcher.Manifest m : p.versions()) {
@@ -2981,11 +3123,10 @@ public final class LuminaryTestBodies {
                 List<String> c = covers.get(key);
                 check(c != null && !c.isEmpty(), key + " has no covers list in built_in_packs.json");
                 check(maps == c.contains("shadows"), key + " covers " + c + ", but its patch "
-                        + (maps ? "defines" : "doesn't define") + " LUMINARY_MAPS. Today " + none);
+                        + (maps ? "defines" : "doesn't define") + " LUMINARY_MAPS");
                 List<String> named = new ArrayList<>();
                 for (String s : samplers) if (own.indexOf(s) >= 0) named.add(s);
-                check(!c.contains("shadows") && !maps && named.isEmpty(), key + ": " + none + ", but its patch names " + named
-                        + " and covers " + c);
+                check(maps || named.isEmpty(), key + " doesn't define LUMINARY_MAPS, but its patch names " + named);
             }
         }
         helper.succeed();
@@ -4324,6 +4465,126 @@ public final class LuminaryTestBodies {
     }
 
     /**
+     * Headlamp mode makes the offset turn with the entity, whichever way the mode is set: by command, by the
+     * API, or before the light is attached. An offset fixed in the world is turned into the entity's own axes
+     * on the spot, so the light stays where it is until the entity turns. attachoffset with world still holds
+     * the offset still, and the fixed and relative modes leave that setting alone. The mock player is the
+     * entity.
+     */
+    public static void headlampOffsetTurnsWithFacing(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        Feedback out = new Feedback();
+        CommandSourceStack source = console(helper, out);
+        String lamp = unique("gt_headlamp_cmd"), early = unique("gt_headlamp_early"), coded = unique("gt_headlamp_api");
+        String gone = unique("gt_headlamp_gone"), onMob = unique("gt_headlamp_mob");
+        net.minecraft.world.entity.Entity mob = null;
+        ServerPlayer player = joinMockPlayer(helper);
+        String who = player.getStringUUID();
+        Vec3 north = new Vec3(0, 1.5, -2), west = new Vec3(-2, 1.5, 0), south = new Vec3(0, 1.5, 2);
+        try {
+            face(player, 180f);
+            must(source.withPosition(player.position().add(north)), out, "luminary light create " + lamp);
+            must(source, out, "luminary light attach " + lamp + " " + who);
+            check(!light(lamp).isAttachLocalOffset(), "attach without a mode no longer keeps the offset fixed in the world");
+            for (String mode : List.of("relative", "fixed")) {
+                must(source, out, "luminary light attachmode " + lamp + " " + mode);
+                check(!light(lamp).isAttachLocalOffset(), "attachmode " + mode + " made the offset turn with the entity");
+            }
+            must(source, out, "luminary light attachmode " + lamp + " headlamp");
+            check(light(lamp).isAttachLocalOffset(), "attachmode headlamp left the offset fixed in the world");
+            checkRidesAt(server, lamp, player, north, "the light jumped when headlamp was set");
+            face(player, 90f);
+            checkRidesAt(server, lamp, player, west, "facing west");
+            face(player, 0f);
+            checkRidesAt(server, lamp, player, south, "facing south");
+            Vec3 stored = light(lamp).getAttachOffset();
+            must(source, out, "luminary light attachmode " + lamp + " headlamp");
+            check(stored.equals(light(lamp).getAttachOffset()), "headlamp set twice turned the offset twice");
+
+            // A world offset asked for by hand holds, and setting the mode again takes it back.
+            must(source, out, "luminary light attachoffset " + lamp + " 0 1.5 2 world");
+            face(player, 90f);
+            checkRidesAt(server, lamp, player, south, "with a world offset set by hand");
+            check(light(lamp).getAttachRot() == LuminaryLight.AttachRot.HEADLAMP, "a world offset changed the mode");
+            must(source, out, "luminary light attachmode " + lamp + " headlamp");
+            checkRidesAt(server, lamp, player, south, "the light jumped when headlamp was set again");
+            face(player, 180f);
+            checkRidesAt(server, lamp, player, west, "turned a quarter after headlamp was set again");
+
+            // The mode first, the entity after.
+            must(source.withPosition(player.position().add(north)), out, "luminary light create " + early);
+            must(source, out, "luminary light attachmode " + early + " headlamp");
+            must(source, out, "luminary light attach " + early + " " + who);
+            checkRidesAt(server, early, player, north, "attached in headlamp mode, the light jumped");
+            face(player, 0f);
+            checkRidesAt(server, early, player, south, "attached in headlamp mode, facing south");
+
+            face(player, 180f);
+            must(source.withPosition(player.position().add(north)), out, "luminary light create " + coded);
+            LuminaryLights.LightHandle handle = api(helper).light(coded).orElseThrow();
+            handle.attachTo(player.getUUID()).attachOffset(north, false).headlamp();
+            check(handle.attachLocal(), "headlamp() left the offset fixed in the world");
+            checkRidesAt(server, coded, player, north, "the light jumped at headlamp()");
+            face(player, 90f);
+            checkRidesAt(server, coded, player, west, "after headlamp(), facing west");
+            handle.attachOffset(north, false);
+            face(player, 0f);
+            checkRidesAt(server, coded, player, north, "after headlamp(), with a world offset set");
+            // Code can turn a player before their head has followed, which it does on their own tick.
+            player.setYRot(90f);
+            handle.headlamp();
+            face(player, 90f);
+            checkRidesAt(server, coded, player, north, "the light jumped at headlamp() in the tick the player was turned");
+
+            // A mob looking round turns its head and not itself. The light goes by the head, as it is drawn.
+//? if >=26.2 {
+            /*mob = helper.spawn(net.minecraft.world.entity.EntityTypes.VILLAGER, new net.minecraft.core.BlockPos(1, 2, 1));
+*///?} else {
+            mob = helper.spawn(net.minecraft.world.entity.EntityType.VILLAGER, new net.minecraft.core.BlockPos(1, 2, 1));
+//?}
+            mob.setYRot(180f);
+            mob.setYHeadRot(90f);
+            must(source.withPosition(mob.position().add(north)), out, "luminary light create " + onMob);
+            must(source, out, "luminary light attach " + onMob + " " + mob.getStringUUID());
+            must(source, out, "luminary light attachmode " + onMob + " headlamp");
+            checkRidesAt(server, onMob, mob, north, "on a mob looking to its side, the light jumped when headlamp was set");
+            Vec3 drawn = net.luminary.light.LightFalloffHandler.attachWorldOffset(light(onMob), mob.getViewYRot(1f));
+            check(drawn.distanceTo(north) < 0.002, "on a mob looking to its side, the light is drawn at " + drawn + ", not " + north);
+            mob.setYHeadRot(0f);
+            checkRidesAt(server, onMob, mob, west, "after the mob's head turned a quarter");
+
+            // An entity that isn't loaded has no facing to go by: the mode is set and the offset is left as it was.
+            must(source, out, "luminary light create " + gone);
+            handle = api(helper).light(gone).orElseThrow();
+            handle.attachTo(java.util.UUID.randomUUID()).attachOffset(north, false);
+            out.clear();
+            must(source, out, "luminary light attachmode " + gone + " headlamp");
+            check(!handle.attachLocal() && near(handle.attachOffset(), north) && out.contains("isn't loaded"),
+                    "headlamp on a light whose entity isn't loaded: offset " + handle.attachOffset() + ", local "
+                            + handle.attachLocal() + ", said: " + out);
+        } finally {
+            leave(server, player);
+            if (mob != null) mob.discard();
+            for (String name : List.of(lamp, early, coded, gone, onMob)) run(source, "luminary light delete " + name);
+        }
+        helper.succeed();
+    }
+
+    /** Turns the mock player to this yaw: 0 faces south, 90 west, 180 north. */
+    private static void face(ServerPlayer player, float yaw) {
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);   // the player's own tick does this
+        player.setXRot(0f);
+    }
+
+    /** One tick of the rig, then the light has to be at the entity plus {@code offset}, to a millimetre or so. */
+    private static void checkRidesAt(MinecraftServer server, String name, net.minecraft.world.entity.Entity rig, Vec3 offset, String when) {
+        net.luminary.light.LightFalloffHandler.tick(server);
+        Vec3 at = light(name).getPosition().subtract(rig.position());
+        check(at.distanceTo(offset) < 0.002, when + ": the light is at " + at + " from its entity, not " + offset);
+    }
+
+    /**
      * export writes each light's dimension and import puts the light back there. A file from an older
      * build names none, and its lights come into the overworld.
      */
@@ -5050,7 +5311,7 @@ public final class LuminaryTestBodies {
     /** The made-up pack's folder name. */
     static final String TEST_PACK_NAME = "GameTestPack";
 
-    /** The made-up pack's one release: two hunks in shaders/final.fsh and one added file whose text the
+    /** The made-up pack's release, for tests that need only one: two hunks in shaders/final.fsh and one added file whose text the
      *  patch carries, so nothing is read from the jar. */
     static ShaderPackPatcher.Manifest testRelease() {
         return new ShaderPackPatcher.Manifest("gametest_1", "Game Test Pack 1", List.of(),
@@ -5064,10 +5325,10 @@ public final class LuminaryTestBodies {
     }
 
     /** The made-up pack's patch list entry, recognised by a marker in shaders/final.fsh. */
-    static PatchCatalog.Pack testPack(ShaderPackPatcher.Manifest release) {
+    static PatchCatalog.Pack testPack(ShaderPackPatcher.Manifest... releases) {
         return new PatchCatalog.Pack("luminary-gametest", "Game Test Pack", "",
                 List.of(new PatchCatalog.Marker("shaders/final.fsh", "LUMINARY GAME TEST PACK")), List.of(),
-                List.of("shaders/lib/luminary_gametest.glsl"), List.of(release));
+                List.of("shaders/lib/luminary_gametest.glsl"), List.of(releases));
     }
 
     /** Writes the clean made-up pack to {@code folder}: a shaders folder with the one file the patch edits. */
@@ -5076,6 +5337,35 @@ public final class LuminaryTestBodies {
         Files.writeString(folder.resolve("shaders/final.fsh"),
                 "// LUMINARY GAME TEST PACK\nuniform float frameTime;\nvoid main() {\n}\n");
         return folder;
+    }
+
+    /** The file of the made-up releases' required lines, which no hunk edits. */
+    static final String RELEASE_FILE = "shaders/lib/release.glsl";
+
+    /** Three releases of the made-up pack, newest first, with {@link #testRelease}'s hunks and added file and
+     *  one required line each. */
+    static List<ShaderPackPatcher.Manifest> sharedReleases() {
+        ShaderPackPatcher.Manifest base = testRelease();
+        List<ShaderPackPatcher.Manifest> out = new ArrayList<>();
+        for (int n = 3; n >= 1; n--) {
+            out.add(new ShaderPackPatcher.Manifest("gametest_" + n, "Game Test Pack " + n,
+                    List.of(new ShaderPackPatcher.Required(RELEASE_FILE, "// release line " + n)), base.newFiles(), base.hunks(), "test"));
+        }
+        return out;
+    }
+
+    /** Writes a clean copy of one of {@link #sharedReleases}. Release 3 has release 2's line as well as its
+     *  own, as a newer release keeps most of what the one before it had. */
+    static Path writeSharedPack(Path folder, ShaderPackPatcher.Manifest release) throws IOException {
+        writeTestPack(folder);
+        Files.createDirectories(folder.resolve("shaders/lib"));
+        String own = release.requires().get(0).text() + "\n";
+        Files.writeString(folder.resolve(RELEASE_FILE), release.id().equals("gametest_3") ? own + "// release line 2\n" : own);
+        return folder;
+    }
+
+    static String releaseName(ShaderPackPatcher.Manifest release) {
+        return release == null ? "no release" : release.name();
     }
 
     /** A Photon manifest the jar carries, by id, read through a Luminary class's loader: on the test server

@@ -25,8 +25,9 @@ import net.minecraft.network.FriendlyByteBuf;
  * @param dust        whether dust motes drift in the light's air (client particles)
  * @param dustDensity how much dust, 1 = normal; {@link #DENSITY_MIN} to {@link #DENSITY_CAP}
  * @param dustSize    size of each speck, 1 = normal; {@link #SIZE_MIN} to {@link #SIZE_CAP}
- * @param sss         whether light shows through thin surfaces (subsurface scattering); only a Photon
- *                    patched by Luminary draws it
+ * @param sss         whether light shows through thin surfaces (subsurface scattering); drawn by a
+ *                    patched Photon, Complementary, BSL, Super Duper Vanilla, Solas, Bliss, MakeUp
+ *                    or Mellow
  * @param sssAmount   subsurface strength, 1 = normal; 0 to {@link #AMOUNT_CAP}
  */
 public record LightFx(

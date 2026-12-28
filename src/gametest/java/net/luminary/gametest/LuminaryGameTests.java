@@ -94,11 +94,14 @@ public class LuminaryGameTests
     @GameTest(template = EMPTY_STRUCTURE) public void oldListReleasesGetLibrary(GameTestHelper h) { LuminaryTestBodies.oldListReleasesGetLibrary(h); }
     @GameTest(template = EMPTY_STRUCTURE) public void packArgument(GameTestHelper h) { LuminaryTestBodies.packArgument(h); }
     @GameTest(template = EMPTY_STRUCTURE) public void autoRepatchPlan(GameTestHelper h) { LuminaryTestBodies.autoRepatchPlan(h); }
+    @GameTest(template = EMPTY_STRUCTURE) public void olderReleasePatchAgain(GameTestHelper h) { LuminaryTestBodies.olderReleasePatchAgain(h); }
+    @GameTest(template = EMPTY_STRUCTURE) public void closestReleaseWording(GameTestHelper h) { LuminaryTestBodies.closestReleaseWording(h); }
     @GameTest(template = EMPTY_STRUCTURE) public void lightDimensionFromSource(GameTestHelper h) { LuminaryTestBodies.lightDimensionFromSource(h); }
     @GameTest(template = EMPTY_STRUCTURE) public void lightDimensionSaveRoundTrip(GameTestHelper h) { LuminaryTestBodies.lightDimensionSaveRoundTrip(h); }
     @GameTest(template = EMPTY_STRUCTURE) public void lightDimensionSync(GameTestHelper h) { LuminaryTestBodies.lightDimensionSync(h); }
     @GameTest(template = EMPTY_STRUCTURE) public void lightDimensionResync(GameTestHelper h) { LuminaryTestBodies.lightDimensionResync(h); }
     @GameTest(template = EMPTY_STRUCTURE) public void attachedLightFollowsEntity(GameTestHelper h) { LuminaryTestBodies.attachedLightFollowsEntity(h); }
+    @GameTest(template = EMPTY_STRUCTURE) public void headlampOffsetTurnsWithFacing(GameTestHelper h) { LuminaryTestBodies.headlampOffsetTurnsWithFacing(h); }
     @GameTest(template = EMPTY_STRUCTURE) public void importKeepsDimension(GameTestHelper h) { LuminaryTestBodies.importKeepsDimension(h); }
     @GameTest(template = EMPTY_STRUCTURE) public void sceneTemplateKeepsDimension(GameTestHelper h) { LuminaryTestBodies.sceneTemplateKeepsDimension(h); }
     @GameTest(template = EMPTY_STRUCTURE) public void lightRemovePositionHereAndAddNote(GameTestHelper h) { LuminaryTestBodies.lightRemovePositionHereAndAddNote(h); }
@@ -165,11 +168,14 @@ public class LuminaryGameTests
     @GameTest public void oldListReleasesGetLibrary(GameTestHelper h) { LuminaryTestBodies.oldListReleasesGetLibrary(h); }
     @GameTest public void packArgument(GameTestHelper h) { LuminaryTestBodies.packArgument(h); }
     @GameTest public void autoRepatchPlan(GameTestHelper h) { LuminaryTestBodies.autoRepatchPlan(h); }
+    @GameTest public void olderReleasePatchAgain(GameTestHelper h) { LuminaryTestBodies.olderReleasePatchAgain(h); }
+    @GameTest public void closestReleaseWording(GameTestHelper h) { LuminaryTestBodies.closestReleaseWording(h); }
     @GameTest public void lightDimensionFromSource(GameTestHelper h) { LuminaryTestBodies.lightDimensionFromSource(h); }
     @GameTest public void lightDimensionSaveRoundTrip(GameTestHelper h) { LuminaryTestBodies.lightDimensionSaveRoundTrip(h); }
     @GameTest public void lightDimensionSync(GameTestHelper h) { LuminaryTestBodies.lightDimensionSync(h); }
     @GameTest public void lightDimensionResync(GameTestHelper h) { LuminaryTestBodies.lightDimensionResync(h); }
     @GameTest public void attachedLightFollowsEntity(GameTestHelper h) { LuminaryTestBodies.attachedLightFollowsEntity(h); }
+    @GameTest public void headlampOffsetTurnsWithFacing(GameTestHelper h) { LuminaryTestBodies.headlampOffsetTurnsWithFacing(h); }
     @GameTest public void importKeepsDimension(GameTestHelper h) { LuminaryTestBodies.importKeepsDimension(h); }
     @GameTest public void sceneTemplateKeepsDimension(GameTestHelper h) { LuminaryTestBodies.sceneTemplateKeepsDimension(h); }
     @GameTest public void lightRemovePositionHereAndAddNote(GameTestHelper h) { LuminaryTestBodies.lightRemovePositionHereAndAddNote(h); }
@@ -236,11 +242,14 @@ public class LuminaryGameTests
     @GameTest(template = "empty") public void oldListReleasesGetLibrary(GameTestHelper h) { LuminaryTestBodies.oldListReleasesGetLibrary(h); }
     @GameTest(template = "empty") public void packArgument(GameTestHelper h) { LuminaryTestBodies.packArgument(h); }
     @GameTest(template = "empty") public void autoRepatchPlan(GameTestHelper h) { LuminaryTestBodies.autoRepatchPlan(h); }
+    @GameTest(template = "empty") public void olderReleasePatchAgain(GameTestHelper h) { LuminaryTestBodies.olderReleasePatchAgain(h); }
+    @GameTest(template = "empty") public void closestReleaseWording(GameTestHelper h) { LuminaryTestBodies.closestReleaseWording(h); }
     @GameTest(template = "empty") public void lightDimensionFromSource(GameTestHelper h) { LuminaryTestBodies.lightDimensionFromSource(h); }
     @GameTest(template = "empty") public void lightDimensionSaveRoundTrip(GameTestHelper h) { LuminaryTestBodies.lightDimensionSaveRoundTrip(h); }
     @GameTest(template = "empty") public void lightDimensionSync(GameTestHelper h) { LuminaryTestBodies.lightDimensionSync(h); }
     @GameTest(template = "empty") public void lightDimensionResync(GameTestHelper h) { LuminaryTestBodies.lightDimensionResync(h); }
     @GameTest(template = "empty") public void attachedLightFollowsEntity(GameTestHelper h) { LuminaryTestBodies.attachedLightFollowsEntity(h); }
+    @GameTest(template = "empty") public void headlampOffsetTurnsWithFacing(GameTestHelper h) { LuminaryTestBodies.headlampOffsetTurnsWithFacing(h); }
     @GameTest(template = "empty") public void importKeepsDimension(GameTestHelper h) { LuminaryTestBodies.importKeepsDimension(h); }
     @GameTest(template = "empty") public void sceneTemplateKeepsDimension(GameTestHelper h) { LuminaryTestBodies.sceneTemplateKeepsDimension(h); }
     @GameTest(template = "empty") public void lightRemovePositionHereAndAddNote(GameTestHelper h) { LuminaryTestBodies.lightRemovePositionHereAndAddNote(h); }

@@ -5,7 +5,7 @@
 // /luminary/luminary_core.glsl and luminary_lights.glsl. Luminary reads it from the pack to tell
 // whether this build patched it, and it goes up whenever any of them changes.
 #ifndef LUMINARY_PATCH_GEN
-#define LUMINARY_PATCH_GEN 37
+#define LUMINARY_PATCH_GEN 38
 #endif
 
 // Photon's side of Luminary's shader library, /luminary/luminary_core.glsl, which does the work. This

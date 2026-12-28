@@ -1,28 +1,299 @@
 {
  "newFiles": [
   {
-   "path": "shaders/lib/luminary_lights.glsl",
-   "file": "luminary_lights.glsl"
+   "path": "shaders/luminary/luminary_core.glsl",
+   "file": "luminary_core.glsl"
   }
  ],
  "hunks": [
   {
-   "file": "shaders/common/solid_blocks_fragment.glsl",
+   "file": "shaders/common/composite1_fragment.glsl",
+   "find": [
+    "    #include \"/lib/bloom.glsl\"",
+    "#endif"
+   ],
+   "replace": [
+    "    #include \"/lib/bloom.glsl\"",
+    "",
+    "    // Luminary bloom strength",
+    "    #define LUMINARY_BUFFERS",
+    "    #define LUMINARY_READONLY readonly",
+    "    #define LUMINARY_POST",
+    "    #include \"/luminary/luminary_core.glsl\"",
+    "#endif"
+   ]
+  },
+  {
+   "file": "shaders/common/composite1_fragment.glsl",
+   "find": [
+    "        vec3 bloom = mipmap_bloom(colortex0, texcoord, dither);",
+    "        blockColor.rgb += bloom;",
+    "    #endif"
+   ],
+   "replace": [
+    "        vec3 bloom = mipmap_bloom(colortex0, texcoord, dither);",
+    "        blockColor.rgb += bloom * luminary_bloom;",
+    "    #endif"
+   ]
+  },
+  {
+   "file": "shaders/common/composite_fragment.glsl",
+   "find": [
+    "const bool colortex1MipmapEnabled = true;",
+    ""
+   ],
+   "replace": [
+    "const bool colortex1MipmapEnabled = true;",
+    "",
+    "// Luminary lights in the air (see lib/basic_utils.glsl)",
+    "#define LUMINARY_LIGHTS",
+    "#define LUMINARY_AIR",
+    "#define LUMINARY_VOL_SHADOWS",
+    "// The pack's exposure lifts dark scenes and holds bright ones down, so the glow goes against it to show the same by day and by night",
+    "#define LUMINARY_VOL_SCALE (0.15 * pow(3.0 / max(exposure, 0.6), 2.2))",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/common/composite_fragment.glsl",
+   "find": [
+    "    uniform float darknessFactor;",
+    "#endif"
+   ],
+   "replace": [
+    "    uniform float darknessFactor;",
+    "    uniform float darknessLightFactor;",
+    "#endif",
+    "",
+    "uniform vec3 cameraPosition;",
+    "uniform int frameCounter;",
+    "",
+    "#if (VOL_LIGHT != 1 && !(VOL_LIGHT == 2 && defined SHADOW_CASTING)) || defined NETHER",
+    "    uniform mat4 gbufferProjectionInverse;",
+    "    uniform mat4 gbufferModelViewInverse;",
+    "#endif"
+   ]
+  },
+  {
+   "file": "shaders/common/composite_fragment.glsl",
    "find": [
     "",
-    "void main() {"
+    "    // Underwater fog"
    ],
    "replace": [
     "",
-    "// Luminary lights",
-    "#if (defined GBUFFER_TERRAIN || defined GBUFFER_ENTITIES || defined GBUFFER_BLOCK) && !defined GBUFFER_ENTITY_GLOW",
-    "    #ifndef LUMINARY_SURFACE_SCALE",
-    "    #define LUMINARY_SURFACE_SCALE 0.5",
+    "    // Luminary lights: the way through the air, and what absorbers leave of the pack's own fog and light shafts along it",
+    "    vec4 luminaryEnd = gbufferProjectionInverse * vec4(vec3(texcoord, d) * 2.0 - 1.0, 1.0);",
+    "    vec3 luminaryFrom = gbufferModelViewInverse[3].xyz + cameraPosition;",
+    "    vec3 luminaryTo = mat3(gbufferModelViewInverse) * (luminaryEnd.xyz / luminaryEnd.w) + luminaryFrom;",
+    "    float luminaryDither = luminary_ign(gl_FragCoord.xy, LUMINARY_FRAME);",
+    "    luminaryAbsorb(vec3(0.0), luminaryTo, vec3(0.0), luminaryKept);",
+    "    vec3 luminaryHaze = luminaryHazeLeft(luminaryFrom, luminaryTo, pow(luminaryKept, vec3(1.0 / 2.2)), luminaryDither);",
+    "",
+    "    // Underwater fog"
+   ]
+  },
+  {
+   "file": "shaders/common/composite_fragment.glsl",
+   "find": [
+    "        blockColor.rgb =",
+    "            mix(blockColor.rgb, WATER_COLOR * directLightColor * ((eyeBrightSmoothFloat.y * .8 + 48) * 0.004166666666666667), waterAbsorption);",
+    ""
+   ],
+   "replace": [
+    "        blockColor.rgb =",
+    "            mix(blockColor.rgb, WATER_COLOR * directLightColor * ((eyeBrightSmoothFloat.y * .8 + 48) * 0.004166666666666667) * luminaryHaze, waterAbsorption);",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/common/composite_fragment.glsl",
+   "find": [
+    "            volumetricIntensity *= 0.666;",
+    "",
+    "            blockColor.rgb += (volumetricLightColor * volumetricLight * volumetricIntensity * 2.0);",
+    "        #else",
+    "            // Light source position for depth based godrays intensity calculation"
+   ],
+   "replace": [
+    "            volumetricIntensity *= 0.666;",
+    "",
+    "            blockColor.rgb += (volumetricLightColor * luminaryHaze * volumetricLight * volumetricIntensity * 2.0);",
+    "        #else",
+    "            // Light source position for depth based godrays intensity calculation"
+   ]
+  },
+  {
+   "file": "shaders/common/composite_fragment.glsl",
+   "find": [
+    "                pow(clamp(volumetricIntensity, 0.0, 1.0), volumetricDayMixer) * 0.5 * abs(dayNightMix * 2.0 - 1.0);",
+    "",
+    "            blockColor.rgb =",
+    "                mix(blockColor.rgb, volumetricLightColor * volumetricLight, volumetricIntensity * (volumetricLight * 0.5 + 0.5) * (1.0 - rainStrength));",
+    "        #endif",
     "    #endif",
-    "    #include \"/lib/luminary_lights.glsl\"",
+    ""
+   ],
+   "replace": [
+    "                pow(clamp(volumetricIntensity, 0.0, 1.0), volumetricDayMixer) * 0.5 * abs(dayNightMix * 2.0 - 1.0);",
+    "",
+    "            blockColor.rgb =",
+    "                mix(blockColor.rgb, volumetricLightColor * luminaryHaze * volumetricLight, volumetricIntensity * (volumetricLight * 0.5 + 0.5) * (1.0 - rainStrength));",
+    "        #endif",
+    "    #endif",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/common/composite_fragment.glsl",
+   "find": [
+    "                ((squarePow(clamp((volumetricIntensity + .666667) * 0.6, 0.0, 1.0)) * 0.5));",
+    "            blockColor.rgb += (volumetricLightColor * volumetricLight * volumetricIntensity * 2.0);",
+    "        #else"
+   ],
+   "replace": [
+    "                ((squarePow(clamp((volumetricIntensity + .666667) * 0.6, 0.0, 1.0)) * 0.5));",
+    "            blockColor.rgb += (volumetricLightColor * luminaryHaze * volumetricLight * volumetricIntensity * 2.0);",
+    "        #else"
+   ]
+  },
+  {
+   "file": "shaders/common/composite_fragment.glsl",
+   "find": [
+    "                pow(clamp((volumetricIntensity + 0.5) * 0.666666666666666, 0.0, 1.0), volumetricDayMixer) * 0.6 * abs(dayNightMix * 2.0 - 1.0);",
+    "",
+    "            blockColor.rgb =",
+    "                mix(blockColor.rgb, volumetricLightColor * volumetricLight, volumetricIntensity * (volumetricLight * 0.5 + 0.5) * (1.0 - rainStrength));",
+    "        #endif",
+    "    #endif",
+    ""
+   ],
+   "replace": [
+    "                pow(clamp((volumetricIntensity + 0.5) * 0.666666666666666, 0.0, 1.0), volumetricDayMixer) * 0.6 * abs(dayNightMix * 2.0 - 1.0);",
+    "",
+    "            blockColor.rgb =",
+    "                mix(blockColor.rgb, volumetricLightColor * luminaryHaze * volumetricLight, volumetricIntensity * (volumetricLight * 0.5 + 0.5) * (1.0 - rainStrength));",
+    "        #endif",
+    "    #endif",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/common/composite_fragment.glsl",
+   "find": [
+    "        #endif",
+    "    #endif",
+    "",
+    "    // Dentro de la nieve"
+   ],
+   "replace": [
+    "        #endif",
+    "    #endif",
+    "",
+    "    // Luminary lights in the air, faded by blindness and darkness",
+    "    if(isEyeInWater != 2) {",
+    "        float luminaryFade = blindness;",
+    "        #if MC_VERSION >= 11900",
+    "            luminaryFade = max(luminaryFade, darknessLightFactor);",
+    "        #endif",
+    "        vec3 luminaryAir = luminary_volume(luminaryFrom, luminaryTo, cameraPosition, luminaryDither) * clamp(1.0 - 2.0 * luminaryFade, 0.0, 1.0);",
+    "        if(any(greaterThan(luminaryAir, vec3(0.0)))) {",
+    "            blockColor.rgb = luminaryScreen(luminaryLinear(blockColor.rgb) + luminaryAir);",
+    "        }",
+    "    }",
+    "",
+    "    // Dentro de la nieve"
+   ]
+  },
+  {
+   "file": "shaders/common/final_fragment.glsl",
+   "find": [
     "#endif",
     "",
-    "void main() {"
+    "",
+    "// MAIN FUNCTION ------------------"
+   ],
+   "replace": [
+    "#endif",
+    "",
+    "// Luminary exposure, saturation and contrast",
+    "#define LUMINARY_BUFFERS",
+    "#define LUMINARY_READONLY readonly",
+    "#define LUMINARY_POST",
+    "#include \"/luminary/luminary_core.glsl\"",
+    "",
+    "",
+    "// MAIN FUNCTION ------------------"
+   ]
+  },
+  {
+   "file": "shaders/common/final_fragment.glsl",
+   "find": [
+    "    blockColor *= vec3(exposure);",
+    "    blockColor = custom_sigmoid(blockColor);"
+   ],
+   "replace": [
+    "    blockColor *= vec3(exposure);",
+    "    // Luminary's values work on linear light, held where the curve below can take them, and do nothing when they are neutral",
+    "    if(luminary_exposure_bias != 0.0 || luminary_saturation != 1.0 || luminary_contrast != 1.0) {",
+    "        blockColor = pow(min(luminary_grade(pow(blockColor, vec3(2.2))), vec3(1e6)), vec3(1.0 / 2.2));",
+    "    }",
+    "    blockColor = custom_sigmoid(blockColor);"
+   ]
+  },
+  {
+   "file": "shaders/common/solid_blocks_fragment.glsl",
+   "find": [
+    "#include \"/lib/config.glsl\"",
+    ""
+   ],
+   "replace": [
+    "#include \"/lib/config.glsl\"",
+    "",
+    "// Luminary lights (see lib/basic_utils.glsl). Rain, snow and beacon beams take none.",
+    "#if !defined GBUFFER_WEATHER && !defined GBUFFER_BEACONBEAM",
+    "    #define LUMINARY_LIGHTS",
+    "    #define LUMINARY_SURFACE luminaryPos",
+    "    #ifdef FOLIAGE_V",
+    "        #define LUMINARY_THIN (isFoliage * 2.5)",
+    "    #else",
+    "        #define LUMINARY_THIN 0.0",
+    "    #endif",
+    "    #ifdef GBUFFER_TEXTURED",
+    "        #define LUMINARY_NO_NORMAL",
+    "    #endif",
+    "#endif",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/common/solid_blocks_fragment.glsl",
+   "find": [
+    "varying vec3 omniLight;",
+    ""
+   ],
+   "replace": [
+    "varying vec3 omniLight;",
+    "",
+    "#ifdef LUMINARY_LIGHTS",
+    "    varying vec3 luminaryPos;",
+    "    varying vec3 luminaryNormal;",
+    "#endif",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/common/solid_blocks_fragment.glsl",
+   "find": [
+    "                finalCandleColor;",
+    "    #else"
+   ],
+   "replace": [
+    "                finalCandleColor;",
+    "        #ifdef LUMINARY_LIGHTS",
+    "            realLight = luminaryLight(realLight, finalCandleColor, luminaryPos, luminaryNormal, LUMINARY_THIN);",
+    "        #endif",
+    "    #else"
    ]
   },
   {
@@ -33,16 +304,230 @@
    ],
    "replace": [
     "",
-    "        // Luminary lights",
-    "        #ifdef INCLUDE_LUMINARY_LIGHTS",
-    "            vec4 luminaryRay = gbufferProjectionInverse * vec4(gl_FragCoord.xy / vec2(viewWidth, viewHeight) * 2.0 - 1.0, 1.0, 1.0);",
-    "            vec3 luminaryView = luminaryRay.xyz * (-1.0 / (gl_FragCoord.w * luminaryRay.z));",
-    "            vec3 luminaryNormal = normalize(mat3(gbufferModelViewInverse) * cross(dFdx(luminaryView), dFdy(luminaryView)));",
-    "            vec3 luminaryWorldPos = (gbufferModelViewInverse * vec4(luminaryView, 1.0)).xyz + cameraPosition;",
-    "            realLight += luminary_surface_light(luminaryWorldPos, cameraPosition, luminaryNormal) * LUMINARY_SURFACE_SCALE;",
+    "        #ifdef LUMINARY_LIGHTS",
+    "            realLight = luminaryLight(realLight, finalCandleColor, luminaryPos, luminaryNormal, LUMINARY_THIN);",
     "        #endif",
     "",
     "        blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * 0.125);"
+   ]
+  },
+  {
+   "file": "shaders/common/solid_blocks_fragment.glsl",
+   "find": [
+    "",
+    "    #if MC_VERSION < 11300 && defined GBUFFER_TEXTURED"
+   ],
+   "replace": [
+    "",
+    "    // Luminary lights: absorbers dim the whole surface, whatever lit it, but not lightning",
+    "    #ifdef LUMINARY_LIGHTS",
+    "        #ifdef GBUFFER_ENTITIES",
+    "            if(entityId != 10101)",
+    "        #endif",
+    "        blockColor.rgb *= luminaryKept;",
+    "    #endif",
+    "",
+    "    #if MC_VERSION < 11300 && defined GBUFFER_TEXTURED"
+   ]
+  },
+  {
+   "file": "shaders/common/solid_blocks_vertex.glsl",
+   "find": [
+    "",
+    "#if defined SHADOW_CASTING && SHADOW_LOCK > 0 && !defined NETHER"
+   ],
+   "replace": [
+    "",
+    "// Luminary lights: where the surface is and which way it faces, from the camera",
+    "varying vec3 luminaryPos;",
+    "varying vec3 luminaryNormal;",
+    "",
+    "#if defined SHADOW_CASTING && SHADOW_LOCK > 0 && !defined NETHER"
+   ]
+  },
+  {
+   "file": "shaders/common/solid_blocks_vertex.glsl",
+   "find": [
+    "",
+    "    // Glowing and special blocks"
+   ],
+   "replace": [
+    "",
+    "    luminaryPos = viewPosition.xyz;",
+    "    luminaryNormal = normal;",
+    "",
+    "    // Glowing and special blocks"
+   ]
+  },
+  {
+   "file": "shaders/common/solid_dh_water_fragment.glsl",
+   "find": [
+    "#include \"/lib/config.glsl\"",
+    ""
+   ],
+   "replace": [
+    "#include \"/lib/config.glsl\"",
+    "",
+    "// Luminary lights: the ambient override on Distant Horizons far glass (see lib/basic_utils.glsl)",
+    "#define LUMINARY_LIGHTS",
+    "#define LUMINARY_FAR_GLASS",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/common/solid_dh_water_fragment.glsl",
+   "find": [
+    "uniform mat4 gbufferProjectionInverse;",
+    "uniform mat4 gbufferProjection;"
+   ],
+   "replace": [
+    "uniform mat4 gbufferProjectionInverse;",
+    "uniform mat4 gbufferModelViewInverse;",
+    "uniform mat4 gbufferProjection;"
+   ]
+  },
+  {
+   "file": "shaders/common/solid_dh_water_fragment.glsl",
+   "find": [
+    "",
+    "        blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * .125);"
+   ],
+   "replace": [
+    "",
+    "        realLight = luminaryLight(realLight, candleColor, fragposition, waterNormal, 0.0);",
+    "        blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * .125);"
+   ]
+  },
+  {
+   "file": "shaders/common/water_blocks_fragment.glsl",
+   "find": [
+    "#include \"/lib/config.glsl\"",
+    ""
+   ],
+   "replace": [
+    "#include \"/lib/config.glsl\"",
+    "",
+    "// Luminary lights (see lib/basic_utils.glsl)",
+    "#define LUMINARY_LIGHTS",
+    "#define LUMINARY_SURFACE fragposition",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/common/water_blocks_fragment.glsl",
+   "find": [
+    "",
+    "#if defined CLOUD_REFLECTION && (V_CLOUDS != 0 && !defined UNKNOWN_DIM) && !defined NETHER",
+    "    uniform mat4 gbufferModelViewInverse;",
+    "#endif",
+    ""
+   ],
+   "replace": [
+    "",
+    "uniform mat4 gbufferModelViewInverse;",
+    "uniform int frameCounter;",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/common/water_blocks_fragment.glsl",
+   "find": [
+    "",
+    "            realLight *= (fresnelTex * 2.0) - 0.25;"
+   ],
+   "replace": [
+    "",
+    "            realLight = luminaryLight(realLight, candleColor, fragposition, waterNormal, 0.0);",
+    "            realLight *= (fresnelTex * 2.0) - 0.25;"
+   ]
+  },
+  {
+   "file": "shaders/common/water_blocks_fragment.glsl",
+   "find": [
+    "",
+    "            blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * .125) * tintColor.rgb;",
+    ""
+   ],
+   "replace": [
+    "",
+    "            blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * .125) * tintColor.rgb * luminaryKept;",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/common/water_blocks_fragment.glsl",
+   "find": [
+    "                (directLightStrength * visibleSky * directLightColor) * (1.0 - rainStrength * 0.75) +",
+    "                candleColor;",
+    "",
+    "            #if WATER_COLOR_SOURCE == 0"
+   ],
+   "replace": [
+    "                (directLightStrength * visibleSky * directLightColor) * (1.0 - rainStrength * 0.75) +",
+    "                candleColor;",
+    "",
+    "            realLight = luminaryLight(realLight, candleColor, fragposition, waterNormal, 0.0);",
+    "            realLight *= luminaryKept;",
+    "",
+    "            #if WATER_COLOR_SOURCE == 0"
+   ]
+  },
+  {
+   "file": "shaders/common/water_blocks_fragment.glsl",
+   "find": [
+    "",
+    "        blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * .125);"
+   ],
+   "replace": [
+    "",
+    "        realLight = luminaryLight(realLight, candleColor, fragposition, waterNormal, 0.0);",
+    "        blockColor.rgb *= mix(realLight, vec3(1.0), nightVision * .125);"
+   ]
+  },
+  {
+   "file": "shaders/common/water_blocks_fragment.glsl",
+   "find": [
+    "        }",
+    "    }"
+   ],
+   "replace": [
+    "        }",
+    "",
+    "        blockColor.rgb *= luminaryKept;",
+    "    }"
+   ]
+  },
+  {
+   "file": "shaders/composite.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/composite1.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/final.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
    ]
   },
   {
@@ -68,7 +553,343 @@
    ]
   },
   {
+   "file": "shaders/gbuffers_entities_glowing.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/gbuffers_hand.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/gbuffers_hand_water.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
    "file": "shaders/gbuffers_terrain.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/gbuffers_textured.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/gbuffers_water.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/lib/basic_utils.glsl",
+   "find": [
+    "    vec4 temp2 = x * x;",
+    "    return temp2 * temp2 * temp2;",
+    "}",
+    ""
+   ],
+   "replace": [
+    "    vec4 temp2 = x * x;",
+    "    return temp2 * temp2 * temp2;",
+    "}",
+    "",
+    "// Luminary lights, for programs that define LUMINARY_LIGHTS. Never Voxy's, where binding points 4 and 5 hold Voxy's own data.",
+    "#ifdef LUMINARY_LIGHTS",
+    "#define LUMINARY_BUFFERS",
+    "#define LUMINARY_READONLY readonly",
+    "// An ambient of 1 lights the night about as brightly as a plain noon",
+    "#define LUMINARY_AMBIENT_SCALE 2.5",
+    "#ifndef LUMINARY_FAR_GLASS",
+    "#define LUMINARY_MAPS",
+    "#endif",
+    "// Selective temporal sampling leaves entities, the hand and particles out, so their shadows keep still",
+    "#if AA_TYPE > 0 && (!defined SELECTIVE_TAA_V2 || defined GBUFFER_TERRAIN || defined GBUFFER_WATER || defined LUMINARY_AIR)",
+    "#define LUMINARY_FRAME frameCounter",
+    "#endif",
+    "#include \"/luminary/luminary_core.glsl\"",
+    "",
+    "// The pack adds its lights up as screen colours, where a full torch comes to about this much. These two take",
+    "// such a colour to linear light, in which that torch is about 1 as a light of 1 is, and back.",
+    "#define LUMINARY_TORCH 0.68",
+    "vec3 luminaryLinear(vec3 color) { return pow(max(color, vec3(0.0)) / LUMINARY_TORCH, vec3(2.2)); }",
+    "vec3 luminaryScreen(vec3 light) { return LUMINARY_TORCH * pow(max(light, vec3(0.0)), vec3(1.0 / 2.2)); }",
+    "",
+    "#ifndef LUMINARY_FAR_GLASS",
+    "// What absorbers (lights below 0) leave of the light on a surface. lit is its block light and Luminary",
+    "// light: each absorber takes its energy off that inside its radius, on the same brightness curve lights",
+    "// use, so one at -1 takes all of a light of 1 at its centre. kept is what they leave of all the light",
+    "// there, the sun's and the sky's too, to multiply the lit surface by: a quarter at the centre of one at",
+    "// -1, next to nothing at -4. With no absorber near, lit comes back as it was and kept is 1.",
+    "vec3 luminaryAbsorb(vec3 lit, vec3 worldPos, vec3 normal, out vec3 kept) {",
+    "    kept = vec3(1.0);",
+    "    vec3 facePos, faceNormal;",
+    "    luminary_on_face(worldPos, normal, normal, facePos, faceNormal);",
+    "    vec3 taken = vec3(0.0), dark = vec3(0.0);",
+    "    vec3 shift = luminary_world_shift(cameraPosition);",
+    "    // Luminary says where the lights below 0 end, so this can stop there: 1 is none, and 0 is an older Luminary, which doesn't say",
+    "    float told = luminary_count > 0 ? luminary_lights[0].lpad2 : 0.0;",
+    "    int   end  = told > 0.0 ? min(int(told) - 1, luminary_count) : luminary_count;",
+    "    for (int i = 0; i < end; i++) {",
+    "        if (luminary_lights[i].brightness >= 0.0 || luminary_lights[i].surfaceMul <= 0.0) continue;",
+    "        vec3  fromLight = facePos - luminary_light_pos(i, shift);",
+    "        float reach     = luminary_reach(i);",
+    "        if (dot(fromLight, fromLight) > reach * reach) continue;",
+    "        LuminaryLight absorber = luminary_light(i, shift);",
+    "        vec3  energy = -luminary_energy(vec3(absorber.cx, absorber.cy, absorber.cz), absorber.brightness);",
+    "        float share  = absorber.surfaceMul * luminary_shape(absorber, fromLight, 1e-4);",
+    "        taken += energy * share;",
+    "        dark  += luminary_curve(energy / (LUMINARY_ENERGY_SCALE * LUMINARY_ENERGY_SCALE)) * share;",
+    "    }",
+    "    if (!any(greaterThan(taken, vec3(0.0)))) return lit;",
+    "    kept = exp2(-2.0 * dark);",
+    "    return luminary_curve(max(pow(max(lit, vec3(0.0)), vec3(1.6)) - taken, vec3(0.0)));",
+    "}",
+    "",
+    "// What absorbers leave of the light on the surface luminaryLight has lit, as a screen colour, for the",
+    "// program to multiply the finished surface by",
+    "vec3 luminaryKept = vec3(1.0);",
+    "",
+    "// What absorbers with light in the air leave of the pack's own haze in front of a surface they dim, as a screen",
+    "// colour. Auto exposure would otherwise make that haze glow in the dark they leave. kept is what they leave of",
+    "// the surface: where that is all of it, the haze stays as it is. Looks at a few places along the part of the",
+    "// way inside them.",
+    "vec3 luminaryHazeLeft(vec3 from, vec3 to, vec3 kept, float dither) {",
+    "    if (kept == vec3(1.0)) return vec3(1.0);",
+    "    vec3  shift = luminary_world_shift(cameraPosition);",
+    "    float len   = max(distance(from, to), 1e-4);",
+    "    vec3  dir   = (to - from) / len;",
+    "    float enter = len, leave = 0.0;",
+    "    float told  = luminary_count > 0 ? luminary_lights[0].lpad2 : 0.0;",
+    "    int   end   = told > 0.0 ? min(int(told) - 1, luminary_count) : luminary_count;",
+    "    for (int i = 0; i < end; i++) {",
+    "        if (luminary_lights[i].brightness >= 0.0 || luminary_lights[i].fogMul <= 0.0) continue;",
+    "        vec3  middle = luminary_light_pos(i, shift) - from;",
+    "        float along  = dot(middle, dir);",
+    "        float inside = luminary_reach(i) * luminary_reach(i) - dot(middle, middle) + along * along;",
+    "        if (inside <= 0.0) continue;",
+    "        inside = sqrt(inside);",
+    "        if (along + inside <= 0.0 || along - inside >= len) continue;",
+    "        enter = min(enter, max(along - inside, 0.0));",
+    "        leave = max(leave, min(along + inside, len));",
+    "    }",
+    "    if (leave <= enter) return vec3(1.0);",
+    "",
+    "    const int places = 6;",
+    "    vec3 left = vec3(0.0);",
+    "    for (int s = 0; s < places; s++) {",
+    "        vec3 place = from + dir * mix(enter, leave, (float(s) + dither) / float(places));",
+    "        vec3 dark  = vec3(0.0);",
+    "        for (int i = 0; i < end; i++) {",
+    "            if (luminary_lights[i].brightness >= 0.0 || luminary_lights[i].fogMul <= 0.0) continue;",
+    "            vec3  fromLight = place - luminary_light_pos(i, shift);",
+    "            float reach     = luminary_reach(i);",
+    "            if (dot(fromLight, fromLight) > reach * reach) continue;",
+    "            LuminaryLight absorber = luminary_light(i, shift);",
+    "            vec3 energy = -luminary_energy(vec3(absorber.cx, absorber.cy, absorber.cz), absorber.brightness);",
+    "            dark += luminary_curve(energy / (LUMINARY_ENERGY_SCALE * LUMINARY_ENERGY_SCALE)) * absorber.fogMul * luminary_shape(absorber, fromLight, 0.0);",
+    "        }",
+    "        left += exp2(-2.0 * dark) / float(places);",
+    "    }",
+    "    left = pow(max(mix(vec3(1.0), left, (leave - enter) / len), vec3(0.0)), vec3(1.0 / 2.2));",
+    "    return mix(vec3(1.0), left, 1.0 - kept);",
+    "}",
+    "#endif",
+    "",
+    "#ifndef LUMINARY_AIR",
+    "// A point in the world from its place in front of the camera",
+    "vec3 luminaryWorld(vec3 viewPos) { return mat3(gbufferModelViewInverse) * viewPos + gbufferModelViewInverse[3].xyz + cameraPosition; }",
+    "",
+    "// Luminary's light on a surface, put into light, the pack's whole light there, of which torch is its torch light:",
+    "// Luminary lights, their glow through thin surfaces and the ambient override. Sets luminaryKept. Where nothing",
+    "// of Luminary's reaches, light comes back as it was.",
+    "vec3 luminaryLight(vec3 light, vec3 torch, vec3 viewPos, vec3 viewNormal, float thin) {",
+    "    if (luminary_count <= 0 && !(luminary_ambientLevel > 0.0)) return light;",
+    "    vec3 worldPos = luminaryWorld(viewPos);",
+    "    vec3 normal   = normalize(mat3(gbufferModelViewInverse) * viewNormal + 1e-6);",
+    "    // Absorbers do nothing with the camera in lava or powder snow: the pack mixes in their fixed colour after",
+    "    // it has measured the view for its auto exposure, so a view they had dimmed would make that colour glow.",
+    "    // The ambient override is then read far above the world, out of their reach.",
+    "    bool dims    = isEyeInWater < 2;",
+    "    vec3 ambient = luminary_ambient(dims ? worldPos : vec3(0.0, 1e6, 0.0), cameraPosition, normal, normal, 1.0);",
+    "    #ifdef LUMINARY_FAR_GLASS",
+    "    return ambient == vec3(0.0) ? light : luminaryScreen(luminaryLinear(light) + ambient);",
+    "    #else",
+    "    vec3 added = luminary_surface(worldPos, cameraPosition, normal, normal);",
+    "    if (thin > 0.0) added += luminary_sss(worldPos, cameraPosition, normal, worldPos - cameraPosition, thin);",
+    "    vec3 lit  = luminaryLinear(torch) + added;",
+    "    vec3 left = lit;",
+    "    if (dims) left = luminaryAbsorb(lit, worldPos, normal, luminaryKept);",
+    "    luminaryKept = pow(luminaryKept, vec3(1.0 / 2.2));",
+    "    if (left == lit && added + ambient == vec3(0.0)) return light;",
+    "    vec3 all = luminaryLinear(light) + added;",
+    "    if (left != lit) {",
+    "        vec3 rest = luminaryLinear(light - torch);",
+    "        all = rest + (all - rest) * (left / max(lit, vec3(1e-6)));",
+    "    }",
+    "    return luminaryScreen(all + ambient);",
+    "    #endif",
+    "}",
+    "#endif",
+    "#endif",
+    ""
+   ]
+  },
+  {
+   "file": "shaders/lib/water.glsl",
+   "find": [
+    "",
+    "    #ifdef VANILLA_WATER"
+   ],
+   "replace": [
+    "",
+    "    // Luminary lights: absorbers dim what the water reflects and the glint on it",
+    "    reflection.rgb *= luminaryKept;",
+    "    lightColor *= luminaryKept;",
+    "",
+    "    #ifdef VANILLA_WATER"
+   ]
+  },
+  {
+   "file": "shaders/src/finalcolor.glsl",
+   "find": [
+    "#if defined THE_END"
+   ],
+   "replace": [
+    "// Luminary lights: absorbers dim the haze in front of a surface too. LUMINARY_SURFACE is where that is from the camera.",
+    "#ifdef LUMINARY_SURFACE",
+    "    vec3 luminaryHaze = luminaryHazeLeft(luminaryWorld(vec3(0.0)), luminaryWorld(LUMINARY_SURFACE), luminaryKept, luminary_ign(gl_FragCoord.xy, LUMINARY_FRAME));",
+    "#else",
+    "    const vec3 luminaryHaze = vec3(1.0);",
+    "#endif",
+    "",
+    "#if defined THE_END"
+   ]
+  },
+  {
+   "file": "shaders/src/finalcolor.glsl",
+   "find": [
+    "    if(isEyeInWater == 0 && FOG_ADJUST < 15.0) {  // In the air",
+    "        blockColor.rgb = mix(blockColor.rgb, ZENITH_DAY_COLOR, frogAdjust);",
+    "    }"
+   ],
+   "replace": [
+    "    if(isEyeInWater == 0 && FOG_ADJUST < 15.0) {  // In the air",
+    "        blockColor.rgb = mix(blockColor.rgb, ZENITH_DAY_COLOR * luminaryHaze, frogAdjust);",
+    "    }"
+   ]
+  },
+  {
+   "file": "shaders/src/finalcolor.glsl",
+   "find": [
+    "    if(isEyeInWater == 0 && FOG_ADJUST < 15.0) {  // In the air",
+    "        blockColor.rgb = mix(blockColor.rgb, mix(fogColor * 0.1, vec3(1.0), 0.04), frogAdjust);",
+    "    }"
+   ],
+   "replace": [
+    "    if(isEyeInWater == 0 && FOG_ADJUST < 15.0) {  // In the air",
+    "        blockColor.rgb = mix(blockColor.rgb, mix(fogColor * 0.1, vec3(1.0), 0.04) * luminaryHaze, frogAdjust);",
+    "    }"
+   ]
+  },
+  {
+   "file": "shaders/src/finalcolor.glsl",
+   "find": [
+    "            if(isEyeInWater == 0 && entityId != 10101 && FOG_ADJUST < 15.0) {  // In the air",
+    "                blockColor.rgb = mix(blockColor.rgb, fog_texture, frogAdjust);",
+    "                // blockColor.rgb = mix(blockColor.rgb, mix(fogColor * 0.1, vec3(1.0), 0.04), frogAdjust);"
+   ],
+   "replace": [
+    "            if(isEyeInWater == 0 && entityId != 10101 && FOG_ADJUST < 15.0) {  // In the air",
+    "                blockColor.rgb = mix(blockColor.rgb, fog_texture * luminaryHaze, frogAdjust);",
+    "                // blockColor.rgb = mix(blockColor.rgb, mix(fogColor * 0.1, vec3(1.0), 0.04), frogAdjust);"
+   ]
+  },
+  {
+   "file": "shaders/src/finalcolor.glsl",
+   "find": [
+    "            if(isEyeInWater == 0) {  // In the air",
+    "                blockColor.rgb = mix(blockColor.rgb, fog_texture, frogAdjust);",
+    "                // DEBUG"
+   ],
+   "replace": [
+    "            if(isEyeInWater == 0) {  // In the air",
+    "                blockColor.rgb = mix(blockColor.rgb, fog_texture * luminaryHaze, frogAdjust);",
+    "                // DEBUG"
+   ]
+  },
+  {
+   "file": "shaders/world-1/composite.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world-1/composite1.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world-1/dh_water.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world-1/final.fsh",
    "find": [
     "#version 120",
     "#extension GL_ARB_shader_texture_lod : enable"
@@ -101,7 +922,106 @@
    ]
   },
   {
+   "file": "shaders/world-1/gbuffers_entities_glowing.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_hand.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_hand_water.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
    "file": "shaders/world-1/gbuffers_terrain.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_textured.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world-1/gbuffers_water.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world0/composite.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world0/composite1.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world0/dh_water.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world0/final.fsh",
    "find": [
     "#version 120",
     "#extension GL_ARB_shader_texture_lod : enable"
@@ -134,7 +1054,106 @@
    ]
   },
   {
+   "file": "shaders/world0/gbuffers_entities_glowing.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_hand.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_hand_water.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
    "file": "shaders/world0/gbuffers_terrain.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_textured.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world0/gbuffers_water.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world1/composite.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world1/composite1.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world1/dh_water.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world1/final.fsh",
    "find": [
     "#version 120",
     "#extension GL_ARB_shader_texture_lod : enable"
@@ -167,7 +1186,62 @@
    ]
   },
   {
+   "file": "shaders/world1/gbuffers_entities_glowing.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_hand.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_hand_water.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
    "file": "shaders/world1/gbuffers_terrain.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_textured.fsh",
+   "find": [
+    "#version 120",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ],
+   "replace": [
+    "#version 430 compatibility",
+    "#extension GL_ARB_shader_texture_lod : enable"
+   ]
+  },
+  {
+   "file": "shaders/world1/gbuffers_water.fsh",
    "find": [
     "#version 120",
     "#extension GL_ARB_shader_texture_lod : enable"

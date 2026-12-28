@@ -111,7 +111,15 @@ public interface LuminaryLights {
      * renamed or removed, so code built against version 1 runs unchanged.
      *
      * <p>Luminary 0.18.5 and 0.18.6 report version 1. Luminary 0.19.0 reports version 3 and has the
-     * changes of versions 2 and 3 below; no release reports version 2.
+     * changes of versions 2 and 3 below; no release reports version 2. Luminary 0.19.1 reports version 4.
+     *
+     * <p>Version 4 compared with version 3:
+     * <ul>
+     * <li>Changed: {@link LightHandle#headlamp()} also makes the offset turn with the entity. An offset
+     *     fixed in the world is turned into the entity's own axes first, so the light doesn't move.
+     *     {@link LightHandle#attachOffset(Vec3, boolean)} with false afterwards fixes it in the world
+     *     again.</li>
+     * </ul>
      *
      * <p>Version 3 compared with version 2:
      * <ul>
@@ -214,7 +222,7 @@ public interface LuminaryLights {
      *     lost them on a restart.</li>
      * </ul>
      */
-    int API_VERSION = 3;
+    int API_VERSION = 4;
 
     /**
      * The API for a running server, or null before the world has loaded, after the server has
@@ -324,7 +332,7 @@ public interface LuminaryLights {
     PlayerHandle player(UUID playerId);
 
     // ---- globals ----
-    /** The ambient light a patched Photon puts on surfaces, 0 (off) to 4. It needs no light in
+    /** The ambient light a patched pack puts on surfaces, 0 (off) to 4. It needs no light in
      *  the world, and absorbers take it away inside their radius. */
     float ambient();
     /** Sets the ambient light, clamped to 0..4; NaN or infinity turns it off. Saved in
@@ -332,10 +340,11 @@ public interface LuminaryLights {
     LuminaryLights ambient(float value);
     /** The global grade everyone without a per-player override sees. */
     PostProcess postProcess();
-    /** Sets the global grade, which the patched Photon applies: exposure bias in stops (0 is
-     *  neutral), saturation, contrast and bloom as multipliers (1 is neutral). Not clamped; the
-     *  commands take exposure -10 to 10 and the others 0 to 10. A value that is NaN or infinite
-     *  makes the call change nothing. Saved in {@code world/luminary/config.json}. */
+    /** Sets the global grade, which a patched Photon, Complementary, BSL, Super Duper Vanilla, Solas,
+     *  Bliss, MakeUp or Mellow applies: exposure bias in stops (0 is neutral), saturation, contrast and bloom as
+     *  multipliers (1 is neutral). Not clamped; the commands take exposure -10 to 10 and the others
+     *  0 to 10. A value that is NaN or infinite makes the call change nothing. Saved in
+     *  {@code world/luminary/config.json}. */
     LuminaryLights postProcess(float exposure, float saturation, float contrast, float bloom);
 
     // ---- files ----
@@ -695,7 +704,8 @@ public interface LuminaryLights {
          *  the current value. The editor's sliders stop at 4. Does not turn dust on. */
         LightHandle dust(float density, float size);
         /** Turns light through thin surfaces such as leaves on or off; off by default. Shows only
-         *  with a patched Photon that has its Hardcoded SSS option on. */
+         *  with a patched Photon that has its Hardcoded SSS option on, or a patched Complementary, BSL,
+         *  Super Duper Vanilla, Solas, Bliss, MakeUp or Mellow. */
         LightHandle subsurface(boolean on);
         /** Subsurface strength, clamped to 0..64. NaN or infinity keeps the current value. The
          *  editor's slider stops at 4. Does not turn subsurface on. */
@@ -819,7 +829,10 @@ public interface LuminaryLights {
         /** Offset in blocks from the attached entity. {@code local} turns it with the entity's
          *  facing (+Z forward); otherwise it stays in world axes. Null is zero. */
         LightHandle attachOffset(Vec3 offset, boolean local);
-        /** Aim follows where the attached entity looks. */
+        /** Aim follows where the attached entity looks, and the offset turns with its facing. An offset
+         *  fixed in world axes becomes the same place in the entity's own axes, so the light doesn't
+         *  jump; while the entity is unloaded it is left as it was. For an offset that stays in world
+         *  axes, call {@link #attachOffset(Vec3, boolean)} after this. */
         LightHandle headlamp();
         /** Aim keeps its current bearing relative to the attached entity's facing, captured now. */
         LightHandle attachRelative();
@@ -1926,7 +1939,7 @@ public interface LuminaryLights {
 
         @Override public LightHandle headlamp() {
             if (light.isLocked()) return this;
-            light.setAttachRot(LuminaryLight.AttachRot.HEADLAMP);
+            LightFalloffHandler.setHeadlamp(light, api.server);
             return sync();
         }
 

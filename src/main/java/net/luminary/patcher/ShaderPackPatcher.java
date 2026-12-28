@@ -721,6 +721,8 @@ public final class ShaderPackPatcher {
     /** What only a Photon patched with subsurface support has, in both the file that defines it and the one that calls it. A patch from before subsurface lacks them, and also reads Luminary's buffers at the old binding points (see {@link Bindings#OLD}). */
     private static final String SUBSURFACE_MARKER = "get_luminary_sss";
     private static final String SUBSURFACE_CALLER = "shaders/program/d4_deferred_shading.fsh";
+    /** The shared library's subsurface function, as the other packs' patches call it. */
+    private static final String SUBSURFACE_CALL = "luminary_sss(";
 
     /** Binding points of Luminary's buffers, as {@code binding = N} in its GLSL. ShaderBuffers binds
      *  them there. */
@@ -743,9 +745,9 @@ public final class ShaderPackPatcher {
      * {@link PatchCatalog#merge}). tools/build_patch_list.py stamps every list release with it. 33: Photon's
      * pane hunks changed, so a saved list stamped 32 can't win over the jar. 36: the projector's beam
      * in Photon's air. 37: where Photon's light volume seeds a light beside a pane or inside slime
-     * or honey.
+     * or honey. 38: lights below 0 dim all the light on a surface and Luminary's light in the air.
      */
-    public static final int PATCH_GEN = 37;
+    public static final int PATCH_GEN = 38;
 
     /** A declaration of one of Luminary's buffers: its layout qualifiers and which buffer it is. */
     private static final Pattern BUFFER = Pattern.compile(
@@ -953,22 +955,30 @@ public final class ShaderPackPatcher {
         if (held == null) held = "a Luminary shader file";
         boolean oldGlsl = glsl.bindings() == Bindings.OLD;
         // Every release of each pack that recognises it is compared, as a patched pack no longer fits
-        // any manifest's find text. The release it holds most of is the one its patch was made for.
+        // any manifest's find text. The release it holds most of is the one its patch was made for. Releases
+        // that share one patch tie there, and the first whose required lines are all in the pack is taken.
         PatchCatalog.Pack bestPack = null;
         Manifest best = null;
         Completeness bestFit = null;
+        boolean bestHolds = false;
         for (PatchCatalog.Pack p : catalog) {
             if (!isPack(files, p)) continue;
             if (bestPack == null) bestPack = p;
             for (Manifest m : p.versions()) {
                 Completeness c = completeness(files, m);
-                if (c.complete() && !oldGlsl) return new PatchCheck(PatchState.CURRENT, p, m, held, false, "");
-                if (bestFit == null || c.score() > bestFit.score()) {
+                boolean holds = missingLine(files, m) == null;
+                boolean better = bestFit == null || (c.complete() != bestFit.complete() ? c.complete()
+                        : c.score() != bestFit.score() ? c.score() > bestFit.score() : holds && !bestHolds);
+                if (better) {
                     bestPack = p;
                     best = m;
                     bestFit = c;
+                    bestHolds = holds;
                 }
             }
+        }
+        if (bestFit != null && bestFit.complete() && !oldGlsl) {
+            return new PatchCheck(PatchState.CURRENT, bestPack, best, held, false, "");
         }
         Manifest release = bestFit != null && bestFit.score() > 0 ? best : null;
         if (oldGlsl) {
@@ -1063,17 +1073,35 @@ public final class ShaderPackPatcher {
         }
     }
 
-    /** What a pack can do with the Subsurface setting. Only a patched Photon reads it. NOT_PATCHED:
-     *  no Luminary Photon patch at all. OLD_PATCH: patched before subsurface existed, or by a build
-     *  that read Luminary's buffers elsewhere, so the setting does nothing until the pack is patched
-     *  again. READY: both files carry it. UNREADABLE: the pack couldn't be read. */
-    public enum Subsurface { NOT_PATCHED, OLD_PATCH, READY, UNREADABLE }
+    /** What a pack can do with the Subsurface setting. A patched Photon reads it, and so do the packs
+     *  whose patch calls luminary_sss. NOT_PATCHED: no such patch at all. OLD_PATCH: patched before
+     *  subsurface existed, or by a build that read Luminary's buffers elsewhere, so the setting does
+     *  nothing until the pack is patched again. READY: the patch is there and reads it. NOT_LISTED: the
+     *  pack is patched, but the patch list in use doesn't have it or has another patch for it, so there
+     *  is no telling. UNREADABLE: the pack couldn't be read. */
+    public enum Subsurface { NOT_PATCHED, OLD_PATCH, READY, NOT_LISTED, UNREADABLE }
 
     /** Checks a pack folder or zip for subsurface support. Never throws: a pack that can't be read
      *  gives UNREADABLE. Reads the pack from disk each call, so don't call it every frame. */
     public static Subsurface subsurfaceOf(Path pack) {
         try (PackFiles files = PackFiles.open(pack)) {
-            if (!files.has(PatchCatalog.PHOTON_PATCHED_FILE)) return Subsurface.NOT_PATCHED;
+            if (!files.has(PatchCatalog.PHOTON_PATCHED_FILE)) {
+                PatchCheck patch = checkPatch(files, PatchCatalog.current());
+                if (patch.release() == null) {
+                    return patch.state() == PatchState.NONE ? Subsurface.NOT_PATCHED : Subsurface.NOT_LISTED;
+                }
+                for (Hunk h : patch.release().hunks()) {
+                    if (!String.join("\n", h.replace()).contains(SUBSURFACE_CALL)) continue;
+                    String text = files.read(h.file());
+                    return !patch.noLights() && text != null && text.contains(SUBSURFACE_CALL)
+                            ? Subsurface.READY : Subsurface.OLD_PATCH;
+                }
+                // Lacking a file this release adds, the pack was patched with another list, so this one can't say.
+                for (NewFile f : patch.release().newFiles()) {
+                    if (!patch.noLights() && !files.has(f.path())) return Subsurface.NOT_LISTED;
+                }
+                return Subsurface.NOT_PATCHED;
+            }
             boolean both = files.read(PatchCatalog.PHOTON_PATCHED_FILE).contains(SUBSURFACE_MARKER)
                     && files.has(SUBSURFACE_CALLER) && files.read(SUBSURFACE_CALLER).contains(SUBSURFACE_MARKER);
             return both && inspect(files).bindings() == Bindings.READY ? Subsurface.READY : Subsurface.OLD_PATCH;
@@ -1117,22 +1145,28 @@ public final class ShaderPackPatcher {
                         + "' holds " + held.file() + ", which only a Luminary patch adds, but not all of this build's patch: "
                         + held.detail());
             }
-            // The first manifest that fits wins. Otherwise the one with the most fitting hunks is kept,
-            // so the player is told which release came closest and where it differs.
+            // The first manifest that fits wins. Otherwise the one with the most fitting hunks is kept, or
+            // of those that tie the first whose required lines are all there, so the player is told which
+            // release came closest and where it differs.
             String closest = "";
             PatchCatalog.Pack closestPack = matches.get(0);
             int closestPoints = -1;
+            boolean closestHolds = false;
             for (PatchCatalog.Pack p : matches) {
                 for (Manifest m : p.versions()) {
                     Fit fit = fit(files, m);
                     if (fit.miss() == null && !m.hunks().isEmpty()) {
                         return new Detection(pack, Kind.SUPPORTED, p, m, m.name());
                     }
-                    if (fit.points() > closestPoints) {
+                    boolean holds = missingLine(files, m) == null;
+                    if (fit.points() > closestPoints || fit.points() == closestPoints && holds && !closestHolds) {
                         closestPoints = fit.points();
+                        closestHolds = holds;
                         closestPack = p;
                         closest = m.name() + ", " + fit.points() + " of "
-                                + net.luminary.util.Plural.of(m.hunks().size(), "patch point") + " fit, " + fit.miss() + " differs";
+                                + net.luminary.util.Plural.of(m.hunks().size(), "patch point") + " fit, "
+                                + (fit.points() == m.hunks().size() ? "but a line the patch needs in " + fit.miss() + " is missing"
+                                        : fit.miss() + " differs");
                     }
                 }
             }
@@ -1156,13 +1190,18 @@ public final class ShaderPackPatcher {
         return false;
     }
 
-    /** Runs a manifest over a pack in memory, the way {@link #patch} does on disk. */
-    private static Fit fit(PackFiles files, Manifest m) throws IOException {
-        String miss = null;
+    /** The file of the first required line of {@code m} the pack doesn't hold, or null when it holds them all. */
+    private static String missingLine(PackFiles files, Manifest m) throws IOException {
         for (Required r : m.requires()) {
             String text = files.read(r.file());
-            if (miss == null && (text == null || !text.contains(r.text()))) miss = r.file();
+            if (text == null || !text.contains(r.text())) return r.file();
         }
+        return null;
+    }
+
+    /** Runs a manifest over a pack in memory, the way {@link #patch} does on disk. */
+    private static Fit fit(PackFiles files, Manifest m) throws IOException {
+        String miss = missingLine(files, m);
         Map<String, String> texts = new HashMap<>();
         int points = 0;
         for (Hunk h : m.hunks()) {

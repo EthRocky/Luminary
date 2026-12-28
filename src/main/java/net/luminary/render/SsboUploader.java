@@ -29,7 +29,9 @@ import java.util.Collection;
  * {@link LuminaryLight.Type}), aim xyz as a unit vector; 3 outer half angle in radians, falloff
  * exponent, seed spread, inner half angle in radians; 4 surface multiplier, width, height, roll in
  * radians; 5 fog multiplier, absolute multiplier, block shadows (1 or 0), shadow slot (-1 for
- * none, see {@code ShadowManager}); 6 glass tint, subsurface amount (0 is off), lpvClear, spare.
+ * none, see {@code ShadowManager}); 6 glass tint, subsurface amount (0 is off), lpvClear, and in the
+ * first light only, 2 plus the index of the last light below 0, or 1 with none: the shaders look for
+ * lights below 0 at every pixel, and stop there.
  *
  * <p>A light that lit the light volume and has left the upload (deleted, hidden, culled or not the
  * soloed one) is sent for {@link #LPV_CLEAR_FRAMES} more uploads as a marker, after the lights that
@@ -41,7 +43,7 @@ public class SsboUploader {
     // Header: int count, float ambient, int gobo owner index, float glass tint. With only 4-byte
     // members the light array that follows starts straight after it, at byte 16.
     private static final int HEADER_BYTES = 16;
-    private static final int BYTES_PER_LIGHT = 112;   // 7 rows of 16 bytes (row 6: glass tint, subsurface, lpvClear, spare)
+    private static final int BYTES_PER_LIGHT = 112;   // 7 rows of 16 bytes (row 6: glass tint, subsurface, lpvClear, where the lights below 0 end)
 
     private static int ssboId = -1;
 
@@ -52,6 +54,7 @@ public class SsboUploader {
     private static final int AT_SHADOW_INDEX = 92;
     private static final int AT_SSS = 100;
     private static final int AT_LPV_CLEAR = 104;
+    private static final int AT_DARK_END = 108;
 
     /** How far past its reach a gone light's light volume share is dropped, in blocks: what it put in
      *  keeps spreading outwards while it is lit. */
@@ -152,6 +155,7 @@ public class SsboUploader {
             java.util.UUID goboOwnerId = net.luminary.render.shadow.ShadowManager.getGoboOwnerId();
             int lightIndex = 0;
             int goboOwnerIndex = -1;
+            int lastBelowZero = -1;
 
             for (LuminaryLight l : lights) {
                 if (goboOwnerId != null && goboOwnerId.equals(l.getId())) goboOwnerIndex = lightIndex;
@@ -186,6 +190,7 @@ public class SsboUploader {
                 Float blendWeight = LuminaryModClient.getBlendWeight(l.getId());
                 if (blendWeight != null) baseBrightness *= blendWeight;
                 buf.putFloat(baseBrightness);
+                if (baseBrightness < 0f) lastBelowZero = lightIndex - 1;
 
                 // row 2: type as an int (the enum order POINT, AREA, DIRECTIONAL is the shader's 0, 1, 2),
                 // then the direction.
@@ -229,12 +234,12 @@ public class SsboUploader {
                 if (slot == null) slot = net.luminary.render.shadow.ShadowManager.getPointSlot(l.getId());
                 buf.putFloat(slot != null ? slot : -1f);
 
-                // row 6: per-light stained-glass filter strength, subsurface amount (0 = off) + 2 spare slots.
-                // Packs other than Photon never read the second one.
+                // row 6: per-light stained-glass filter strength, subsurface amount (0 = off) + 2 more.
+                // Only packs whose patch calls luminary_sss read the second one.
                 buf.putFloat(l.getGlassTint());
                 buf.putFloat(l.getFx().sss() ? l.getFx().sssAmount() : 0f);
                 buf.putFloat(0f);   // lpvClear: 0 for a light that is on
-                buf.putFloat(0f);
+                buf.putFloat(0f);   // where the lights below 0 end: the first light only, patched below
 
                 // Only a light that put something into the light volume needs clearing when it goes. An
                 // absorber (below 0) only took light away, which comes back by itself, and the gobo
@@ -269,6 +274,7 @@ public class SsboUploader {
             }
             lastRows = rows;
             buf.putInt(8, goboOwnerIndex);   // patch the header now that the owner's index is known
+            if (count > 0) buf.putFloat(HEADER_BYTES + AT_DARK_END, lastBelowZero + 2f);
             buf.flip();
 
             if (!ShaderBuffers.irisUpload(ShaderBuffers.LIGHTS, buf)) {
